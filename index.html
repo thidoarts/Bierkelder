@@ -274,6 +274,7 @@
         <input type="search" id="searchInput" placeholder="Zoek op bier, brouwerij, stijl, vat of jaar..." oninput="renderBeers()" />
         <select id="faseFilter" onchange="renderBeers()">
           <option value="">Alle drinkfasen</option>
+          <option value="Fase 0">Fase 0: Koelkast / Vers &amp; Hoppig</option>
           <option value="Fase 1">Fase 1: Nu / Kerst 2026</option>
           <option value="Fase 2">Fase 2: Nieuwjaarsborrel</option>
           <option value="Fase 3">Fase 3: Korte termijn (2027–2028)</option>
@@ -425,6 +426,8 @@
 
     function isDrinkNowBeer(b) {
       if (typeof b.priorityNu === 'boolean') return b.priorityNu;
+      const fse = String(b.drinkfase || b.fase || '').toLowerCase();
+      if (fse.includes('fase 0') || fse.includes('koelkast')) return true;
       const opt = String(b.optimaal || '').toLowerCase();
       const rdn = String(b.reden || b.onderbouwing || '').toLowerCase();
       return (
@@ -456,6 +459,7 @@
       if (n.includes('lehe')) return 'Lehe Pruulikoda (alles)';
       if (n.includes('kees')) return 'Brouwerij Kees (alles)';
       if (n.includes('rott.')) return 'ROTT. Brouwers (alles)';
+      if (n.includes('sparkle')) return 'Sparkle (alles)';
       return null;
     }
 
@@ -625,7 +629,7 @@
               ${nu ? '<span class="badge nu">NU OP DRONK</span>' : ''}
               <span class="badge">${esc(b.optimaal || b.drinkfase)}</span>
               ${clLabel ? `<span class="badge">${esc(clLabel)}</span>` : ''}
-              <span class="badge">${esc(b.abv)}</span>
+              ${b.abv ? `<span class="badge">${esc(b.abv)}</span>` : ''}
             </div>
             <div class="beer-title">${esc(b.bier)}</div>
             <div class="brewery">${esc(brouwer)} · ${esc(b.jaar || '')}</div>
@@ -686,7 +690,7 @@
               <span class="badge nu">Ronde ${i + 1}</span>
               ${isDrinkNowBeer(b) ? '<span class="badge nu">NU OP DRONK</span>' : ''}
               ${clLabel ? `<span class="badge">${esc(clLabel)}</span>` : ''}
-              <span class="badge">${esc(b.abv)}</span>
+              ${b.abv ? `<span class="badge">${esc(b.abv)}</span>` : ''}
             </div>
             <div class="beer-title">${esc(b.bier)}</div>
             <div class="brewery">${esc(b.brouwer || b.brouwerij)}</div>
