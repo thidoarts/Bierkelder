@@ -187,6 +187,24 @@
       border-color: var(--accent);
       box-shadow: inset 0 0 0 1px rgba(224, 138, 45, 0.25);
     }
+    .card.ipa-tile {
+      border-color: #6ab7ff;
+    }
+    .card.ipa-tile.nu-highlight {
+      border-color: #8fd0ff;
+      box-shadow: inset 0 0 0 1px rgba(143, 208, 255, 0.35);
+    }
+    .card.ipa-tile .beer-title {
+      color: #bce0ff;
+    }
+    .card.ipa-tile .badge {
+      border-color: rgba(106, 183, 255, 0.55);
+      color: #cde8ff;
+    }
+    .card.ipa-tile .badge.nu {
+      border-color: #8fd0ff;
+      color: #e6f4ff;
+    }
     .badge-row {
       display: flex;
       flex-wrap: wrap;
@@ -387,6 +405,13 @@
       if (qty <= 0) return false;
       if (status.includes('afgeboekt') || status.includes('geconsumeerd')) return false;
       return true;
+    }
+
+    function isIpaBeer(b) {
+      const fase = String(b.drinkfase || b.fase || '').toLowerCase();
+      if (fase.includes('fase 0') || fase.includes('koelkast')) return true;
+      const hay = `${b.stijl || ''} ${b.bier || ''} ${b.omschrijving || ''} ${b.reden || ''} ${b.onderbouwing || ''}`.toLowerCase();
+      return /\b(ipa|neipa|dipa|tipa|xipa|pale ale)\b/.test(hay);
     }
 
     function formatClOnly(rawFormaat) {
@@ -621,10 +646,17 @@
 
       container.innerHTML = list.map(b => {
         const nu = isDrinkNowBeer(b);
+        const ipa = isIpaBeer(b);
         const brouwer = b.brouwer || b.brouwerij || '';
         const clLabel = formatClOnly(b.formaat);
+        const cardClasses = [
+          'card',
+          nu ? 'nu-highlight' : '',
+          ipa ? 'ipa-tile' : ''
+        ].filter(Boolean).join(' ');
+
         return `
-          <div class="card ${nu ? 'nu-highlight' : ''}">
+          <div class="${cardClasses}">
             <div class="badge-row">
               ${nu ? '<span class="badge nu">NU OP DRONK</span>' : ''}
               <span class="badge">${esc(b.optimaal || b.drinkfase)}</span>
@@ -684,8 +716,14 @@
       }
       out.innerHTML = selection.map((b, i) => {
         const clLabel = formatClOnly(b.formaat);
+        const cardClasses = [
+          'card',
+          isDrinkNowBeer(b) ? 'nu-highlight' : '',
+          isIpaBeer(b) ? 'ipa-tile' : ''
+        ].filter(Boolean).join(' ');
+
         return `
-          <div class="card ${isDrinkNowBeer(b) ? 'nu-highlight' : ''}">
+          <div class="${cardClasses}">
             <div class="badge-row">
               <span class="badge nu">Ronde ${i + 1}</span>
               ${isDrinkNowBeer(b) ? '<span class="badge nu">NU OP DRONK</span>' : ''}
