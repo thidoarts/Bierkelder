@@ -874,6 +874,20 @@
       return s;
     }
 
+    function normalizeClOnly(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const match = s.match(/(\d+(?:[.,]\d+)?)\s*cl/i);
+      if (match) {
+        return match[1].replace(".", ",") + " cl";
+      }
+      return s.replace(/\s*\([^)]*\)/g, "").trim();
+    }
+
+    function getBeerFormat(b) {
+      return normalizeClOnly(b && b.formaat ? b.formaat : "");
+    }
+
     function getActiveBeers() {
       return (state.beers || []).filter((b) => {
         const qty = Number(b.aantal) || 0;
@@ -928,10 +942,10 @@
         if (breweries.includes(prev)) sel.value = prev;
       });
 
-      // Formats
+      // Formats (alleen '<getal> cl' zonder toevoegingen)
       const formats = Array.from(
-        new Set(activeBeers.map((b) => String(b.formaat || "").trim()).filter(Boolean))
-      ).sort((a, b) => a.localeCompare(b, "nl", { numeric: true }));
+        new Set(activeBeers.map((b) => getBeerFormat(b)).filter(Boolean))
+      ).sort((a, b) => parseFloat(a.replace(",", ".")) - parseFloat(b.replace(",", ".")));
 
       const formatChips = document.getElementById("formatChips");
       if (formatChips) {
@@ -1050,7 +1064,7 @@
           if (breweryVal && brGroup !== breweryVal) return false;
 
           if (state.selectedFormats.length > 0) {
-            const fmt = String(b.formaat || "").trim();
+            const fmt = getBeerFormat(b);
             if (!state.selectedFormats.includes(fmt)) return false;
           }
 
@@ -1108,7 +1122,7 @@
                   ${nuBadge}
                   ${b.fase ? `<span class="tag">${escapeHtml(b.fase)}</span>` : ""}
                   ${b.stijl ? `<span class="tag beer-style-badge">${escapeHtml(b.stijl)}</span>` : ""}
-                  ${b.formaat ? `<span class="tag">${escapeHtml(b.formaat)}</span>` : ""}
+                  ${getBeerFormat(b) ? `<span class="tag">${escapeHtml(getBeerFormat(b))}</span>` : ""}
                   ${b.abv ? `<span class="tag">${escapeHtml(b.abv)}</span>` : ""}
                   ${b.jaar ? `<span class="tag">${escapeHtml(b.jaar)}</span>` : ""}
                 </div>
@@ -1238,7 +1252,7 @@
 
       let pool = getActiveBeers().filter((b) => {
         if (brewery && normalizeBreweryGroup(b.brouwerij || b.brouwer) !== brewery) return false;
-        if (fmt && String(b.formaat || "").trim() !== fmt) return false;
+        if (fmt && getBeerFormat(b) !== fmt) return false;
 
         const text = `${b.stijl || ""} ${b.beschrijving || ""} ${b.bier || ""} ${b.fase || ""}`.toLowerCase();
         if (theme === "nu") return isDrinkNowBeer(b);
@@ -1273,7 +1287,7 @@
                 <div class="meta-tags" style="margin-top: 6px; padding-left: 34px;">
                   ${b.stijl ? `<span class="tag">${escapeHtml(b.stijl)}</span>` : ""}
                   ${b.abv ? `<span class="tag">${escapeHtml(b.abv)}</span>` : ""}
-                  ${b.formaat ? `<span class="tag">${escapeHtml(b.formaat)}</span>` : ""}
+                  ${getBeerFormat(b) ? `<span class="tag">${escapeHtml(getBeerFormat(b))}</span>` : ""}
                   ${b.fase ? `<span class="tag">${escapeHtml(b.fase)}</span>` : ""}
                 </div>
                 ${needsUpright ? '<div class="upright-tip" style="padding-left: 34px;">⚠️ Liggende fles met kurk: 2–3 dagen vooraf rechtop zetten.</div>' : ""}
