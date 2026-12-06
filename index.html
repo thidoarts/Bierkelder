@@ -1007,6 +1007,30 @@
       return fase.startsWith("fase 0") || fase.startsWith("fase 1") || opt.includes("nu");
     }
 
+    function isIpaOrFridgeBeer(b) {
+      const bron = String(b.bron || "").toLowerCase();
+      const fase = String(b.fase || b.drinkfase || "").toLowerCase();
+      const stijl = String(b.stijl || "").toLowerCase();
+      return (
+        bron.includes("koelkast") ||
+        fase.startsWith("fase 0") ||
+        fase.includes("koelkast") ||
+        stijl.includes("ipa") ||
+        stijl.includes("pale ale")
+      );
+    }
+
+    function getBeerSortRank(b) {
+      if (isIpaOrFridgeBeer(b)) return 0;
+      const fase = String(b.fase || b.drinkfase || "").toLowerCase();
+      if (fase.startsWith("fase 1")) return 1;
+      if (fase.startsWith("fase 2")) return 2;
+      if (fase.startsWith("fase 3")) return 3;
+      if (fase.startsWith("fase 4")) return 4;
+      if (fase.startsWith("fase 5")) return 5;
+      return 6;
+    }
+
     function renderBeers() {
       const grid = document.getElementById("beerGrid");
       if (!grid) return;
@@ -1016,37 +1040,46 @@
       const breweryVal = document.getElementById("breweryFilter")?.value || "";
 
       const activeBeers = getActiveBeers();
-      const filtered = activeBeers.filter((b) => {
-        const faseStr = String(b.fase || b.drinkfase || "");
-        if (faseVal && !faseStr.startsWith(faseVal)) return false;
+      const filtered = activeBeers
+        .map((b, origIdx) => ({ b, origIdx }))
+        .filter(({ b }) => {
+          const faseStr = String(b.fase || b.drinkfase || "");
+          if (faseVal && !faseStr.startsWith(faseVal)) return false;
 
-        const brGroup = normalizeBreweryGroup(b.brouwerij || b.brouwer);
-        if (breweryVal && brGroup !== breweryVal) return false;
+          const brGroup = normalizeBreweryGroup(b.brouwerij || b.brouwer);
+          if (breweryVal && brGroup !== breweryVal) return false;
 
-        if (state.selectedFormats.length > 0) {
-          const fmt = String(b.formaat || "").trim();
-          if (!state.selectedFormats.includes(fmt)) return false;
-        }
+          if (state.selectedFormats.length > 0) {
+            const fmt = String(b.formaat || "").trim();
+            if (!state.selectedFormats.includes(fmt)) return false;
+          }
 
-        if (state.nuOnly && !isDrinkNowBeer(b)) return false;
+          if (state.nuOnly && !isDrinkNowBeer(b)) return false;
 
-        if (query) {
-          const hay = [
-            b.brouwerij,
-            b.bier,
-            b.stijl,
-            b.fase,
-            b.optimaal,
-            b.status,
-            b.beschrijving,
-            b.onderbouwing
-          ]
-            .join(" ")
-            .toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      });
+          if (query) {
+            const hay = [
+              b.brouwerij,
+              b.bier,
+              b.stijl,
+              b.fase,
+              b.optimaal,
+              b.status,
+              b.beschrijving,
+              b.onderbouwing
+            ]
+              .join(" ")
+              .toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((x, y) => {
+          const rx = getBeerSortRank(x.b);
+          const ry = getBeerSortRank(y.b);
+          if (rx !== ry) return rx - ry;
+          return x.origIdx - y.origIdx;
+        })
+        .map(({ b }) => b);
 
       updateSubtleCounters(filtered);
 
