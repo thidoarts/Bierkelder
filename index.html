@@ -3,367 +3,550 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bierkelder Overzicht & Proefplanning</title>
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="apple-touch-icon" href="/bierkelder-192.png" />
-  <meta name="theme-color" content="#1a1412" />
+  <title>Bierkelder Overzicht &amp; Proefplanning</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#140f0c" />
+  <link rel="apple-touch-icon" href="bierkelder-192.png" />
   <style>
     :root {
-      --bg: #16110f;
-      --bg-card: #211916;
-      --bg-card-hover: #2a201c;
-      --bg-input: #140f0d;
-      --border: #3a2d27;
-      --text: #f4ece6;
-      --text-muted: #b5a499;
-      --accent: #e09f3e;
-      --accent-hover: #f2b452;
-      --accent-soft: rgba(224, 159, 62, 0.14);
-      --green: #4caf50;
-      --green-soft: rgba(76, 175, 80, 0.16);
-      --red: #e57373;
-      --red-soft: rgba(229, 115, 115, 0.16);
-      /* Stijlkleuren */
-      --ipa-border: #5bc0eb;
-      --ipa-text: #8cd7f7;
-      --bw-border: #f48c06;
-      --bw-text: #ffba5a;
-      --stout-border: #a45a36;
-      --stout-text: #dca082;
+      --bg-primary: #140f0c;
+      --bg-secondary: #1e1612;
+      --bg-card: #261c16;
+      --bg-card-hover: #2f231b;
+      --border-subtle: rgba(217, 146, 62, 0.2);
+      --border-strong: rgba(217, 146, 62, 0.45);
+      --accent-amber: #e29538;
+      --accent-amber-soft: rgba(226, 149, 56, 0.14);
+      --accent-gold: #f3b862;
+      --text-primary: #f6efe8;
+      --text-secondary: #c5b6a8;
+      --text-muted: #8f7e70;
+      --success: #52b788;
+      --danger: #e06c65;
+      --ipa-border: rgba(96, 175, 235, 0.45);
+      --ipa-text: #86c7f7;
+      --bw-border: rgba(235, 140, 52, 0.5);
+      --bw-text: #f5aa64;
+      --stout-border: rgba(185, 108, 72, 0.5);
+      --stout-text: #dfa082;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding-bottom: 3rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
     }
 
-    /* Compacte enkele balk bovenin */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(22, 17, 15, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 0.55rem 0.9rem;
-    }
-    .header-inner {
-      max-width: 1240px;
+    .app-container {
+      max-width: 1280px;
       margin: 0 auto;
+      padding: 16px 18px 48px;
+    }
+
+    /* Compact Header */
+    .top-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: 12px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #231914 0%, #19120e 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: 16px;
     }
+
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      min-width: 0;
+      gap: 10px;
     }
+
     .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-amber-soft);
+      border: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1rem;
-      flex-shrink: 0;
+      font-size: 18px;
     }
-    .brand h1 {
-      font-size: 1.02rem;
+
+    .brand-title {
+      font-size: 1.08rem;
       font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: var(--text);
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
     }
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #777;
-      flex-shrink: 0;
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
-    .sync-dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
-    .sync-dot.busy { background: var(--accent); }
-    .sync-dot.err { background: var(--red); }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
-      flex-shrink: 0;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .btn-pill {
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text);
-      padding: 0.32rem 0.65rem;
-      border-radius: 999px;
+
+    .sync-status {
       font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
-      transition: 0.15s;
-    }
-    .btn-pill:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-pill.primary {
-      background: var(--accent);
-      color: #16110f;
-      border-color: var(--accent);
-    }
-    .btn-pill.primary:hover { background: var(--accent-hover); color: #16110f; }
-
-    .container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0.85rem 0.9rem;
-    }
-
-    /* KPI-kaarten (2x2 op mobiel, 4 naast elkaar op desktop) */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.6rem;
-      margin-bottom: 0.85rem;
-    }
-    @media (max-width: 720px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 0.45rem; }
-    }
-    .kpi-card {
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.65rem 0.8rem;
-    }
-    .kpi-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .kpi-val {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-top: 0.1rem;
-    }
-    .kpi-sub {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    /* Hoofdtabbladen */
-    .tabs {
-      display: flex;
-      gap: 0.35rem;
-      overflow-x: auto;
-      padding-bottom: 0.35rem;
-      margin-bottom: 0.85rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      padding: 0.45rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.84rem;
+      color: var(--text-primary);
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
+      transition: all 0.16s ease;
     }
-    .tab-btn:hover { color: var(--text); background: var(--bg-card); }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent-amber);
+      color: #18100a;
+      border-color: var(--accent-amber);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-danger {
+      border-color: rgba(224, 108, 101, 0.35);
+      color: #f39d98;
+    }
+
+    .btn-danger:hover {
+      background: rgba(224, 108, 101, 0.16);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
     .tab-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: rgba(224, 159, 62, 0.4);
+      background: var(--accent-amber-soft);
+      border-color: var(--border-strong);
+      color: var(--accent-gold);
     }
 
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .tab-panel {
+      display: none;
+    }
 
-    /* Filters */
-    .filter-bar {
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Filter Panel */
+    .filter-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .filter-row {
       display: grid;
-      grid-template-columns: 2fr 1.3fr 1.3fr 1.1fr 1fr;
-      gap: 0.5rem;
-      margin-bottom: 0.85rem;
-    }
-    @media (max-width: 900px) {
-      .filter-bar { grid-template-columns: 1fr 1fr; }
-    }
-    input, select, textarea {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.48rem 0.65rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
+      grid-template-columns: 2fr 1.3fr 1.3fr auto;
+      gap: 10px;
+      align-items: center;
     }
 
-    /* Bierkaarten */
+    @media (max-width: 860px) {
+      .filter-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-amber);
+    }
+
+    .chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .chips-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip.active {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+      color: var(--accent-gold);
+    }
+
+    /* Subtle Total Counter */
+    .subtle-counter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .subtle-counter-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Beer Grid */
     .beer-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 0.7rem;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 12px;
     }
+
     .beer-card {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-left-width: 4px;
-      border-radius: 10px;
-      padding: 0.8rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.55rem;
+      gap: 10px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
     }
-    .beer-card.style-ipa { border-left-color: var(--ipa-border); }
-    .beer-card.style-bw { border-left-color: var(--bw-border); }
-    .beer-card.style-stout { border-left-color: var(--stout-border); }
 
-    .style-badge {
-      display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.06);
-      color: var(--text-muted);
+    .beer-card:hover {
+      border-color: var(--border-strong);
     }
-    .style-ipa .style-badge { color: var(--ipa-text); background: rgba(91, 192, 235, 0.14); }
-    .style-bw .style-badge { color: var(--bw-text); background: rgba(244, 140, 6, 0.16); }
-    .style-stout .style-badge { color: var(--stout-text); background: rgba(164, 90, 54, 0.22); }
+
+    .beer-card.style-ipa {
+      border-color: var(--ipa-border);
+    }
+
+    .beer-card.style-ipa .beer-style-badge {
+      color: var(--ipa-text);
+      border-color: var(--ipa-border);
+      background: rgba(96, 175, 235, 0.1);
+    }
+
+    .beer-card.style-bw {
+      border-color: var(--bw-border);
+    }
+
+    .beer-card.style-bw .beer-style-badge {
+      color: var(--bw-text);
+      border-color: var(--bw-border);
+      background: rgba(235, 140, 52, 0.1);
+    }
+
+    .beer-card.style-stout {
+      border-color: var(--stout-border);
+    }
+
+    .beer-card.style-stout .beer-style-badge {
+      color: var(--stout-text);
+      border-color: var(--stout-border);
+      background: rgba(185, 108, 72, 0.12);
+    }
 
     .card-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 0.5rem;
+      gap: 8px;
     }
-    .brewery { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-    .beer-title { font-size: 1rem; font-weight: 700; color: var(--text); }
-    .qty-pill {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(224, 159, 62, 0.35);
-      border-radius: 8px;
-      padding: 0.2rem 0.55rem;
+
+    .brewery-name {
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-amber);
+      font-weight: 700;
+    }
+
+    .beer-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .qty-badge {
+      flex-shrink: 0;
+      background: var(--accent-amber-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-gold);
       font-weight: 700;
       font-size: 0.82rem;
-      white-space: nowrap;
+      padding: 3px 9px;
+      border-radius: 999px;
     }
-    .meta-row {
+
+    .meta-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+
+    .tag-nu {
+      background: rgba(82, 183, 136, 0.14);
+      border-color: rgba(82, 183, 136, 0.4);
+      color: #8ce0b8;
+      font-weight: 600;
+    }
+
+    .card-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .card-reason {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.2);
+      padding: 7px 9px;
+      border-radius: 7px;
+      border-left: 2px solid var(--accent-amber);
+    }
+
+    .card-footer {
+      display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Tasting Builder */
+    .tasting-controls {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field-label {
+      display: block;
       font-size: 0.76rem;
       color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
     }
-    .tag {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      padding: 0.12rem 0.45rem;
-      border-radius: 6px;
-    }
-    .tag.nu {
-      border-color: rgba(76, 175, 80, 0.5);
-      color: #81c784;
-      background: var(--green-soft);
-    }
-    .desc { font-size: 0.8rem; color: #d6c8be; }
-    .reason { font-size: 0.76rem; color: var(--text-muted); font-style: italic; }
 
-    .card-actions {
+    .tasting-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tasting-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.4rem;
-      padding-top: 0.5rem;
-      border-top: 1px solid var(--border);
-    }
-    .btn-sm {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.3rem 0.6rem;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-drink {
-      background: var(--green-soft);
-      border: 1px solid rgba(76, 175, 80, 0.45);
-      color: #81c784;
-      font-weight: 600;
-    }
-    .btn-drink:hover { background: rgba(76, 175, 80, 0.28); color: #fff; }
-
-    /* Proeverij & Logboek & Sync secties */
-    .panel-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.9rem;
-      margin-bottom: 0.85rem;
-    }
-    .panel-box h2 { font-size: 1rem; margin-bottom: 0.6rem; color: var(--accent); }
-    .tasting-controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 0.55rem;
-      margin-bottom: 0.75rem;
-    }
-    .preset-chips {
-      display: flex;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-top: 0.6rem;
     }
-    .chip {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.3rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      cursor: pointer;
-    }
-    .chip:hover { border-color: var(--accent); color: var(--accent); }
 
-    .log-item {
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-amber-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-gold);
+      font-weight: 700;
+      font-size: 0.8rem;
+      margin-right: 8px;
+    }
+
+    .upright-tip {
+      font-size: 0.77rem;
+      color: #f3b862;
+      margin-top: 4px;
+    }
+
+    /* Logbook */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-card {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.75rem 0.9rem;
-      margin-bottom: 0.55rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 0.75rem;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .log-item.untappd { border-left: 4px solid #ffcc00; }
-    .stars { color: var(--accent); font-weight: 700; }
 
-    /* Modals */
+    .log-card.untappd-entry {
+      border-left: 3px solid #ffcc00;
+    }
+
+    /* Add / Sync Panels */
+    .panel-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      max-width: 760px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -371,794 +554,849 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 1rem;
-      z-index: 100;
+      padding: 16px;
+      z-index: 1000;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      max-width: 460px;
-      width: 100%;
-      padding: 1rem;
-    }
-    .modal h3 { margin-bottom: 0.75rem; color: var(--accent); }
-    .form-group { margin-bottom: 0.6rem; }
-    .form-group label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.2rem; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.85rem; }
 
-    .toast {
-      position: fixed;
-      bottom: 1rem;
-      right: 1rem;
-      background: #2b211d;
-      border: 1px solid var(--accent);
-      color: var(--text);
-      padding: 0.55rem 0.9rem;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      z-index: 200;
-      display: none;
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .modal-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--accent-gold);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      background: var(--bg-secondary);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-md);
     }
   </style>
 </head>
 <body>
+  <div class="app-container">
+    <!-- Compact Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon">🍺</div>
+        <div>
+          <div class="brand-title">Bierkelder Overzicht &amp; Proefplanning</div>
+          <div class="brand-sub">Kelderbeheer, drinktiming &amp; Untappd-sync</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="syncStatus" class="sync-status">Niet gesynchroniseerd</span>
+        <button class="btn btn-primary btn-sm" onclick="syncFromSheet()">↻ Sync</button>
+      </div>
+    </header>
 
-<header>
-  <div class="header-inner">
-    <div class="brand">
-      <div class="brand-icon">🍺</div>
-      <h1>Bierkelder</h1>
-      <span id="syncDot" class="sync-dot" title="Synchronisatiestatus"></span>
-    </div>
-    <div class="header-actions">
-      <button class="btn-pill" onclick="openAddModal()">+ Bier</button>
-      <button class="btn-pill primary" onclick="syncNow()">↻ Sync</button>
-    </div>
-  </div>
-</header>
+    <!-- Navigation -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="voorraad" onclick="switchTab('voorraad', this)">1. Voorraad &amp; Timing</button>
+      <button class="tab-btn" data-tab="proeverij" onclick="switchTab('proeverij', this)">2. Proeverij Samensteller</button>
+      <button class="tab-btn" data-tab="logboek" onclick="switchTab('logboek', this)">3. Verbruikt &amp; Proeflogboek</button>
+      <button class="tab-btn" data-tab="toevoegen" onclick="switchTab('toevoegen', this)">+ Fles Toevoegen</button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings', this)">4. Sheets Sync</button>
+    </nav>
 
-<div class="container">
-  <!-- KPI Dashboard -->
-  <div class="kpi-grid">
-    <div class="kpi-card">
-      <div class="kpi-label">Voorraad</div>
-      <div class="kpi-val" id="kpiTotal">0</div>
-      <div class="kpi-sub" id="kpiUnique">0 unieke bieren</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Nu op dronk</div>
-      <div class="kpi-val" id="kpiNu">0</div>
-      <div class="kpi-sub">Fase 0 t/m 2 & nu</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Verbruikt</div>
-      <div class="kpi-val" id="kpiConsumed">0</div>
-      <div class="kpi-sub">In proeflogboek</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Gem. ABV / Vol.</div>
-      <div class="kpi-val" id="kpiAbv">0%</div>
-      <div class="kpi-sub" id="kpiLiter">0,0 L totaal</div>
-    </div>
-  </div>
+    <!-- TAB 1: Voorraad & Timing -->
+    <section id="tab-voorraad" class="tab-panel active">
+      <div class="filter-box">
+        <div class="filter-row">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Zoek op bier, brouwer, stijl, vat of notitie..."
+            oninput="renderBeers()"
+          />
+          <select id="faseFilter" onchange="renderBeers()">
+            <option value="">Alle drinkfasen</option>
+            <option value="Fase 0">Fase 0: Koelkast / Vers &amp; Hoppig</option>
+            <option value="Fase 1">Fase 1: Nu / Kerst 2026</option>
+            <option value="Fase 2">Fase 2: Nieuwjaarsborrel</option>
+            <option value="Fase 3">Fase 3: Korte termijn (2027–2028)</option>
+            <option value="Fase 4">Fase 4: Middellange termijn (2029–2030)</option>
+            <option value="Fase 5">Fase 5: Lange termijn (2031–2035+)</option>
+          </select>
+          <select id="breweryFilter" onchange="renderBeers()">
+            <option value="">Alle brouwerijen</option>
+          </select>
+          <button class="btn btn-sm" onclick="resetFilters()">Reset</button>
+        </div>
 
-  <!-- Navigatie -->
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="voorraad" onclick="switchTab('voorraad', this)">Keldervoorraad</button>
-    <button class="tab-btn" data-tab="proeverij" onclick="switchTab('proeverij', this)">Proeverij Samensteller</button>
-    <button class="tab-btn" data-tab="logboek" onclick="switchTab('logboek', this)">Verbruikt & Proeflogboek (<span id="logCountBadge">0</span>)</button>
-    <button class="tab-btn" data-tab="sync" onclick="switchTab('sync', this)">Google Sheets Sync</button>
-  </div>
+        <div class="chips-bar">
+          <div class="chips-group" id="formatChips">
+            <span class="chip" id="chipNuOnly" onclick="toggleNuFilter()">⚡ Nu op dronk</span>
+          </div>
+          <!-- Subtiele totale counter -->
+          <div class="subtle-counter-wrap">
+            <span id="subtleFilteredCounter"></span>
+            <span id="subtleTotalCounter" class="subtle-counter-pill">Totaal: 0 stuks</span>
+          </div>
+        </div>
+      </div>
 
-  <!-- TAB 1: Keldervoorraad -->
-  <div id="tab-voorraad" class="tab-panel active">
-    <div class="filter-bar">
-      <input type="text" id="searchInput" placeholder="Zoek op bier, brouwer, vat of smaak..." oninput="renderBeers()" />
-      <select id="faseFilter" onchange="renderBeers()">
-        <option value="">Alle drinkfasen</option>
-        <option value="Fase 0">Fase 0: Koelkast / Vers & Hoppig</option>
-        <option value="Fase 1">Fase 1: Nu / Kerst 2026</option>
-        <option value="Fase 2">Fase 2: Nieuwjaarsborrel & Voorjaar 2027</option>
-        <option value="Fase 3">Fase 3: Korte termijn (2027 – 2028)</option>
-        <option value="Fase 4">Fase 4: Middellange termijn (2029 – 2030)</option>
-        <option value="Fase 5">Fase 5: Lange termijn (2031 – 2035+)</option>
-      </select>
-      <select id="breweryFilter" onchange="renderBeers()">
-        <option value="">Alle brouwerijen</option>
-      </select>
-      <select id="styleFilter" onchange="renderBeers()">
-        <option value="">Alle stijlen</option>
-        <option value="ipa">IPA / NEIPA / DIPA / TIPA</option>
-        <option value="bw">Barleywine / Wheatwine</option>
-        <option value="stout">Stout / Porter / Pastry</option>
-        <option value="quad">Quadrupel / Dubbel / Trappist</option>
-      </select>
-      <select id="formatFilter" onchange="renderBeers()">
-        <option value="">Alle formaten</option>
-      </select>
-    </div>
-    <div id="beerGrid" class="beer-grid"></div>
-  </div>
+      <div id="beerGrid" class="beer-grid"></div>
+    </section>
 
-  <!-- TAB 2: Proeverij Samensteller -->
-  <div id="tab-proeverij" class="tab-panel">
-    <div class="panel-box">
-      <h2>Stel een proeverij samen uit je actuele voorraad</h2>
+    <!-- TAB 2: Proeverij Samensteller -->
+    <section id="tab-proeverij" class="tab-panel">
       <div class="tasting-controls">
         <div>
-          <label class="kpi-label">Thema / Focus</label>
+          <label class="field-label" for="tastingTheme">Thema / Stijlfocus</label>
           <select id="tastingTheme">
-            <option value="all">Alle beschikbare bieren</option>
-            <option value="nu">Nu op dronk (Fase 0 – 2)</option>
-            <option value="ipa">Verse Hop & IPA-vlucht</option>
-            <option value="ba">Barrel Aged / Vatrijping</option>
-            <option value="stout">Imperial Stouts & Porters</option>
-            <option value="bw">Barleywines & Zwaargewichten</option>
-            <option value="peat">Turf & Rook (Peated)</option>
+            <option value="all">Vrije selectie (alle stijlen)</option>
+            <option value="nu">Nu op dronk / Urgent</option>
+            <option value="ipa">Verse IPA / NEIPA / DIPA</option>
+            <option value="ba">Barrel Aged (Whisky / Bourbon / Rum / Cognac)</option>
+            <option value="pastry">Pastry, Koffie, Kokos &amp; Kruiden</option>
+            <option value="peat">Turf, Rook &amp; Islay</option>
+            <option value="quad">Quadrupel &amp; Barleywine</option>
           </select>
         </div>
         <div>
-          <label class="kpi-label">Brouwerij (optioneel)</label>
+          <label class="field-label" for="tastingBrewery">Brouwerij (optioneel)</label>
           <select id="tastingBrewery">
             <option value="">Alle brouwerijen</option>
           </select>
         </div>
         <div>
-          <label class="kpi-label">Aantal bieren</label>
-          <select id="tastingCount">
-            <option value="3">3 bieren</option>
-            <option value="4" selected>4 bieren</option>
-            <option value="5">5 bieren</option>
-            <option value="6">6 bieren</option>
-          </select>
-        </div>
-        <div>
-          <label class="kpi-label">Formaatvoorkeur</label>
+          <label class="field-label" for="tastingFormat">Formaat (optioneel)</label>
           <select id="tastingFormat">
             <option value="">Alle formaten</option>
-            <option value="33 cl">33 cl</option>
-            <option value="37,5 cl">37,5 cl</option>
-            <option value="44 cl">44 cl</option>
-            <option value="75 cl">75 cl (deelbaar)</option>
           </select>
         </div>
+        <div>
+          <label class="field-label" for="tastingCount">Aantal bieren</label>
+          <input type="number" id="tastingCount" min="2" max="10" value="4" />
+        </div>
+        <div>
+          <button class="btn btn-primary" style="width: 100%;" onclick="generateTasting()">
+            Stel proeverij samen
+          </button>
+        </div>
       </div>
-      <button class="btn-pill primary" onclick="generateTasting()">Genereer schenkvolgorde</button>
-      <div class="preset-chips">
-        <button class="chip" onclick="loadPreset('kerst1')">1e Kerstdag 2026</button>
-        <button class="chip" onclick="loadPreset('kerst2')">2e Kerstdag 2026</button>
-        <button class="chip" onclick="loadPreset('nieuwjaar')">Nieuwjaarsborrel 2027</button>
-        <button class="chip" onclick="loadPreset('sparkle')">Koelkast IPA's (Sparkle)</button>
+
+      <div id="tastingResult" class="tasting-list">
+        <div class="empty-state">
+          Kies je thema en aantal bieren en klik op <strong>Stel proeverij samen</strong> voor een opbouwende schenkvolgorde.
+        </div>
       </div>
-    </div>
-    <div id="tastingResult"></div>
-  </div>
+    </section>
 
-  <!-- TAB 3: Verbruikt & Proeflogboek -->
-  <div id="tab-logboek" class="tab-panel">
-    <div class="panel-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
-      <div>
-        <h2>Verbruikt & Proeflogboek</h2>
-        <div class="kpi-sub">Inclusief gesynchroniseerde Untappd check-ins uit Google Sheets (Proeflogboek App).</div>
+    <!-- TAB 3: Verbruikt & Proeflogboek -->
+    <section id="tab-logboek" class="tab-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+        <div style="font-size: 0.85rem; color: var(--text-secondary);">
+          Overzicht van gedronken flessen en gesynchroniseerde Untappd check-ins (<span id="logCountLabel">0</span> items).
+        </div>
+        <button class="btn btn-sm" onclick="syncFromSheet()">↻ Haal Untappd &amp; Sheet logs op</button>
       </div>
-      <div style="display:flex;gap:0.4rem;">
-        <button class="btn-sm" onclick="syncNow()">↻ Ophalen uit Sheet</button>
-        <button class="btn-sm" onclick="exportLogJson()">Exporteer JSON</button>
-      </div>
-    </div>
-    <div id="logList"></div>
-  </div>
+      <div id="logList" class="log-list"></div>
+    </section>
 
-  <!-- TAB 4: Google Sheets Sync -->
-  <div id="tab-sync" class="tab-panel">
-    <div class="panel-box">
-      <h2>Google Apps Script Web App Koppeling</h2>
-      <div class="form-group">
-        <label>Web App URL (eindigend op /exec)</label>
-        <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <button class="btn-pill primary" onclick="saveGasUrlAndSync()">Opslaan & Nu Synchroniseren</button>
-        <button class="btn-pill" onclick="pushFullStateToSheet()">Push volledige app-status naar Sheet</button>
-      </div>
-      <p id="syncStatusText" class="kpi-sub" style="margin-top:0.65rem;">Nog niet gesynchroniseerd in deze sessie.</p>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: Fles afboeken / loggen -->
-<div id="drinkModal" class="modal-backdrop">
-  <div class="modal">
-    <h3>Fles afboeken & proefnotitie</h3>
-    <p id="drinkModalTitle" style="font-weight:600;margin-bottom:0.6rem;"></p>
-    <input type="hidden" id="drinkBeerId" />
-    <div class="form-group">
-      <label>Datum</label>
-      <input type="date" id="drinkDate" />
-    </div>
-    <div class="form-group">
-      <label>Score (1 - 5)</label>
-      <input type="number" id="drinkScore" step="0.25" min="0" max="5" value="4.25" />
-    </div>
-    <div class="form-group">
-      <label>Proefnotitie</label>
-      <textarea id="drinkNote" rows="3" placeholder="Aroma, smaak, vatinvloed..."></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-sm" onclick="closeModal('drinkModal')">Annuleren</button>
-      <button class="btn-pill primary" onclick="confirmDrink()">Afboeken & Opslaan</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: Nieuw bier toevoegen -->
-<div id="addModal" class="modal-backdrop">
-  <div class="modal">
-    <h3>Nieuw bier toevoegen</h3>
-    <div class="form-group"><label>Brouwer</label><input type="text" id="addBrewery" /></div>
-    <div class="form-group"><label>Biernaam</label><input type="text" id="addBeer" /></div>
-    <div class="form-group"><label>Stijl</label><input type="text" id="addStyle" placeholder="Bijv. DDH NEIPA, Bourbon BA Stout" /></div>
-    <div class="form-group">
-      <label>Drinkfase</label>
-      <select id="addFase">
-        <option value="Fase 0: Koelkast / Vers & Hoppig">Fase 0: Koelkast / Vers & Hoppig</option>
-        <option value="Fase 1: Nu / Kerst 2026">Fase 1: Nu / Kerst 2026</option>
-        <option value="Fase 2: Nieuwjaarsborrel & Voorjaar 2027">Fase 2: Nieuwjaarsborrel & Voorjaar 2027</option>
-        <option value="Fase 3: Korte termijn (2027 – 2028)" selected>Fase 3: Korte termijn (2027 – 2028)</option>
-        <option value="Fase 4: Middellange termijn (2029 – 2030)">Fase 4: Middellange termijn (2029 – 2030)</option>
-        <option value="Fase 5: Lange termijn / Kelderjuwelen (2031 – 2035+)">Fase 5: Lange termijn (2031 – 2035+)</option>
-      </select>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.4rem;">
-      <div class="form-group"><label>Aantal</label><input type="number" id="addQty" value="1" min="1" /></div>
-      <div class="form-group"><label>Formaat</label><input type="text" id="addFormat" value="33 cl" /></div>
-      <div class="form-group"><label>ABV</label><input type="text" id="addAbv" value="10,0%" /></div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-sm" onclick="closeModal('addModal')">Annuleren</button>
-      <button class="btn-pill primary" onclick="confirmAddBeer()">Toevoegen</button>
-    </div>
-  </div>
-</div>
-
-<div id="toast" class="toast"></div>
-
-<script>
-  const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbztbEAVf5R2wicNGBtoh7Ph0ECmA2o2fkYsjkQIJuVPfoHgs_vJW4CYWpI0EPVXzsHA/exec";
-  const STORAGE_KEY = "bierkelder_state_v3";
-
-  let state = {
-    gasUrl: DEFAULT_GAS_URL,
-    beers: [],
-    consumedLog: [],
-    lastSync: null
-  };
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3200);
-  }
-
-  function setSyncDot(status, text) {
-    const dot = document.getElementById("syncDot");
-    dot.className = "sync-dot " + (status || "");
-    if (text) {
-      document.getElementById("syncStatusText").textContent = text;
-    }
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        state.gasUrl = parsed.gasUrl || DEFAULT_GAS_URL;
-        state.beers = Array.isArray(parsed.beers) ? parsed.beers : [];
-        state.consumedLog = Array.isArray(parsed.consumedLog) ? parsed.consumedLog : [];
-        state.lastSync = parsed.lastSync || null;
-      }
-    } catch (e) {
-      console.warn("Kon lokale opslag niet lezen:", e);
-    }
-    document.getElementById("gasUrlInput").value = state.gasUrl;
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.warn("Kon lokale opslag niet bewaren:", e);
-    }
-  }
-
-  function getStyleCategory(stijl) {
-    const s = String(stijl || "").toLowerCase();
-    if (s.includes("ipa") || s.includes("pale ale")) return "ipa";
-    if (s.includes("barley") || s.includes("wheatwine") || s.includes("bw")) return "bw";
-    if (s.includes("stout") || s.includes("porter") || s.includes("pastry")) return "stout";
-    if (s.includes("quad") || s.includes("dubbel") || s.includes("trappist")) return "quad";
-    return "other";
-  }
-
-  function parseAbvNumber(abvStr) {
-    const m = String(abvStr || "").replace(",", ".").match(/(\d+(?:\.\d+)?)/);
-    return m ? parseFloat(m[1]) : 0;
-  }
-
-  function parseClNumber(fmtStr) {
-    const m = String(fmtStr || "").replace(",", ".").match(/(\d+(?:\.\d+)?)/);
-    return m ? parseFloat(m[1]) : 0;
-  }
-
-  function switchTab(tabId, btn) {
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById("tab-" + tabId).classList.add("active");
-    if (btn) btn.classList.add("active");
-    if (tabId === "logboek") renderLogbook();
-  }
-
-  function updateFiltersAndKpis() {
-    let totalBottles = 0;
-    let nuBottles = 0;
-    let abvSum = 0;
-    let abvCount = 0;
-    let totalCl = 0;
-
-    const breweryCounts = {};
-    const formats = new Set();
-
-    state.beers.forEach(b => {
-      const qty = Number(b.aantal) || 0;
-      if (qty <= 0) return;
-      totalBottles += qty;
-      const fase = String(b.fase || "");
-      if (b.priorityNu || fase.includes("Fase 0") || fase.includes("Fase 1") || fase.includes("Fase 2")) {
-        nuBottles += qty;
-      }
-      const abv = parseAbvNumber(b.abv);
-      if (abv > 0) {
-        abvSum += abv * qty;
-        abvCount += qty;
-      }
-      totalCl += parseClNumber(b.formaat) * qty;
-      if (b.formaat) formats.add(b.formaat);
-
-      const br = String(b.brouwer || b.brouwerij || "Onbekend").trim();
-      breweryCounts[br] = (breweryCounts[br] || 0) + qty;
-    });
-
-    document.getElementById("kpiTotal").textContent = totalBottles;
-    document.getElementById("kpiUnique").textContent = state.beers.filter(b => (Number(b.aantal) || 0) > 0).length + " edities";
-    document.getElementById("kpiNu").textContent = nuBottles;
-    document.getElementById("kpiConsumed").textContent = state.consumedLog.length;
-    document.getElementById("logCountBadge").textContent = state.consumedLog.length;
-    document.getElementById("kpiAbv").textContent = abvCount > 0 ? (abvSum / abvCount).toFixed(1).replace(".", ",") + "%" : "0%";
-    document.getElementById("kpiLiter").textContent = (totalCl / 100).toFixed(1).replace(".", ",") + " L totaal";
-
-    // Vul brouwerijdropdowns
-    const sortedBreweries = Object.keys(breweryCounts).sort((a, b) => a.localeCompare(b));
-    ["breweryFilter", "tastingBrewery"].forEach(selId => {
-      const sel = document.getElementById(selId);
-      const prev = sel.value;
-      sel.innerHTML = '<option value="">Alle brouwerijen</option>';
-      sortedBreweries.forEach(br => {
-        const opt = document.createElement("option");
-        opt.value = br;
-        opt.textContent = `${br} (${breweryCounts[br]})`;
-        sel.appendChild(opt);
-      });
-      sel.value = prev;
-    });
-
-    // Vul formaatdropdown
-    const fmtSel = document.getElementById("formatFilter");
-    const prevFmt = fmtSel.value;
-    fmtSel.innerHTML = '<option value="">Alle formaten</option>';
-    Array.from(formats).sort().forEach(f => {
-      const opt = document.createElement("option");
-      opt.value = f;
-      opt.textContent = f;
-      fmtSel.appendChild(opt);
-    });
-    fmtSel.value = prevFmt;
-  }
-
-  function renderBeers() {
-    const grid = document.getElementById("beerGrid");
-    const q = document.getElementById("searchInput").value.trim().toLowerCase();
-    const faseF = document.getElementById("faseFilter").value;
-    const brewF = document.getElementById("breweryFilter").value;
-    const styleF = document.getElementById("styleFilter").value;
-    const fmtF = document.getElementById("formatFilter").value;
-
-    const filtered = state.beers.filter(b => {
-      if ((Number(b.aantal) || 0) <= 0) return false;
-      if (faseF && !String(b.fase || "").includes(faseF)) return false;
-      if (brewF && String(b.brouwer || b.brouwerij || "") !== brewF) return false;
-      if (styleF && getStyleCategory(b.stijl) !== styleF) return false;
-      if (fmtF && String(b.formaat || "") !== fmtF) return false;
-      if (q) {
-        const hay = `${b.brouwer} ${b.bier} ${b.stijl} ${b.omschrijving} ${b.reden} ${b.status}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      grid.innerHTML = '<div class="panel-box">Geen bieren gevonden met deze filters. Klik op <strong>↻ Sync</strong> om je voorraad uit Google Sheets te laden.</div>';
-      return;
-    }
-
-    grid.innerHTML = filtered.map(b => {
-      const cat = getStyleCategory(b.stijl);
-      const styleClass = cat === "ipa" ? "style-ipa" : (cat === "bw" ? "style-bw" : (cat === "stout" ? "style-stout" : ""));
-      return `
-        <div class="beer-card ${styleClass}">
+    <!-- TAB 4: Fles Toevoegen -->
+    <section id="tab-toevoegen" class="tab-panel">
+      <div class="panel-card">
+        <h3 style="margin-bottom: 12px; font-size: 1rem; color: var(--accent-gold);">Nieuwe fles of blik toevoegen</h3>
+        <div class="form-grid">
           <div>
-            <div class="card-top">
+            <label class="field-label">Brouwerij *</label>
+            <input type="text" id="newBrouwerij" placeholder="Bijv. Frontaal Brewing Co." />
+          </div>
+          <div>
+            <label class="field-label">Biernaam *</label>
+            <input type="text" id="newBier" placeholder="Bijv. Rhodesian BA" />
+          </div>
+          <div>
+            <label class="field-label">Drinkfase</label>
+            <select id="newFase">
+              <option value="Fase 0: Koelkast / Vers &amp; Hoppig">Fase 0: Koelkast / Vers &amp; Hoppig</option>
+              <option value="Fase 1: Nu / Kerst 2026">Fase 1: Nu / Kerst 2026</option>
+              <option value="Fase 2: Nieuwjaarsborrel &amp; Voorjaar 2027">Fase 2: Nieuwjaarsborrel &amp; Voorjaar 2027</option>
+              <option value="Fase 3: Korte termijn (2027 – 2028)" selected>Fase 3: Korte termijn (2027 – 2028)</option>
+              <option value="Fase 4: Middellange termijn (2029 – 2030)">Fase 4: Middellange termijn (2029 – 2030)</option>
+              <option value="Fase 5: Lange termijn / Kelderjuwelen (2031 – 2035+)">Fase 5: Lange termijn / Kelderjuwelen (2031 – 2035+)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Type / Stijl</label>
+            <input type="text" id="newStijl" placeholder="Bijv. Bourbon BA Imperial Stout" />
+          </div>
+          <div>
+            <label class="field-label">Aantal</label>
+            <input type="number" id="newAantal" min="1" value="1" />
+          </div>
+          <div>
+            <label class="field-label">Formaat</label>
+            <input type="text" id="newFormaat" placeholder="Bijv. 33 cl, 44 cl, 75 cl" value="33 cl" />
+          </div>
+          <div>
+            <label class="field-label">ABV (%)</label>
+            <input type="text" id="newAbv" placeholder="Bijv. 12,0%" />
+          </div>
+          <div>
+            <label class="field-label">Botteljaar / Release</label>
+            <input type="text" id="newJaar" placeholder="Bijv. 2026" value="2026" />
+          </div>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label class="field-label">Omschrijving &amp; bewaaradvies</label>
+          <textarea id="newBeschrijving" rows="2" placeholder="Korte smaakomschrijving of bewaartip..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="addBeer()">Toevoegen aan kelder</button>
+      </div>
+    </section>
+
+    <!-- TAB 5: Sheets Sync -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="panel-card">
+        <h3 style="margin-bottom: 8px; font-size: 1rem; color: var(--accent-gold);">Google Apps Script Web App Koppeling</h3>
+        <p style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 12px;">
+          Koppel je spreadsheet <strong>Bierkelder Overzicht &amp; Proefplanning</strong> om voorraad en Untappd check-ins automatisch op te halen en afboekingen terug te schrijven.
+        </p>
+        <div style="margin-bottom: 12px;">
+          <label class="field-label" for="scriptUrlInput">Google Apps Script Web App URL (.../exec)</label>
+          <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="saveScriptUrl()">Opslaan &amp; Ophalen uit Sheet</button>
+          <button class="btn" onclick="pushToSheet(false)">Stuur huidige voorraad naar Sheet</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Check-in / Consume Modal -->
+  <div id="consumeModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title" id="consumeModalTitle">Fles afboeken &amp; loggen</div>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
+        <div>
+          <label class="field-label">Datum</label>
+          <input type="date" id="consumeDate" />
+        </div>
+        <div>
+          <label class="field-label">Score (1 - 5)</label>
+          <input type="number" id="consumeScore" min="0" max="5" step="0.25" placeholder="Bijv. 4.25" />
+        </div>
+        <div>
+          <label class="field-label">Proefnotitie</label>
+          <textarea id="consumeNote" rows="3" placeholder="Hoe smaakte hij?"></textarea>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" onclick="closeConsumeModal()">Annuleren</button>
+        <button class="btn btn-primary" onclick="confirmConsume()">Afboeken &amp; Opslaan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bierkelder_state_v4";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztbEAVf5R2wicNGBtoh7Ph0ECmA2o2fkYsjkQIJuVPfoHgs_vJW4CYWpI0EPVXzsHA/exec";
+
+    let state = {
+      scriptUrl: DEFAULT_SCRIPT_URL,
+      beers: [],
+      consumedLog: [],
+      selectedFormats: [],
+      nuOnly: false
+    };
+
+    let activeConsumeBeerId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.scriptUrl = parsed.scriptUrl || DEFAULT_SCRIPT_URL;
+          state.beers = Array.isArray(parsed.beers) ? parsed.beers : [];
+          state.consumedLog = Array.isArray(parsed.consumedLog) ? parsed.consumedLog : [];
+        }
+      } catch (e) {
+        console.warn("Kon lokale opslag niet lezen:", e);
+      }
+      const urlInput = document.getElementById("scriptUrlInput");
+      if (urlInput) urlInput.value = state.scriptUrl || "";
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            scriptUrl: state.scriptUrl,
+            beers: state.beers,
+            consumedLog: state.consumedLog
+          })
+        );
+      } catch (e) {
+        console.warn("Kon lokale opslag niet bewaren:", e);
+      }
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      const target = document.getElementById("tab-" + tabName);
+      if (target) target.classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+      if (tabName === "logboek") renderLogs();
+    }
+
+    function normalizeBreweryGroup(name) {
+      const s = String(name || "").trim();
+      const lower = s.toLowerCase();
+      if (lower.startsWith("jopen")) return "Jopen";
+      if (lower.startsWith("la trappe")) return "La Trappe";
+      if (lower.startsWith("moersleutel")) return "Moersleutel";
+      if (lower.startsWith("pühaste") || lower.startsWith("puhaste")) return "Pühaste";
+      if (lower.startsWith("lehe")) return "Lehe Pruulikoda";
+      if (lower.startsWith("brouwerij kees") || lower === "kees") return "Brouwerij Kees";
+      if (lower.startsWith("rott")) return "ROTT. Brouwers";
+      return s;
+    }
+
+    function getActiveBeers() {
+      return (state.beers || []).filter((b) => {
+        const qty = Number(b.aantal) || 0;
+        const st = String(b.status || "").toLowerCase();
+        return qty > 0 && !st.includes("afgeboekt") && !st.includes("geconsumeerd");
+      });
+    }
+
+    function updateSubtleCounters(filteredBeers) {
+      const activeBeers = getActiveBeers();
+      const totalBottles = activeBeers.reduce((sum, b) => sum + (Number(b.aantal) || 0), 0);
+      const filteredBottles = filteredBeers.reduce((sum, b) => sum + (Number(b.aantal) || 0), 0);
+
+      const totalEl = document.getElementById("subtleTotalCounter");
+      const filteredEl = document.getElementById("subtleFilteredCounter");
+
+      if (totalEl) {
+        totalEl.textContent = `Totaal: ${totalBottles} stuks (${activeBeers.length} edities)`;
+      }
+      if (filteredEl) {
+        if (filteredBottles !== totalBottles) {
+          filteredEl.textContent = `Selectie: ${filteredBottles} stuks`;
+        } else {
+          filteredEl.textContent = "";
+        }
+      }
+    }
+
+    function populateFilterOptions() {
+      const activeBeers = getActiveBeers();
+
+      // Breweries
+      const breweries = Array.from(
+        new Set(
+          activeBeers
+            .map((b) => normalizeBreweryGroup(b.brouwerij || b.brouwer))
+            .filter(Boolean)
+        )
+      ).sort((a, b) => a.localeCompare(b, "nl"));
+
+      ["breweryFilter", "tastingBrewery"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">Alle brouwerijen</option>';
+        breweries.forEach((br) => {
+          const opt = document.createElement("option");
+          opt.value = br;
+          opt.textContent = br;
+          sel.appendChild(opt);
+        });
+        if (breweries.includes(prev)) sel.value = prev;
+      });
+
+      // Formats
+      const formats = Array.from(
+        new Set(activeBeers.map((b) => String(b.formaat || "").trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, "nl", { numeric: true }));
+
+      const formatChips = document.getElementById("formatChips");
+      if (formatChips) {
+        const nuChip = document.getElementById("chipNuOnly");
+        formatChips.innerHTML = "";
+        if (nuChip) formatChips.appendChild(nuChip);
+
+        formats.forEach((fmt) => {
+          const chip = document.createElement("span");
+          chip.className = "chip" + (state.selectedFormats.includes(fmt) ? " active" : "");
+          chip.textContent = fmt;
+          chip.onclick = () => toggleFormatChip(fmt);
+          formatChips.appendChild(chip);
+        });
+      }
+
+      const tastingFmt = document.getElementById("tastingFormat");
+      if (tastingFmt) {
+        const prevFmt = tastingFmt.value;
+        tastingFmt.innerHTML = '<option value="">Alle formaten</option>';
+        formats.forEach((fmt) => {
+          const opt = document.createElement("option");
+          opt.value = fmt;
+          opt.textContent = fmt;
+          tastingFmt.appendChild(opt);
+        });
+        if (formats.includes(prevFmt)) tastingFmt.value = prevFmt;
+      }
+    }
+
+    function toggleFormatChip(fmt) {
+      const idx = state.selectedFormats.indexOf(fmt);
+      if (idx === -1) {
+        state.selectedFormats.push(fmt);
+      } else {
+        state.selectedFormats.splice(idx, 1);
+      }
+      populateFilterOptions();
+      renderBeers();
+    }
+
+    function toggleNuFilter() {
+      state.nuOnly = !state.nuOnly;
+      const chip = document.getElementById("chipNuOnly");
+      if (chip) chip.classList.toggle("active", state.nuOnly);
+      renderBeers();
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("faseFilter").value = "";
+      document.getElementById("breweryFilter").value = "";
+      state.selectedFormats = [];
+      state.nuOnly = false;
+      const chip = document.getElementById("chipNuOnly");
+      if (chip) chip.classList.remove("active");
+      populateFilterOptions();
+      renderBeers();
+    }
+
+    function getStyleClass(stijl) {
+      const s = String(stijl || "").toLowerCase();
+      if (s.includes("ipa") || s.includes("pale ale")) return "style-ipa";
+      if (s.includes("barleywine") || s.includes("barley wine") || s.includes("quadrupel")) return "style-bw";
+      if (s.includes("stout") || s.includes("porter")) return "style-stout";
+      return "";
+    }
+
+    function isDrinkNowBeer(b) {
+      if (b.priorityNu) return true;
+      const fase = String(b.fase || b.drinkfase || "").toLowerCase();
+      const opt = String(b.optimaal || "").toLowerCase();
+      return fase.startsWith("fase 0") || fase.startsWith("fase 1") || opt.includes("nu");
+    }
+
+    function renderBeers() {
+      const grid = document.getElementById("beerGrid");
+      if (!grid) return;
+
+      const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const faseVal = document.getElementById("faseFilter")?.value || "";
+      const breweryVal = document.getElementById("breweryFilter")?.value || "";
+
+      const activeBeers = getActiveBeers();
+      const filtered = activeBeers.filter((b) => {
+        const faseStr = String(b.fase || b.drinkfase || "");
+        if (faseVal && !faseStr.startsWith(faseVal)) return false;
+
+        const brGroup = normalizeBreweryGroup(b.brouwerij || b.brouwer);
+        if (breweryVal && brGroup !== breweryVal) return false;
+
+        if (state.selectedFormats.length > 0) {
+          const fmt = String(b.formaat || "").trim();
+          if (!state.selectedFormats.includes(fmt)) return false;
+        }
+
+        if (state.nuOnly && !isDrinkNowBeer(b)) return false;
+
+        if (query) {
+          const hay = [
+            b.brouwerij,
+            b.bier,
+            b.stijl,
+            b.fase,
+            b.optimaal,
+            b.status,
+            b.beschrijving,
+            b.onderbouwing
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      updateSubtleCounters(filtered);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Geen bieren gevonden voor deze selectie.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((b) => {
+          const styleClass = getStyleClass(b.stijl);
+          const nuBadge = isDrinkNowBeer(b) ? '<span class="tag tag-nu">Nu op dronk</span>' : "";
+          const desc = b.beschrijving || b.omschrijving || "";
+          const reason = b.onderbouwing || b.reden || "";
+          return `
+            <article class="beer-card ${styleClass}">
               <div>
-                <div class="brewery">${escapeHtml(b.brouwer || b.brouwerij)}</div>
-                <div class="beer-title">${escapeHtml(b.bier)}</div>
+                <div class="card-top">
+                  <div>
+                    <div class="brewery-name">${escapeHtml(b.brouwerij || b.brouwer || "Onbekend")}</div>
+                    <div class="beer-name">${escapeHtml(b.bier || "")}</div>
+                  </div>
+                  <div class="qty-badge">${Number(b.aantal) || 0}×</div>
+                </div>
+                <div class="meta-tags">
+                  ${nuBadge}
+                  ${b.fase ? `<span class="tag">${escapeHtml(b.fase)}</span>` : ""}
+                  ${b.stijl ? `<span class="tag beer-style-badge">${escapeHtml(b.stijl)}</span>` : ""}
+                  ${b.formaat ? `<span class="tag">${escapeHtml(b.formaat)}</span>` : ""}
+                  ${b.abv ? `<span class="tag">${escapeHtml(b.abv)}</span>` : ""}
+                  ${b.jaar ? `<span class="tag">${escapeHtml(b.jaar)}</span>` : ""}
+                </div>
+                ${desc ? `<p class="card-desc" style="margin-top: 8px;">${escapeHtml(desc)}</p>` : ""}
+                ${reason ? `<div class="card-reason" style="margin-top: 8px;">${escapeHtml(reason)}</div>` : ""}
               </div>
-              <div class="qty-pill">${b.aantal}×</div>
-            </div>
-            <div class="meta-row" style="margin:0.4rem 0;">
-              <span class="style-badge">${escapeHtml(b.stijl || "Speciaalbier")}</span>
-              ${b.formaat ? `<span class="tag">${escapeHtml(b.formaat)}</span>` : ""}
-              ${b.abv ? `<span class="tag">${escapeHtml(b.abv)}</span>` : ""}
-              ${b.jaar ? `<span class="tag">${escapeHtml(b.jaar)}</span>` : ""}
-              ${b.priorityNu ? `<span class="tag nu">Nu op dronk</span>` : ""}
-            </div>
-            <div class="meta-row" style="margin-bottom:0.35rem;">
-              <span class="tag">${escapeHtml(b.fase || "")}</span>
-              ${b.optimaal ? `<span class="tag">Optimaal: ${escapeHtml(b.optimaal)}</span>` : ""}
-            </div>
-            ${b.omschrijving ? `<div class="desc">${escapeHtml(b.omschrijving)}</div>` : ""}
-            ${b.reden ? `<div class="reason" style="margin-top:0.25rem;">${escapeHtml(b.reden)}</div>` : ""}
-          </div>
-          <div class="card-actions">
-            <div style="display:flex;gap:0.3rem;">
-              <button class="btn-sm" onclick="adjustQty('${b.id}', -1)">−1</button>
-              <button class="btn-sm" onclick="adjustQty('${b.id}', 1)">+1</button>
-            </div>
-            <button class="btn-sm btn-drink" onclick="openDrinkModal('${b.id}')">✓ Drink / Log</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderLogbook() {
-    const list = document.getElementById("logList");
-    if (!state.consumedLog || state.consumedLog.length === 0) {
-      list.innerHTML = '<div class="panel-box">Nog geen gedronken bieren in het logboek. Klik op <strong>↻ Sync</strong> om regels uit <em>Proeflogboek App</em> op te halen.</div>';
-      return;
+              <div class="card-footer">
+                <div class="qty-controls">
+                  <button class="btn btn-sm" onclick="adjustQty('${escapeAttr(b.id)}', -1)">−1</button>
+                  <button class="btn btn-sm" onclick="adjustQty('${escapeAttr(b.id)}', 1)">+1</button>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="openConsumeModal('${escapeAttr(b.id)}')">
+                  ✓ Openen / Afboeken
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
     }
 
-    // Nieuwste bovenaan
-    const sorted = [...state.consumedLog].sort((a, b) => String(b.datum || "").localeCompare(String(a.datum || "")));
-    list.innerHTML = sorted.map((entry, idx) => {
-      const note = String(entry.notitie || "");
-      const isUntappd = note.toLowerCase().includes("untappd");
-      const scoreVal = Number(entry.sterren || entry.score || 0);
-      return `
-        <div class="log-item ${isUntappd ? "untappd" : ""}">
-          <div>
-            <div class="brewery">${escapeHtml(entry.datum || "")} • ${escapeHtml(entry.brouwer || entry.brouwerij || "")}</div>
-            <div class="beer-title">${escapeHtml(entry.bier || "")}</div>
-            <div class="meta-row" style="margin-top:0.25rem;">
-              ${entry.formaat ? `<span class="tag">${escapeHtml(entry.formaat)}</span>` : ""}
-              ${entry.abv ? `<span class="tag">${escapeHtml(entry.abv)}</span>` : ""}
-              ${scoreVal > 0 ? `<span class="stars">★ ${scoreVal.toFixed(2).replace(/\.00$/, "")} / 5</span>` : ""}
-            </div>
-            ${note ? `<div class="desc" style="margin-top:0.35rem;">${escapeHtml(note)}</div>` : ""}
-          </div>
-          <button class="btn-sm" onclick="removeLogEntry('${entry.id || idx}')">Verwijder</button>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function mergeConsumedLogs(sheetLogs) {
-    if (!Array.isArray(sheetLogs)) return;
-    const byKey = new Map();
-
-    // Eerst bestaande lokale logs indexeren
-    state.consumedLog.forEach(item => {
-      const key = `${item.datum}|${String(item.brouwer || item.brouwerij || "").toLowerCase()}|${String(item.bier || "").toLowerCase()}|${String(item.notitie || "").toLowerCase()}`;
-      byKey.set(key, item);
-    });
-
-    // Voeg regels uit Google Sheet (Proeflogboek App) toe of werk ze bij
-    sheetLogs.forEach(item => {
-      const key = `${item.datum}|${String(item.brouwer || item.brouwerij || "").toLowerCase()}|${String(item.bier || "").toLowerCase()}|${String(item.notitie || "").toLowerCase()}`;
-      byKey.set(key, {
-        id: item.id || ("log_" + Math.random().toString(36).slice(2, 9)),
-        datum: item.datum || "",
-        brouwerij: item.brouwerij || item.brouwer || "",
-        brouwer: item.brouwer || item.brouwerij || "",
-        bier: item.bier || "",
-        formaat: item.formaat || "",
-        abv: item.abv || "",
-        sterren: Number(item.sterren || item.score || 0),
-        score: Number(item.score || item.sterren || 0),
-        notitie: item.notitie || ""
-      });
-    });
-
-    state.consumedLog = Array.from(byKey.values());
-  }
-
-  async function syncNow() {
-    const url = (state.gasUrl || "").trim();
-    if (!url) {
-      showToast("Vul eerst je Google Apps Script URL in bij Google Sheets Sync.");
-      return;
-    }
-    setSyncDot("busy", "Bezig met synchroniseren met Google Sheets...");
-    try {
-      const resp = await fetch(url, { method: "GET", redirect: "follow" });
-      const data = await resp.json();
-      if (!data.ok) {
-        throw new Error(data.error || "Onbekende fout van Apps Script");
+    function adjustQty(id, delta) {
+      const beer = state.beers.find((b) => b.id === id);
+      if (!beer) return;
+      const next = Math.max(0, (Number(beer.aantal) || 0) + delta);
+      beer.aantal = next;
+      if (next === 0) {
+        beer.status = "Afgeboekt / Geconsumeerd";
       }
-      if (Array.isArray(data.beers)) {
-        state.beers = data.beers;
+      saveState();
+      populateFilterOptions();
+      renderBeers();
+      pushToSheet(true);
+    }
+
+    function openConsumeModal(id) {
+      const beer = state.beers.find((b) => b.id === id);
+      if (!beer) return;
+      activeConsumeBeerId = id;
+      document.getElementById("consumeModalTitle").textContent = `${beer.brouwerij || ""} – ${beer.bier || ""}`;
+      document.getElementById("consumeDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("consumeScore").value = "";
+      document.getElementById("consumeNote").value = "";
+      document.getElementById("consumeModal").classList.add("open");
+    }
+
+    function closeConsumeModal() {
+      activeConsumeBeerId = null;
+      document.getElementById("consumeModal").classList.remove("open");
+    }
+
+    function confirmConsume() {
+      if (!activeConsumeBeerId) return;
+      const beer = state.beers.find((b) => b.id === activeConsumeBeerId);
+      if (!beer) return;
+
+      const datum = document.getElementById("consumeDate").value || new Date().toISOString().slice(0, 10);
+      const score = document.getElementById("consumeScore").value || "";
+      const notitie = document.getElementById("consumeNote").value.trim();
+
+      beer.aantal = Math.max(0, (Number(beer.aantal) || 1) - 1);
+      if (beer.aantal === 0) {
+        beer.status = "Afgeboekt / Geconsumeerd";
       }
-      // Lees zowel consumedLog als eventuele logs uit de Google Sheet
-      const incomingLogs = Array.isArray(data.consumedLog)
-        ? data.consumedLog
-        : (Array.isArray(data.logs) ? data.logs : []);
-      mergeConsumedLogs(incomingLogs);
 
-      state.lastSync = new Date().toLocaleString("nl-NL");
-      saveState();
-      updateFiltersAndKpis();
-      renderBeers();
-      renderLogbook();
-      setSyncDot("ok", `Gesynchroniseerd op ${state.lastSync} (${state.beers.length} bieren, ${state.consumedLog.length} logregels)`);
-      showToast(`Sync klaar: ${state.consumedLog.length} logregels geladen`);
-    } catch (err) {
-      console.error(err);
-      setSyncDot("err", "Sync-fout: " + err.message);
-      showToast("Sync mislukt: " + err.message);
-    }
-  }
-
-  async function pushFullStateToSheet() {
-    const url = (state.gasUrl || "").trim();
-    if (!url) return;
-    setSyncDot("busy", "Bezig met versturen naar Google Sheets...");
-    try {
-      const payload = {
-        action: "sync_from_app",
-        beers: state.beers,
-        consumedLog: state.consumedLog
-      };
-      const resp = await fetch(url, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+      state.consumedLog.unshift({
+        id: "local_" + Date.now(),
+        datum,
+        brouwerij: beer.brouwerij || beer.brouwer || "",
+        bier: beer.bier || "",
+        formaat: beer.formaat || "",
+        abv: beer.abv || "",
+        score,
+        notitie
       });
-      const data = await resp.json();
-      if (!data.ok) throw new Error(data.error || "Fout bij opslaan naar Sheet");
-      if (Array.isArray(data.beers)) state.beers = data.beers;
-      if (Array.isArray(data.consumedLog)) mergeConsumedLogs(data.consumedLog);
-      state.lastSync = new Date().toLocaleString("nl-NL");
+
+      closeConsumeModal();
       saveState();
-      updateFiltersAndKpis();
+      populateFilterOptions();
       renderBeers();
-      renderLogbook();
-      setSyncDot("ok", `Opgeslagen naar Sheet op ${state.lastSync}`);
-      showToast("Wijzigingen opgeslagen in Google Sheets");
-    } catch (err) {
-      setSyncDot("err", "Fout bij verzenden: " + err.message);
-      showToast("Kon niet opslaan in Sheet: " + err.message);
-    }
-  }
-
-  function saveGasUrlAndSync() {
-    state.gasUrl = document.getElementById("gasUrlInput").value.trim();
-    saveState();
-    syncNow();
-  }
-
-  function adjustQty(id, delta) {
-    const beer = state.beers.find(b => b.id === id);
-    if (!beer) return;
-    beer.aantal = Math.max(0, (Number(beer.aantal) || 0) + delta);
-    saveState();
-    updateFiltersAndKpis();
-    renderBeers();
-    pushFullStateToSheet();
-  }
-
-  function openDrinkModal(id) {
-    const beer = state.beers.find(b => b.id === id);
-    if (!beer) return;
-    document.getElementById("drinkBeerId").value = id;
-    document.getElementById("drinkModalTitle").textContent = `${beer.brouwer} — ${beer.bier}`;
-    document.getElementById("drinkDate").value = new Date().toISOString().slice(0, 10);
-    document.getElementById("drinkScore").value = "4.25";
-    document.getElementById("drinkNote").value = "";
-    document.getElementById("drinkModal").classList.add("open");
-  }
-
-  function confirmDrink() {
-    const id = document.getElementById("drinkBeerId").value;
-    const beer = state.beers.find(b => b.id === id);
-    if (!beer) return;
-
-    const datum = document.getElementById("drinkDate").value || new Date().toISOString().slice(0, 10);
-    const score = parseFloat(document.getElementById("drinkScore").value) || 0;
-    const notitie = document.getElementById("drinkNote").value.trim();
-
-    beer.aantal = Math.max(0, (Number(beer.aantal) || 0) - 1);
-    state.consumedLog.unshift({
-      id: "app_log_" + Date.now(),
-      datum,
-      brouwerij: beer.brouwer,
-      brouwer: beer.brouwer,
-      bier: beer.bier,
-      formaat: beer.formaat,
-      abv: beer.abv,
-      sterren: score,
-      score,
-      notitie
-    });
-
-    closeModal("drinkModal");
-    saveState();
-    updateFiltersAndKpis();
-    renderBeers();
-    renderLogbook();
-    pushFullStateToSheet();
-  }
-
-  function removeLogEntry(id) {
-    state.consumedLog = state.consumedLog.filter((item, idx) => (item.id || String(idx)) !== id);
-    saveState();
-    updateFiltersAndKpis();
-    renderLogbook();
-    pushFullStateToSheet();
-  }
-
-  function openAddModal() {
-    document.getElementById("addModal").classList.add("open");
-  }
-
-  function confirmAddBeer() {
-    const brouwer = document.getElementById("addBrewery").value.trim();
-    const bier = document.getElementById("addBeer").value.trim();
-    if (!brouwer && !bier) return;
-    state.beers.unshift({
-      id: "local_" + Date.now(),
-      fase: document.getElementById("addFase").value,
-      optimaal: "Nu",
-      status: "Keldervoorraad",
-      brouwer,
-      brouwerij: brouwer,
-      bier,
-      stijl: document.getElementById("addStyle").value.trim(),
-      aantal: parseInt(document.getElementById("addQty").value, 10) || 1,
-      formaat: document.getElementById("addFormat").value.trim(),
-      abv: document.getElementById("addAbv").value.trim(),
-      priorityNu: true
-    });
-    closeModal("addModal");
-    saveState();
-    updateFiltersAndKpis();
-    renderBeers();
-    showToast("Bier toegevoegd aan lokale lijst");
-  }
-
-  function closeModal(id) {
-    document.getElementById(id).classList.remove("open");
-  }
-
-  function generateTasting() {
-    const theme = document.getElementById("tastingTheme").value;
-    const brew = document.getElementById("tastingBrewery").value;
-    const count = parseInt(document.getElementById("tastingCount").value, 10) || 4;
-    const fmt = document.getElementById("tastingFormat").value;
-
-    let pool = state.beers.filter(b => (Number(b.aantal) || 0) > 0);
-    if (brew) pool = pool.filter(b => (b.brouwer || b.brouwerij) === brew);
-    if (fmt) pool = pool.filter(b => b.formaat === fmt);
-
-    if (theme === "nu") pool = pool.filter(b => b.priorityNu || String(b.fase).includes("Fase 0") || String(b.fase).includes("Fase 1") || String(b.fase).includes("Fase 2"));
-    else if (theme === "ipa") pool = pool.filter(b => getStyleCategory(b.stijl) === "ipa");
-    else if (theme === "ba") pool = pool.filter(b => `${b.stijl} ${b.omschrijving}`.toLowerCase().match(/barrel|ba |whisky|bourbon|cognac|rum|oak/));
-    else if (theme === "stout") pool = pool.filter(b => getStyleCategory(b.stijl) === "stout");
-    else if (theme === "bw") pool = pool.filter(b => getStyleCategory(b.stijl) === "bw");
-    else if (theme === "peat") pool = pool.filter(b => `${b.stijl} ${b.omschrijving}`.toLowerCase().match(/peat|turf|laphroaig|bruichladdich|islay/));
-
-    // Sorteer oplopend op ABV voor een logische opbouw
-    const selected = pool
-      .sort((a, b) => parseAbvNumber(a.abv) - parseAbvNumber(b.abv))
-      .slice(0, count);
-
-    const out = document.getElementById("tastingResult");
-    if (selected.length === 0) {
-      out.innerHTML = '<div class="panel-box">Geen bieren gevonden voor deze proeverij-criteria.</div>';
-      return;
+      renderLogs();
+      pushToSheet(true);
     }
 
-    out.innerHTML = selected.map((b, i) => `
-      <div class="log-item">
-        <div>
-          <div class="brewery">Ronde ${i + 1} • ${escapeHtml(b.brouwer)}</div>
-          <div class="beer-title">${escapeHtml(b.bier)}</div>
-          <div class="meta-row" style="margin-top:0.25rem;">
-            <span class="tag">${escapeHtml(b.stijl)}</span>
-            <span class="tag">${escapeHtml(b.formaat)}</span>
-            <span class="tag">${escapeHtml(b.abv)}</span>
-          </div>
-          ${b.bewaring ? `<div class="reason" style="margin-top:0.25rem;">Tip: ${escapeHtml(b.bewaring)}</div>` : ""}
-        </div>
-        <button class="btn-sm btn-drink" onclick="openDrinkModal('${b.id}')">✓ Drink</button>
-      </div>
-    `).join("");
-  }
+    function addBeer() {
+      const brouwerij = document.getElementById("newBrouwerij").value.trim();
+      const bier = document.getElementById("newBier").value.trim();
+      if (!brouwerij || !bier) {
+        alert("Vul minimaal Brouwerij en Biernaam in.");
+        return;
+      }
 
-  function loadPreset(type) {
-    const out = document.getElementById("tastingResult");
-    let matches = [];
-    if (type === "kerst1") matches = state.beers.filter(b => String(b.status).toLowerCase().includes("1e kerstdag"));
-    else if (type === "kerst2") matches = state.beers.filter(b => String(b.status).toLowerCase().includes("2e kerstdag"));
-    else if (type === "nieuwjaar") matches = state.beers.filter(b => String(b.status).toLowerCase().includes("nieuwjaarsborrel"));
-    else if (type === "sparkle") matches = state.beers.filter(b => String(b.fase).includes("Fase 0"));
+      state.beers.unshift({
+        id: "new_" + Date.now(),
+        fase: document.getElementById("newFase").value,
+        optimaal: "Handmatig toegevoegd",
+        status: "Keldervoorraad",
+        brouwerij,
+        bier,
+        jaar: document.getElementById("newJaar").value.trim(),
+        stijl: document.getElementById("newStijl").value.trim(),
+        aantal: Math.max(1, parseInt(document.getElementById("newAantal").value, 10) || 1),
+        formaat: document.getElementById("newFormaat").value.trim(),
+        abv: document.getElementById("newAbv").value.trim(),
+        beschrijving: document.getElementById("newBeschrijving").value.trim(),
+        onderbouwing: "",
+        bewaring: ""
+      });
 
-    if (matches.length === 0) {
-      out.innerHTML = '<div class="panel-box">Geen actieve flessen meer voor deze preset (mogelijk al afgeboekt of nog niet gesynchroniseerd).</div>';
-      return;
+      document.getElementById("newBrouwerij").value = "";
+      document.getElementById("newBier").value = "";
+      document.getElementById("newStijl").value = "";
+      document.getElementById("newBeschrijving").value = "";
+
+      saveState();
+      populateFilterOptions();
+      renderBeers();
+      pushToSheet(true);
+      switchTab("voorraad", document.querySelector('.tab-btn[data-tab="voorraad"]'));
     }
-    out.innerHTML = matches.map((b, i) => `
-      <div class="log-item">
-        <div>
-          <div class="brewery">Ronde ${i + 1} • ${escapeHtml(b.brouwer)}</div>
-          <div class="beer-title">${escapeHtml(b.bier)}</div>
-          <div class="meta-row" style="margin-top:0.25rem;">
-            <span class="tag">${escapeHtml(b.stijl)}</span>
-            <span class="tag">${escapeHtml(b.formaat)}</span>
-            <span class="tag">${escapeHtml(b.abv)}</span>
-          </div>
-          ${b.reden ? `<div class="reason" style="margin-top:0.25rem;">${escapeHtml(b.reden)}</div>` : ""}
-        </div>
-        <button class="btn-sm btn-drink" onclick="openDrinkModal('${b.id}')">✓ Drink</button>
-      </div>
-    `).join("");
-  }
 
-  function exportLogJson() {
-    const blob = new Blob([JSON.stringify(state.consumedLog, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `bierkelder-proeflogboek-${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-  }
+    function generateTasting() {
+      const theme = document.getElementById("tastingTheme").value;
+      const brewery = document.getElementById("tastingBrewery").value;
+      const fmt = document.getElementById("tastingFormat").value;
+      const count = Math.max(2, Math.min(10, parseInt(document.getElementById("tastingCount").value, 10) || 4));
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+      let pool = getActiveBeers().filter((b) => {
+        if (brewery && normalizeBreweryGroup(b.brouwerij || b.brouwer) !== brewery) return false;
+        if (fmt && String(b.formaat || "").trim() !== fmt) return false;
 
-  // Start app en haal direct verse data (inclusief Proeflogboek App) uit Google Sheets
-  loadState();
-  updateFiltersAndKpis();
-  renderBeers();
-  renderLogbook();
-  syncNow();
-</script>
+        const text = `${b.stijl || ""} ${b.beschrijving || ""} ${b.bier || ""} ${b.fase || ""}`.toLowerCase();
+        if (theme === "nu") return isDrinkNowBeer(b);
+        if (theme === "ipa") return text.includes("ipa") || text.includes("pale ale") || text.includes("hop");
+        if (theme === "ba") return text.includes("ba") || text.includes("barrel") || text.includes("bourbon") || text.includes("whisky") || text.includes("cognac") || text.includes("rum");
+        if (theme === "pastry") return text.includes("pastry") || text.includes("koffie") || text.includes("kokos") || text.includes("vanille") || text.includes("stroopwafel") || text.includes("chili");
+        if (theme === "peat") return text.includes("turf") || text.includes("peat") || text.includes("islay") || text.includes("laphroaig") || text.includes("rook");
+        if (theme === "quad") return text.includes("quadrupel") || text.includes("barleywine") || text.includes("barley wine");
+        return true;
+      });
+
+      // Sorteer van lager ABV naar hoger ABV voor een prettige schenkopbouw
+      pool.sort((a, b) => parseAbvNum(a.abv) - parseAbvNum(b.abv));
+      const chosen = pool.slice(0, count);
+
+      const box = document.getElementById("tastingResult");
+      if (chosen.length === 0) {
+        box.innerHTML = '<div class="empty-state">Geen bieren op voorraad die aan deze proeverijcriteria voldoen.</div>';
+        return;
+      }
+
+      box.innerHTML = chosen
+        .map((b, idx) => {
+          const needsUpright = String(b.bewaring || "").toLowerCase().includes("liggend");
+          return `
+            <div class="tasting-step">
+              <div>
+                <div>
+                  <span class="step-num">${idx + 1}</span>
+                  <strong>${escapeHtml(b.brouwerij || b.brouwer)} – ${escapeHtml(b.bier)}</strong>
+                </div>
+                <div class="meta-tags" style="margin-top: 6px; padding-left: 34px;">
+                  ${b.stijl ? `<span class="tag">${escapeHtml(b.stijl)}</span>` : ""}
+                  ${b.abv ? `<span class="tag">${escapeHtml(b.abv)}</span>` : ""}
+                  ${b.formaat ? `<span class="tag">${escapeHtml(b.formaat)}</span>` : ""}
+                  ${b.fase ? `<span class="tag">${escapeHtml(b.fase)}</span>` : ""}
+                </div>
+                ${needsUpright ? '<div class="upright-tip" style="padding-left: 34px;">⚠️ Liggende fles met kurk: 2–3 dagen vooraf rechtop zetten.</div>' : ""}
+              </div>
+              <button class="btn btn-sm" onclick="openConsumeModal('${escapeAttr(b.id)}')">Afboeken</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function parseAbvNum(str) {
+      const m = String(str || "").replace(",", ".").match(/(\d+(?:\.\d+)?)/);
+      return m ? parseFloat(m[1]) : 10;
+    }
+
+    function renderLogs() {
+      const list = document.getElementById("logList");
+      const label = document.getElementById("logCountLabel");
+      const logs = state.consumedLog || [];
+      if (label) label.textContent = logs.length;
+
+      if (!list) return;
+      if (logs.length === 0) {
+        list.innerHTML = '<div class="empty-state">Nog geen verbruikte flessen of Untappd check-ins in het logboek.</div>';
+        return;
+      }
+
+      list.innerHTML = logs
+        .map((l) => {
+          const isUntappd = String(l.notitie || "").toLowerCase().includes("[untappd");
+          return `
+            <div class="log-card ${isUntappd ? "untappd-entry" : ""}">
+              <div>
+                <div class="brewery-name">${escapeHtml(l.datum || "")} · ${escapeHtml(l.brouwerij || l.brouwer || "")}</div>
+                <div class="beer-name">${escapeHtml(l.bier || "")}</div>
+                <div class="meta-tags">
+                  ${l.score ? `<span class="tag tag-nu">★ ${escapeHtml(String(l.score))} / 5</span>` : ""}
+                  ${l.formaat ? `<span class="tag">${escapeHtml(l.formaat)}</span>` : ""}
+                  ${l.abv ? `<span class="tag">${escapeHtml(l.abv)}</span>` : ""}
+                </div>
+                ${l.notitie ? `<div class="card-desc" style="margin-top: 6px;">${escapeHtml(l.notitie)}</div>` : ""}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      state.scriptUrl = val;
+      saveState();
+      syncFromSheet();
+    }
+
+    async function syncFromSheet() {
+      const statusEl = document.getElementById("syncStatus");
+      if (!state.scriptUrl) {
+        if (statusEl) statusEl.textContent = "Geen Sheets URL ingesteld";
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = "Synchroniseren...";
+      try {
+        const resp = await fetch(state.scriptUrl + "?t=" + Date.now());
+        const data = await resp.json();
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || "Onbekende fout");
+        }
+
+        if (Array.isArray(data.beers)) {
+          state.beers = data.beers;
+        }
+
+        const remoteLogs = Array.isArray(data.consumedLog)
+          ? data.consumedLog
+          : Array.isArray(data.logs)
+          ? data.logs
+          : [];
+
+        if (remoteLogs.length > 0) {
+          const merged = [...remoteLogs].reverse();
+          const seenKeys = new Set(
+            merged.map((l) => `${l.datum}|${(l.brouwerij || l.brouwer || "").toLowerCase()}|${(l.bier || "").toLowerCase()}|${l.notitie || ""}`)
+          );
+          (state.consumedLog || []).forEach((localItem) => {
+            const k = `${localItem.datum}|${(localItem.brouwerij || localItem.brouwer || "").toLowerCase()}|${(localItem.bier || "").toLowerCase()}|${localItem.notitie || ""}`;
+            if (!seenKeys.has(k)) {
+              merged.push(localItem);
+              seenKeys.add(k);
+            }
+          });
+          state.consumedLog = merged;
+        }
+
+        saveState();
+        populateFilterOptions();
+        renderBeers();
+        renderLogs();
+
+        const nowStr = new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+        if (statusEl) statusEl.textContent = `Gesynchroniseerd (${nowStr})`;
+      } catch (err) {
+        console.error(err);
+        if (statusEl) statusEl.textContent = "Sync mislukt";
+      }
+    }
+
+    async function pushToSheet(silent) {
+      if (!state.scriptUrl) return;
+      const statusEl = document.getElementById("syncStatus");
+      if (!silent && statusEl) statusEl.textContent = "Opslaan naar Sheet...";
+      try {
+        const resp = await fetch(state.scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            beers: state.beers,
+            consumedLog: state.consumedLog
+          })
+        });
+        const data = await resp.json();
+        if (data && Array.isArray(data.beers)) {
+          state.beers = data.beers;
+          saveState();
+          populateFilterOptions();
+          renderBeers();
+        }
+        const nowStr = new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+        if (statusEl) statusEl.textContent = `Opgeslagen (${nowStr})`;
+      } catch (err) {
+        console.error(err);
+        if (!silent && statusEl) statusEl.textContent = "Opslaan mislukt";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/'/g, "\'");
+    }
+
+    loadState();
+    populateFilterOptions();
+    renderBeers();
+    renderLogs();
+    if (state.scriptUrl) {
+      syncFromSheet();
+    }
+  </script>
 </body>
 </html>
