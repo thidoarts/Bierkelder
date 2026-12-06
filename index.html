@@ -187,6 +187,8 @@
       border-color: var(--accent);
       box-shadow: inset 0 0 0 1px rgba(224, 138, 45, 0.25);
     }
+
+    /* IPA's: lichtblauwe rand en tekstkleuren */
     .card.ipa-tile {
       border-color: #6ab7ff;
     }
@@ -205,6 +207,47 @@
       border-color: #8fd0ff;
       color: #e6f4ff;
     }
+
+    /* Barleywines: oranje rand en tekstkleuren */
+    .card.barleywine-tile {
+      border-color: #e08a2d;
+    }
+    .card.barleywine-tile.nu-highlight {
+      border-color: #f4a448;
+      box-shadow: inset 0 0 0 1px rgba(244, 164, 72, 0.35);
+    }
+    .card.barleywine-tile .beer-title {
+      color: #ffbe73;
+    }
+    .card.barleywine-tile .badge {
+      border-color: rgba(224, 138, 45, 0.6);
+      color: #ffd39e;
+    }
+    .card.barleywine-tile .badge.nu {
+      border-color: #f4a448;
+      color: #ffe3bf;
+    }
+
+    /* Stouts & Porters: donkerdere bruine rand en tekstkleuren */
+    .card.stout-tile {
+      border-color: #7a4928;
+    }
+    .card.stout-tile.nu-highlight {
+      border-color: #9c5f36;
+      box-shadow: inset 0 0 0 1px rgba(156, 95, 54, 0.35);
+    }
+    .card.stout-tile .beer-title {
+      color: #c99672;
+    }
+    .card.stout-tile .badge {
+      border-color: #6b3f22;
+      color: #bfa08a;
+    }
+    .card.stout-tile .badge.nu {
+      border-color: #9c5f36;
+      color: #dfc2ad;
+    }
+
     .badge-row {
       display: flex;
       flex-wrap: wrap;
@@ -407,11 +450,22 @@
       return true;
     }
 
-    function isIpaBeer(b) {
+    function getStyleTileClass(b) {
       const fase = String(b.drinkfase || b.fase || '').toLowerCase();
-      if (fase.includes('fase 0') || fase.includes('koelkast')) return true;
-      const hay = `${b.stijl || ''} ${b.bier || ''} ${b.omschrijving || ''} ${b.reden || ''} ${b.onderbouwing || ''}`.toLowerCase();
-      return /\b(ipa|neipa|dipa|tipa|xipa|pale ale)\b/.test(hay);
+      const stijl = String(b.stijl || '').toLowerCase();
+      const bier = String(b.bier || '').toLowerCase();
+      const hay = `${stijl} ${bier} ${b.omschrijving || ''}`.toLowerCase();
+
+      if (fase.includes('fase 0') || fase.includes('koelkast') || /\b(ipa|neipa|dipa|tipa|xipa|pale ale)\b/.test(hay)) {
+        return 'ipa-tile';
+      }
+      if (/\b(barley\s*wine|barleywine|gerstewijn|rye\s*wine)\b/.test(hay)) {
+        return 'barleywine-tile';
+      }
+      if (/\b(stout|porter|ris|bcbs|macaroon)\b/.test(hay)) {
+        return 'stout-tile';
+      }
+      return '';
     }
 
     function formatClOnly(rawFormaat) {
@@ -646,13 +700,13 @@
 
       container.innerHTML = list.map(b => {
         const nu = isDrinkNowBeer(b);
-        const ipa = isIpaBeer(b);
+        const styleTileClass = getStyleTileClass(b);
         const brouwer = b.brouwer || b.brouwerij || '';
         const clLabel = formatClOnly(b.formaat);
         const cardClasses = [
           'card',
           nu ? 'nu-highlight' : '',
-          ipa ? 'ipa-tile' : ''
+          styleTileClass
         ].filter(Boolean).join(' ');
 
         return `
@@ -719,7 +773,7 @@
         const cardClasses = [
           'card',
           isDrinkNowBeer(b) ? 'nu-highlight' : '',
-          isIpaBeer(b) ? 'ipa-tile' : ''
+          getStyleTileClass(b)
         ].filter(Boolean).join(' ');
 
         return `
