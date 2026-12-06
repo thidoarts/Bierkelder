@@ -1021,6 +1021,38 @@
       return fase.startsWith("fase 0") || fase.startsWith("fase 1") || opt.includes("nu");
     }
 
+    function getIpaPriorityRank(b) {
+      if (!isIpaOrFridgeBeer(b)) return 99;
+      const text = `${b.optimaal || ""} ${b.status || ""} ${b.stijl || ""} ${b.beschrijving || ""} ${b.omschrijving || ""} ${b.onderbouwing || ""} ${b.reden || ""}`.toLowerCase();
+
+      if (text.includes("als eerste") || text.includes("allereerst") || text.includes("zo snel mogelijk") || text.includes("nu direct")) {
+        return 1;
+      }
+      if (text.includes("ddh") || text.includes("neipa") || text.includes("oogst") || text.includes("vers")) {
+        return 2;
+      }
+      if (text.includes("30 g/l") || text.includes("ultra dipa") || text.includes("24 g/l") || text.includes("dip")) {
+        return 3;
+      }
+      if (text.includes("tipa") || text.includes("triple ipa")) {
+        return 4;
+      }
+      if (text.includes("begin 2027") || text.includes("2027")) {
+        return 5;
+      }
+      return 3;
+    }
+
+    function getIpaPriorityLabel(b) {
+      if (!isIpaOrFridgeBeer(b)) return "";
+      const rank = getIpaPriorityRank(b);
+      if (rank === 1) return "1e openen";
+      if (rank === 2) return "DDH / Vers eerst";
+      if (rank === 3) return "DIPA / Hop";
+      if (rank === 4) return "TIPA / Voller";
+      return "Later vers";
+    }
+
     function isIpaOrFridgeBeer(b) {
       const bron = String(b.bron || "").toLowerCase();
       const fase = String(b.fase || b.drinkfase || "").toLowerCase();
@@ -1091,6 +1123,11 @@
           const rx = getBeerSortRank(x.b);
           const ry = getBeerSortRank(y.b);
           if (rx !== ry) return rx - ry;
+          if (rx === 0) {
+            const ix = getIpaPriorityRank(x.b);
+            const iy = getIpaPriorityRank(y.b);
+            if (ix !== iy) return ix - iy;
+          }
           return x.origIdx - y.origIdx;
         })
         .map(({ b }) => b);
@@ -1105,7 +1142,10 @@
       grid.innerHTML = filtered
         .map((b) => {
           const styleClass = getStyleClass(b.stijl);
-          const nuBadge = isDrinkNowBeer(b) ? '<span class="tag tag-nu">Nu op dronk</span>' : "";
+          const ipaLabel = getIpaPriorityLabel(b);
+          const nuBadge = ipaLabel
+            ? `<span class="tag tag-nu">⚡ ${escapeHtml(ipaLabel)}</span>`
+            : (isDrinkNowBeer(b) ? '<span class="tag tag-nu">Nu op dronk</span>' : "");
           const desc = b.beschrijving || b.omschrijving || "";
           const reason = b.onderbouwing || b.reden || "";
           return `
