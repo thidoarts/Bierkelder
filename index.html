@@ -23,12 +23,18 @@
       --text-muted: #8f7e70;
       --success: #52b788;
       --danger: #e06c65;
-      --ipa-border: rgba(96, 175, 235, 0.45);
-      --ipa-text: #86c7f7;
-      --bw-border: rgba(235, 140, 52, 0.5);
-      --bw-text: #f5aa64;
-      --stout-border: rgba(185, 108, 72, 0.5);
-      --stout-text: #dfa082;
+      --ipa-border: rgba(56, 189, 248, 0.85);
+      --ipa-bg: rgba(14, 116, 144, 0.22);
+      --ipa-text: #7dd3fc;
+      --bw-border: rgba(251, 146, 60, 0.85);
+      --bw-bg: rgba(154, 52, 18, 0.24);
+      --bw-text: #fdba74;
+      --stout-border: rgba(244, 114, 182, 0.72);
+      --stout-bg: rgba(131, 24, 67, 0.22);
+      --stout-text: #f9a8d4;
+      --dubbel-border: rgba(167, 139, 250, 0.72);
+      --dubbel-bg: rgba(76, 29, 149, 0.22);
+      --dubbel-text: #c4b5fd;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
@@ -334,32 +340,58 @@
 
     .beer-card.style-ipa {
       border-color: var(--ipa-border);
+      border-width: 1.5px;
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.14) 0%, var(--bg-card) 48%);
+      box-shadow: inset 4px 0 0 #38bdf8;
     }
 
     .beer-card.style-ipa .beer-style-badge {
       color: var(--ipa-text);
       border-color: var(--ipa-border);
-      background: rgba(96, 175, 235, 0.1);
+      background: var(--ipa-bg);
+      font-weight: 700;
     }
 
     .beer-card.style-bw {
       border-color: var(--bw-border);
+      border-width: 1.5px;
+      background: linear-gradient(180deg, rgba(194, 65, 12, 0.14) 0%, var(--bg-card) 48%);
+      box-shadow: inset 4px 0 0 #fb923c;
     }
 
     .beer-card.style-bw .beer-style-badge {
       color: var(--bw-text);
       border-color: var(--bw-border);
-      background: rgba(235, 140, 52, 0.1);
+      background: var(--bw-bg);
+      font-weight: 700;
     }
 
     .beer-card.style-stout {
       border-color: var(--stout-border);
+      border-width: 1.5px;
+      background: linear-gradient(180deg, rgba(157, 23, 77, 0.13) 0%, var(--bg-card) 48%);
+      box-shadow: inset 4px 0 0 #f472b6;
     }
 
     .beer-card.style-stout .beer-style-badge {
       color: var(--stout-text);
       border-color: var(--stout-border);
-      background: rgba(185, 108, 72, 0.12);
+      background: var(--stout-bg);
+      font-weight: 700;
+    }
+
+    .beer-card.style-dubbel {
+      border-color: var(--dubbel-border);
+      border-width: 1.5px;
+      background: linear-gradient(180deg, rgba(109, 40, 217, 0.13) 0%, var(--bg-card) 48%);
+      box-shadow: inset 4px 0 0 #a78bfa;
+    }
+
+    .beer-card.style-dubbel .beer-style-badge {
+      color: var(--dubbel-text);
+      border-color: var(--dubbel-border);
+      background: var(--dubbel-bg);
+      font-weight: 700;
     }
 
     .card-top {
@@ -1011,6 +1043,7 @@
       if (s.includes("ipa") || s.includes("pale ale")) return "style-ipa";
       if (s.includes("barleywine") || s.includes("barley wine") || s.includes("quadrupel")) return "style-bw";
       if (s.includes("stout") || s.includes("porter")) return "style-stout";
+      if (s.includes("dubbel") || s.includes("tripel")) return "style-dubbel";
       return "";
     }
 
