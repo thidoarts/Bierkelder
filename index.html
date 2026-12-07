@@ -310,10 +310,21 @@
       gap: 6px;
     }
 
-    .card.style-ipa { border-color: rgba(96, 165, 250, 0.48); }
-    .card.style-stout { border-color: rgba(168, 100, 73, 0.55); }
-    .card.style-barley { border-color: rgba(245, 158, 11, 0.5); }
-    .card.style-sour { border-color: rgba(244, 114, 182, 0.45); }
+    .card.style-ipa {
+      border-color: rgba(96, 165, 250, 0.48);
+    }
+
+    .card.style-stout {
+      border-color: rgba(168, 100, 73, 0.55);
+    }
+
+    .card.style-barley {
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .card.style-sour {
+      border-color: rgba(244, 114, 182, 0.45);
+    }
 
     .badge-row {
       display: flex;
@@ -371,6 +382,13 @@
       border-color: rgba(96, 165, 250, 0.35);
     }
 
+    .badge.session-plan {
+      background: rgba(224, 138, 45, 0.2);
+      border-color: rgba(224, 138, 45, 0.6);
+      color: #fde68a;
+      font-weight: 700;
+    }
+
     .badge.upright-warn {
       background: var(--warn-bg);
       border-color: var(--warn-border);
@@ -394,8 +412,11 @@
       color: var(--text);
     }
 
-    .warning-box li { margin-bottom: 3px; }
+    .warning-box li {
+      margin-bottom: 3px;
+    }
 
+    
     .theme-row {
       display: flex;
       flex-wrap: wrap;
@@ -429,7 +450,9 @@
       color: var(--muted);
     }
 
-    .pour-banner strong { color: var(--text); }
+    .pour-banner strong {
+      color: var(--text);
+    }
 
     .beer-title {
       font-size: 1rem;
@@ -437,7 +460,9 @@
       color: var(--text);
     }
 
-    .card.style-ipa .beer-title { color: #dbeafe; }
+    .card.style-ipa .beer-title {
+      color: #dbeafe;
+    }
 
     .brewery {
       font-size: 0.84rem;
@@ -558,6 +583,7 @@
       <button type="button" class="tab" data-tab="sync" onclick="switchTab('sync')">4. Sheets Koppeling</button>
     </nav>
 
+    <!-- TAB 1: VOORRAAD & TIMING -->
     <section id="tab-voorraad">
       <div class="location-bar">
         <div class="segmented" role="group" aria-label="Locatiefilter">
@@ -611,6 +637,7 @@
       <div class="cards" id="beerCards"></div>
     </section>
 
+    <!-- TAB 2: PROEVERIJ SAMENSTELLER -->
     <section id="tab-proeverij" class="hidden">
       <div class="panel">
         <div class="location-bar" style="margin-bottom:10px;">
@@ -653,6 +680,9 @@
         <div class="theme-row">
           <span class="chip-label">Thema</span>
           <button type="button" class="chip active" data-theme="custom" onclick="setTastingTheme('custom')">🎛️ Eigen criteria</button>
+          <button type="button" class="chip" data-theme="kerst1" onclick="setTastingTheme('kerst1')">🎄 1e Kerstdag 2026</button>
+          <button type="button" class="chip" data-theme="kerst2" onclick="setTastingTheme('kerst2')">🎄 2e Kerstdag 2026</button>
+          <button type="button" class="chip" data-theme="nieuwjaar" onclick="setTastingTheme('nieuwjaar')">🥂 Nieuwjaarsborrel</button>
           <button type="button" class="chip" data-theme="ipa_vers" onclick="setTastingTheme('ipa_vers')">⚡ IPA Versheidsronde</button>
           <button type="button" class="chip" data-theme="barrel_zwaar" onclick="setTastingTheme('barrel_zwaar')">🛢️ Vat &amp; Zwaargewichten</button>
           <button type="button" class="chip" data-theme="winter_feest" onclick="setTastingTheme('winter_feest')">🎄 Winter &amp; Feestdagen</button>
@@ -667,6 +697,7 @@
       </div>
     </section>
 
+    <!-- TAB 3: LOGBOEK -->
     <section id="tab-logboek" class="hidden">
       <div class="panel">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
@@ -692,6 +723,7 @@
       </div>
     </section>
 
+    <!-- TAB 4: SHEETS KOPPELING -->
     <section id="tab-sync" class="hidden">
       <div class="panel">
         <h3 style="margin-bottom:8px; font-size:1rem;">Google Apps Script Web App URL</h3>
@@ -705,10 +737,14 @@
     </section>
   </div>
 
+  <!-- CHECK-IN MODAL -->
   <div id="checkinModal" class="modal-backdrop hidden">
     <div class="modal">
       <h3 id="checkinTitle" style="font-size:1rem;">Bier inchecken / afboeken</h3>
-      <label>Datum <input type="date" id="checkinDate" /></label>
+      <label>
+        Datum
+        <input type="date" id="checkinDate" />
+      </label>
       <label>
         Score (1 t/m 5 sterren, optioneel)
         <select id="checkinRating">
@@ -722,7 +758,10 @@
           <option value="2">★★ (2,0)</option>
         </select>
       </label>
-      <label>Proefnotitie <textarea id="checkinNote" rows="3" placeholder="Smaakindruk, hoparoma, vatinvloed..."></textarea></label>
+      <label>
+        Proefnotitie
+        <textarea id="checkinNote" rows="3" placeholder="Smaakindruk, hoparoma, vatinvloed..."></textarea>
+      </label>
       <div class="modal-actions">
         <button type="button" onclick="closeCheckinModal()">Annuleren</button>
         <button type="button" class="primary" onclick="confirmCheckin()">Afboeken &amp; Opslaan</button>
@@ -730,6 +769,7 @@
     </div>
   </div>
 
+  <!-- NIEUW BIER MODAL -->
   <div id="addModal" class="modal-backdrop hidden">
     <div class="modal">
       <h3 style="font-size:1rem;">Nieuw bier toevoegen</h3>
@@ -742,7 +782,7 @@
       </label>
       <label>Brouwerij <input type="text" id="addBrewery" placeholder="Bijv. Folkingebrew" /></label>
       <label>Biernaam <input type="text" id="addName" placeholder="Bijv. Singularity #05" /></label>
-      <label>Stijl <input type="text" id="addStyle" placeholder="Bijv. DDH NEIPA / Imp. Stout" /></label>
+      <label>Stijl <input type="text" id="addStyle" placeholder="Bijv. DDH NEIPA / Imperial Stout" /></label>
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
         <label>Formaat <input type="text" id="addFormat" value="44 cl" /></label>
         <label>ABV (%) <input type="text" id="addAbv" placeholder="8,0%" /></label>
@@ -773,12 +813,12 @@
       scriptUrl: localStorage.getItem("bierkelder_script_url") || DEFAULT_SCRIPT_URL,
       beers: [],
       consumedLog: [],
-      locationFilter: "all",
-      tastingLocation: "all",
-      selectedAbvRanges: [],
-      tastingAbvRanges: [],
-      tastingTheme: "custom",
-      selectedFormats: [],
+      locationFilter: "all",        // "all" | "koelkast" | "kelder"
+      tastingLocation: "all",       // "all" | "koelkast" | "kelder"
+      selectedAbvRanges: [],        // voorraad tab: meerdere ABV-ranges
+      tastingAbvRanges: [],         // proeverij tab: meerdere ABV-ranges
+      tastingTheme: "custom",         // 'custom' | 'ipa_vers' | 'barrel_zwaar' | 'winter_feest' | 'zuur_fris' | 'dipa_hop'
+      selectedFormats: [],          // voorraad tab: meerdere formaten
       onlyNu: false,
       checkinBeerId: null
     };
@@ -797,20 +837,40 @@
       s = s.replace(/\s*\b\d+(?:[.,]\d+)?\s*g\/l\b/gi, "");
 
       const replacements = [
+        [/\bNew England Double IPA\b/gi, "NEDIPA"],
+        [/\bDouble NEIPA\b/gi, "NEDIPA"],
+        [/\bNE DIPA\b/gi, "NEDIPA"],
+        [/\bNew England IPA\b/gi, "NEIPA"],
+        [/\bNew England Pale Ale\b/gi, "NE Pale Ale"],
+        [/\bNew England QIPA\b/gi, "NEQIPA"],
+        [/\bNE QIPA\b/gi, "NEQIPA"],
         [/\bNew England\b/gi, "NE"],
+        [/\bDouble West Coast IPA\b/gi, "Double WCIPA"],
+        [/\bDDH NZ West Coast IPA\b/gi, "DDH WCIPA"],
+        [/\bDDH West Coast IPA\b/gi, "DDH WCIPA"],
+        [/\bWest Coast IPA\b/gi, "WCIPA"],
         [/\bWest Coast\b/gi, "WC"],
+        [/\bHazy Session IPA\b/gi, "Session IPA"],
+        [/\bDouble Hazy IPA\b/gi, "Hazy DIPA"],
         [/\bDouble IPA\b/gi, "DIPA"],
         [/\bTriple IPA\b/gi, "TIPA"],
         [/\bQuadruple IPA\b/gi, "QIPA"],
-        [/\bDouble NEDIPA\b/gi, "NEDIPA"],
+        [/\bFruited American IPA\b/gi, "Fruit IPA"],
+        [/\bBelgian IPA\s*\/\s*Tripel Hop\b/gi, "Belgian IPA"],
+        [/\bBarrel Aged Imperial Coffee Stout\b/gi, "BA Imp. Stout"],
+        [/\bBarrel Aged Imperial Stout\b/gi, "BA Imp. Stout"],
         [/\bImperial Stout\b/gi, "Imp. Stout"],
         [/\bImperial Saison\b/gi, "Imp. Saison"],
         [/\bBarrel Aged\b/gi, "BA"],
-        [/\bLong Boil Belgian\b/gi, "Long Boil"],
+        [/\bBarley Wine\b/gi, "Barleywine"],
+        [/\b(?:Dark|Blond)\s+Malt Port\b/gi, "BA Malt Port"],
+        [/\bScotch Ale\s*\/\s*Wee Heavy\b/gi, "Scotch Ale"],
+        [/\bModern Farmhouse\s*\/\s*Fruit Sour\b/gi, "Fruit Sour"],
+        [/\bFarmhouse Ale\s*\/\s*Saison\b/gi, "Saison"],
+        [/\bLong Boil Belgian\s*\/\s*Quadrupel-stijl\b/gi, "Quadrupel"],
         [/\bBière Acidulée\b/gi, "Fruit Sour"],
-        [/\bScotch Style Ale\b/gi, "Scotch Ale"],
-        [/\bNew England Pale Ale\b/gi, "NE Pale Ale"],
-        [/\bNitro Pale\b/gi, "Nitro Pale Ale"]
+        [/\bBest Bitter\s*\/\s*Pale Ale\b/gi, "Best Bitter"],
+        [/\bNitro Hoppy Pale Ale\b/gi, "Nitro Pale Ale"]
       ];
 
       for (const [pattern, repl] of replacements) {
@@ -829,7 +889,9 @@
       const s = String(raw || "").trim();
       if (!s) return "";
       const match = s.match(/(\d+(?:[.,]\d+)?)\s*cl/i);
-      if (match) return match[1].replace(".", ",") + " cl";
+      if (match) {
+        return match[1].replace(".", ",") + " cl";
+      }
       return s.replace(/\s*\([^)]*\)/g, "").trim();
     }
 
@@ -838,7 +900,9 @@
     }
 
     function parseAbvNumber(abvRaw) {
-      if (typeof abvRaw === "number") return abvRaw > 0 && abvRaw < 1 ? abvRaw * 100 : abvRaw;
+      if (typeof abvRaw === "number") {
+        return abvRaw > 0 && abvRaw < 1 ? abvRaw * 100 : abvRaw;
+      }
       const m = String(abvRaw || "").replace(",", ".").match(/(\d+(?:\.\d+)?)/);
       if (!m) return NaN;
       const num = parseFloat(m[1]);
@@ -890,57 +954,217 @@
       return active;
     }
 
+    const PLANNED_SESSIONS = [
+      {
+        id: "session:kerst1",
+        shortLabel: "🎄 1e Kerstdag",
+        label: "🎄 1e Kerstdag 2026",
+        test: (statusLower) =>
+          statusLower.includes("ingepland") &&
+          (statusLower.includes("1e kerstdag") || statusLower.includes("eerste kerstdag"))
+      },
+      {
+        id: "session:kerst2",
+        shortLabel: "🎄 2e Kerstdag",
+        label: "🎄 2e Kerstdag 2026",
+        test: (statusLower) =>
+          statusLower.includes("ingepland") &&
+          (statusLower.includes("2e kerstdag") || statusLower.includes("tweede kerstdag"))
+      },
+      {
+        id: "session:nieuwjaar",
+        shortLabel: "🥂 Nieuwjaarsborrel",
+        label: "🥂 Nieuwjaarsborrel (27 jan 2027)",
+        test: (statusLower) =>
+          statusLower.includes("ingepland") &&
+          statusLower.includes("nieuwjaarsborrel")
+      }
+    ];
+
+    function getPlannedSessionInfo(b) {
+      const statusRaw = String(b && b.status ? b.status : "").trim();
+      const statusLower = statusRaw.toLowerCase();
+      if (!statusLower) return null;
+      const def = PLANNED_SESSIONS.find((s) => s.test(statusLower));
+      if (!def) return null;
+      const partMatch = statusRaw.match(/\(([^)]*van\s*\d+[^)]*)\)/i);
+      const partNote = partMatch ? ` (${partMatch[1].trim()})` : "";
+      return {
+        id: def.id,
+        label: def.label,
+        badgeLabel: def.shortLabel + partNote
+      };
+    }
+
     function getStyleCategory(b) {
-      const s = `${getBeerStyle(b)} ${b.bier || ""}`.toLowerCase();
-      if (s.includes("ipa") || s.includes("neipa") || s.includes("dipa") || s.includes("tipa") || s.includes("qipa") || s.includes("pale ale") || s.includes("bitter")) return "ipa";
-      if (s.includes("stout") || s.includes("porter") || s.includes("schwarz")) return "stout";
-      if (s.includes("barley") || s.includes("gerstewijn") || s.includes("quadrupel") || s.includes("malt port") || s.includes("scotch") || s.includes("wee heavy")) return "barley";
-      if (s.includes("sour") || s.includes("acidul") || s.includes("lambiek") || s.includes("geuze") || s.includes("wild") || s.includes("gose")) return "sour";
+      const s = `${b.stijl || ""} ${b.bier || ""}`.toLowerCase();
+      if (s.includes("ipa") || s.includes("neipa") || s.includes("dipa") || s.includes("tipa") || s.includes("qipa") || s.includes("pale ale") || s.includes("bitter")) {
+        return "ipa";
+      }
+      if (s.includes("stout") || s.includes("porter") || s.includes("schwarz")) {
+        return "stout";
+      }
+      if (s.includes("barley") || s.includes("gerstewijn") || s.includes("quadrupel") || s.includes("malt port") || s.includes("scotch") || s.includes("wee heavy")) {
+        return "barley";
+      }
+      if (s.includes("sour") || s.includes("acidul") || s.includes("lambiek") || s.includes("geuze") || s.includes("wild") || s.includes("gose")) {
+        return "sour";
+      }
       return "other";
     }
 
+    /* Controleert of een fles/bier een gistdepot kan hebben en vooraf (2-3 dagen) rechtop gezet moet worden */
     function getUprightRequirement(b) {
       const bew = String(b.bewaring || "").toLowerCase();
-      const stijl = getBeerStyle(b).toLowerCase();
+      const stijl = String(b.stijl || "").toLowerCase();
       const desc = `${b.omschrijving || ""} ${b.beschrijving || ""} ${b.reden || ""} ${b.onderbouwing || ""}`.toLowerCase();
+
       const mentionsLying = bew.includes("liggend");
-      const mentionsUprightDepot = bew.includes("rechtop") && (bew.includes("kurk") || bew.includes("depot") || bew.includes("gist") || bew.includes("2–3") || bew.includes("2-3") || bew.includes("vooraf"));
-      const isDepositStyle = stijl.includes("lambiek") || stijl.includes("geuze") || stijl.includes("quadrupel") || stijl.includes("barley") || stijl.includes("gerstewijn") || stijl.includes("malt port") || stijl.includes("stout") || desc.includes("natuurkurk") || desc.includes("gistdepot") || desc.includes("hergisting op de fles");
-      if (mentionsLying) return { needsUpright: true, reason: "Liggend bewaard (kurk/depot) — zet 2–3 dagen voor de proeverij rustig rechtop." };
-      if (mentionsUprightDepot || (isDepositStyle && bew.includes("rechtop"))) return { needsUpright: true, reason: "Mogelijk gistdepot / bezinksel — houd/zet vooraf stabiel rechtop." };
+      const mentionsUprightDepot =
+        bew.includes("rechtop") &&
+        (bew.includes("kurk") || bew.includes("depot") || bew.includes("gist") || bew.includes("2–3") || bew.includes("2-3") || bew.includes("vooraf"));
+      const isDepositStyle =
+        stijl.includes("lambiek") ||
+        stijl.includes("geuze") ||
+        stijl.includes("quadrupel") ||
+        stijl.includes("barley") ||
+        stijl.includes("gerstewijn") ||
+        stijl.includes("malt port") ||
+        stijl.includes("imperial stout") ||
+        desc.includes("natuurkurk") ||
+        desc.includes("gistdepot") ||
+        desc.includes("hergisting op de fles");
+
+      if (mentionsLying) {
+        return {
+          needsUpright: true,
+          reason: "Liggend bewaard (kurk/depot) — zet 2–3 dagen voor de proeverij rustig rechtop."
+        };
+      }
+      if (mentionsUprightDepot || (isDepositStyle && bew.includes("rechtop"))) {
+        return {
+          needsUpright: true,
+          reason: "Mogelijk gistdepot / bezinksel — houd/zet vooraf stabiel rechtop."
+        };
+      }
       return null;
     }
 
+    /* Schenkvolgorde voor een proeverij: licht, fris en lager ABV eerst; zwaar, zoet, vatgerijpt en hoog ABV laatst */
     function getPourOrderWeight(b) {
-      const s = `${getBeerStyle(b)} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
+      const s = `${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
       const abv = parseAbvNumber(b.abv);
       const abvVal = isNaN(abv) || abv <= 0 ? 5.0 : abv;
+
       let tier = 3;
-      if (s.includes("lager") || s.includes("pils") || s.includes("session") || s.includes("pale ale") || s.includes("bitter") || s.includes("blond") || s.includes("saison")) tier = 1;
-      else if (s.includes("sour") || s.includes("acidul") || s.includes("lambiek") || s.includes("geuze") || s.includes("fruited") || s.includes("gose")) tier = 2;
-      else if (s.includes("tipa") || s.includes("qipa") || s.includes("quadrupel") || s.includes("barley") || s.includes("gerstewijn") || s.includes("malt port") || s.includes("stout") || s.includes("ba ") || s.includes("scotch") || s.includes("wee heavy")) tier = 5;
-      else if (s.includes("dipa") || s.includes("double") || s.includes("nedipa")) tier = 4;
+      if (
+        s.includes("lager") ||
+        s.includes("pils") ||
+        s.includes("session") ||
+        s.includes("pale ale") ||
+        s.includes("bitter") ||
+        s.includes("blond") ||
+        s.includes("saison")
+      ) {
+        tier = 1;
+      } else if (
+        s.includes("sour") ||
+        s.includes("acidul") ||
+        s.includes("lambiek") ||
+        s.includes("geuze") ||
+        s.includes("fruited") ||
+        s.includes("gose")
+      ) {
+        tier = 2;
+      } else if (
+        s.includes("tipa") ||
+        s.includes("triple ipa") ||
+        s.includes("qipa") ||
+        s.includes("quadruple ipa") ||
+        s.includes("quadrupel") ||
+        s.includes("barley") ||
+        s.includes("gerstewijn") ||
+        s.includes("malt port") ||
+        s.includes("imperial stout") ||
+        s.includes("barrel aged") ||
+        s.includes("scotch") ||
+        s.includes("wee heavy")
+      ) {
+        tier = 5;
+      } else if (s.includes("dipa") || s.includes("double") || s.includes("nedipa")) {
+        tier = 4;
+      } else {
+        tier = 3;
+      }
+
       return tier * 100 + abvVal;
     }
 
     function getIpaPriorityInfo(b) {
       if (getBeerLocation(b) !== "koelkast") return null;
+
       const opt = String(b.optimaal || "").toLowerCase();
       const desc = `${b.jaar || ""} ${b.beschrijving || ""} ${b.omschrijving || ""} ${b.reden || ""} ${b.onderbouwing || ""}`.toLowerCase();
-      const stijl = getBeerStyle(b).toLowerCase();
+      const stijl = String(b.stijl || "").toLowerCase();
       const abv = parseAbvNumber(b.abv);
-      if (opt.includes("direct (dec") || opt.includes("oudste batch") || opt.includes("voorjaarsbatch") || opt.includes("laag abv") || desc.includes("2026-04") || desc.includes("2026-05") || desc.includes("apr 2026") || desc.includes("mei 2026") || stijl.includes("session") || stijl.includes("pale ale") || stijl.includes("rye ipa") || stijl.includes("fruited")) {
+
+      if (
+        opt.includes("direct (dec") ||
+        opt.includes("oudste batch") ||
+        opt.includes("voorjaarsbatch") ||
+        opt.includes("laag abv") ||
+        desc.includes("2026-04") ||
+        desc.includes("2026-05") ||
+        desc.includes("apr 2026") ||
+        desc.includes("mei 2026") ||
+        stijl.includes("session") ||
+        stijl.includes("pale ale") ||
+        stijl.includes("rye ipa") ||
+        stijl.includes("fruited")
+      ) {
         return { rank: 1, label: "1e openen · Dec 2026", cls: "ipa-prio-1" };
       }
-      if (opt.includes("feb – mrt 2027") || opt.includes("feb - mrt 2027") || opt.includes("gloednieuwe release") || opt.includes("zware tipa") || opt.includes("qipa") || desc.includes("2026-12") || desc.includes("dec 2026") || stijl.includes("tipa") || stijl.includes("qipa") || (!isNaN(abv) && abv >= 9.5)) {
+
+      if (
+        opt.includes("feb – mrt 2027") ||
+        opt.includes("feb - mrt 2027") ||
+        opt.includes("gloednieuwe release") ||
+        opt.includes("zware tipa") ||
+        opt.includes("qipa") ||
+        desc.includes("2026-12") ||
+        desc.includes("dec 2026") ||
+        stijl.includes("tipa") ||
+        stijl.includes("triple ipa") ||
+        stijl.includes("qipa") ||
+        stijl.includes("quadruple ipa") ||
+        (!isNaN(abv) && abv >= 9.5)
+      ) {
         return { rank: 4, label: "Feb – mrt 2027 · Vers/Zwaar", cls: "ipa-prio-4" };
       }
-      if (opt.includes("dec 2026 – jan 2027") || opt.includes("dec 2026 - jan 2027") || opt.includes("zomerbatch") || opt.includes("batch aug") || opt.includes("batch sep") || opt.includes("batch okt") || desc.includes("2026-08") || desc.includes("2026-09") || desc.includes("2026-10")) {
+
+      if (
+        opt.includes("dec 2026 – jan 2027") ||
+        opt.includes("dec 2026 - jan 2027") ||
+        opt.includes("zomerbatch") ||
+        opt.includes("batch aug") ||
+        opt.includes("batch sep") ||
+        opt.includes("batch okt") ||
+        desc.includes("2026-08") ||
+        desc.includes("2026-09") ||
+        desc.includes("2026-10")
+      ) {
         return { rank: 2, label: "Dec 2026 – jan 2027", cls: "ipa-prio-2" };
       }
-      if (opt.includes("jan – feb 2027") || opt.includes("jan - feb 2027") || stijl.includes("dipa") || stijl.includes("double")) {
+
+      if (
+        opt.includes("jan – feb 2027") ||
+        opt.includes("jan - feb 2027") ||
+        stijl.includes("dipa") ||
+        stijl.includes("double")
+      ) {
         return { rank: 3, label: "Jan – feb 2027 · DIPA", cls: "ipa-prio-3" };
       }
+
       return { rank: 2, label: "Dec 2026 – jan 2027", cls: "ipa-prio-2" };
     }
 
@@ -952,14 +1176,24 @@
       const opt = String(b.optimaal || "").toLowerCase();
       const fase = String(b.drinkfase || b.fase || "").toLowerCase();
       const rdn = String(b.reden || b.onderbouwing || "").toLowerCase();
-      return fase.includes("fase 1") || opt.includes("nu direct") || opt.includes("nu –") || opt.includes("nu -") || opt.startsWith("nu ") || (opt.includes("nu") && opt.includes("2026")) || rdn.includes("nu drinken") || rdn.includes("nu op zijn best");
+      return (
+        fase.includes("fase 1") ||
+        opt.includes("nu direct") ||
+        opt.includes("nu –") ||
+        opt.includes("nu -") ||
+        opt.startsWith("nu ") ||
+        (opt.includes("nu") && opt.includes("2026")) ||
+        rdn.includes("nu drinken") ||
+        rdn.includes("nu op zijn best")
+      );
     }
 
     function getSortWeight(b) {
       const loc = getBeerLocation(b);
       if (loc === "koelkast") {
         const info = getIpaPriorityInfo(b);
-        return (info ? info.rank : 3) * 100;
+        const r = info ? info.rank : 3;
+        return r * 100;
       }
       const fase = String(b.drinkfase || b.fase || "");
       let fRank = 5;
@@ -969,26 +1203,40 @@
       else if (fase.includes("Fase 3")) fRank = 3;
       else if (fase.includes("Fase 4")) fRank = 4;
       else if (fase.includes("Fase 5")) fRank = 5;
-      return 1000 + fRank * 100 + (isDrinkNowOrUrgent(b) ? -50 : 0);
+      const nuBoost = isDrinkNowOrUrgent(b) ? -50 : 0;
+      return 1000 + fRank * 100 + nuBoost;
     }
 
     function setLocationFilter(loc) {
       state.locationFilter = loc;
-      document.querySelectorAll(".seg-btn[data-loc]").forEach((btn) => btn.classList.toggle("active", btn.dataset.loc === loc));
+      document.querySelectorAll(".seg-btn[data-loc]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.loc === loc);
+      });
+
       const scoped = getLocationScopedBeers(loc);
       const validFormats = new Set(scoped.map((b) => getBeerFormat(b)).filter(Boolean));
       state.selectedFormats = state.selectedFormats.filter((f) => validFormats.has(f));
-      const validAbvs = new Set(ABV_RANGES.filter((r) => scoped.some((b) => matchesAbvRange(parseAbvNumber(b.abv), r.id))).map((r) => r.id));
+
+      const validAbvs = new Set(
+        ABV_RANGES.filter((r) => scoped.some((b) => matchesAbvRange(parseAbvNumber(b.abv), r.id))).map((r) => r.id)
+      );
       state.selectedAbvRanges = state.selectedAbvRanges.filter((id) => validAbvs.has(id));
+
       renderBeers();
     }
 
     function setTastingLocation(loc) {
       state.tastingLocation = loc;
-      document.querySelectorAll(".seg-btn[data-tloc]").forEach((btn) => btn.classList.toggle("active", btn.dataset.tloc === loc));
+      document.querySelectorAll(".seg-btn[data-tloc]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tloc === loc);
+      });
+
       const scoped = getLocationScopedBeers(loc);
-      const validAbvs = new Set(ABV_RANGES.filter((r) => scoped.some((b) => matchesAbvRange(parseAbvNumber(b.abv), r.id))).map((r) => r.id));
+      const validAbvs = new Set(
+        ABV_RANGES.filter((r) => scoped.some((b) => matchesAbvRange(parseAbvNumber(b.abv), r.id))).map((r) => r.id)
+      );
       state.tastingAbvRanges = state.tastingAbvRanges.filter((id) => validAbvs.has(id));
+
       populateTastingDropdowns();
       buildTasting();
     }
@@ -1038,48 +1286,106 @@
     }
 
     function updateLocationCounts() {
+      const all = getLocationScopedBeers("all");
+      const fridge = getLocationScopedBeers("koelkast");
+      const cellar = getLocationScopedBeers("kelder");
+
       const sumQty = (arr) => arr.reduce((s, b) => s + (Number(b.aantal) || 0), 0);
-      document.getElementById("locCountAll").textContent = sumQty(getLocationScopedBeers("all"));
-      document.getElementById("locCountKoelkast").textContent = sumQty(getLocationScopedBeers("koelkast"));
-      document.getElementById("locCountKelder").textContent = sumQty(getLocationScopedBeers("kelder"));
+      document.getElementById("locCountAll").textContent = sumQty(all);
+      document.getElementById("locCountKoelkast").textContent = sumQty(fridge);
+      document.getElementById("locCountKelder").textContent = sumQty(cellar);
     }
 
     function syncDependentControls(scopedBeers) {
       const faseSelect = document.getElementById("faseFilter");
       const prevFase = faseSelect.value;
-      const timingValues = Array.from(new Set(scopedBeers.map((b) => state.locationFilter === "koelkast" ? String(b.optimaal || b.drinkfase || b.fase || "").trim() : String(b.drinkfase || b.fase || "").trim()).filter(Boolean)));
-      faseSelect.innerHTML = `<option value="">${state.locationFilter === "koelkast" ? "Alle drinkvensters (koelkast)" : "Alle drinkfasen"}</option>` + timingValues.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
-      faseSelect.value = timingValues.includes(prevFase) ? prevFase : "";
+      const timingValues = Array.from(
+        new Set(
+          scopedBeers
+            .map((b) =>
+              state.locationFilter === "koelkast"
+                ? String(b.optimaal || b.drinkfase || b.fase || "").trim()
+                : String(b.drinkfase || b.fase || "").trim()
+            )
+            .filter(Boolean)
+        )
+      );
+
+      const sessionOptions = PLANNED_SESSIONS.map((sess) => {
+        const matching = scopedBeers.filter((b) => {
+          const info = getPlannedSessionInfo(b);
+          return info && info.id === sess.id;
+        });
+        if (matching.length === 0) return "";
+        const stuks = matching.reduce((s, b) => s + (Number(b.aantal) || 0), 0);
+        return `<option value="${escapeHtml(sess.id)}">${escapeHtml(sess.label)} (${stuks})</option>`;
+      }).filter(Boolean);
+
+      const defaultOption = `<option value="">${state.locationFilter === "koelkast" ? "Alle drinkvensters (koelkast)" : "Alle drinkfasen"}</option>`;
+      const sessionGroupHtml = sessionOptions.length > 0
+        ? `<optgroup label="Geplande borrels (Kerst &amp; Nieuwjaar)">${sessionOptions.join("")}</optgroup>`
+        : "";
+      const regularGroupHtml = timingValues.length > 0
+        ? `<optgroup label="${state.locationFilter === "koelkast" ? "Drinkvensters (koelkast)" : "Reguliere drinkfasen"}">${timingValues.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("")}</optgroup>`
+        : "";
+
+      faseSelect.innerHTML = defaultOption + sessionGroupHtml + regularGroupHtml;
+      const validValues = new Set([
+        ...PLANNED_SESSIONS.map((s) => s.id),
+        ...timingValues
+      ]);
+      faseSelect.value = validValues.has(prevFase) ? prevFase : "";
 
       const stijlSelect = document.getElementById("stijlFilter");
       const prevStijl = stijlSelect.value;
-      const stijlen = Array.from(new Set(scopedBeers.map((b) => getBeerStyle(b)).filter(Boolean))).sort((a, b) => a.localeCompare(b, "nl"));
-      stijlSelect.innerHTML = '<option value="">Alle bierstijlen</option>' + stijlen.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      const stijlen = Array.from(
+        new Set(scopedBeers.map((b) => getBeerStyle(b)).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, "nl"));
+      stijlSelect.innerHTML =
+        '<option value="">Alle bierstijlen</option>' +
+        stijlen.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
       stijlSelect.value = stijlen.includes(prevStijl) ? prevStijl : "";
 
       const brouwerSelect = document.getElementById("brouwerFilter");
       const prevBrouwer = brouwerSelect.value;
-      const brouwers = Array.from(new Set(scopedBeers.map((b) => String(b.brouwer || b.brouwerij || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "nl"));
-      brouwerSelect.innerHTML = '<option value="">Alle brouwerijen</option>' + brouwers.map((br) => `<option value="${escapeHtml(br)}">${escapeHtml(br)}</option>`).join("");
+      const brouwers = Array.from(
+        new Set(scopedBeers.map((b) => String(b.brouwer || b.brouwerij || "").trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, "nl"));
+      brouwerSelect.innerHTML =
+        '<option value="">Alle brouwerijen</option>' +
+        brouwers.map((br) => `<option value="${escapeHtml(br)}">${escapeHtml(br)}</option>`).join("");
       brouwerSelect.value = brouwers.includes(prevBrouwer) ? prevBrouwer : "";
 
-      document.getElementById("abvChips").innerHTML = ABV_RANGES.map((r) => {
-        const count = scopedBeers.filter((b) => matchesAbvRange(parseAbvNumber(b.abv), r.id)).reduce((s, b) => s + (Number(b.aantal) || 0), 0);
+      const abvContainer = document.getElementById("abvChips");
+      abvContainer.innerHTML = ABV_RANGES.map((r) => {
+        const count = scopedBeers
+          .filter((b) => matchesAbvRange(parseAbvNumber(b.abv), r.id))
+          .reduce((s, b) => s + (Number(b.aantal) || 0), 0);
         if (count === 0) return "";
         const active = state.selectedAbvRanges.includes(r.id) ? "active" : "";
         return `<button type="button" class="chip ${active}" onclick="toggleAbvRange('${r.id}')">${escapeHtml(r.label)} <span class="c-num">(${count})</span></button>`;
       }).join("");
 
-      const formats = Array.from(new Set(scopedBeers.map((b) => getBeerFormat(b)).filter(Boolean))).sort((a, b) => parseFloat(a.replace(",", ".")) - parseFloat(b.replace(",", ".")));
-      document.getElementById("formatChips").innerHTML = formats.map((f) => {
-        const count = scopedBeers.filter((b) => getBeerFormat(b) === f).reduce((s, b) => s + (Number(b.aantal) || 0), 0);
-        const active = state.selectedFormats.includes(f) ? "active" : "";
-        return `<button type="button" class="chip ${active}" onclick="toggleFormat('${escapeHtml(f)}')">${escapeHtml(f)} <span class="c-num">(${count})</span></button>`;
-      }).join("");
+      const formats = Array.from(
+        new Set(scopedBeers.map((b) => getBeerFormat(b)).filter(Boolean))
+      ).sort((a, b) => parseFloat(a.replace(",", ".")) - parseFloat(b.replace(",", ".")));
+      const fmtContainer = document.getElementById("formatChips");
+      fmtContainer.innerHTML = formats
+        .map((f) => {
+          const count = scopedBeers
+            .filter((b) => getBeerFormat(b) === f)
+            .reduce((s, b) => s + (Number(b.aantal) || 0), 0);
+          const active = state.selectedFormats.includes(f) ? "active" : "";
+          return `<button type="button" class="chip ${active}" onclick="toggleFormat('${escapeHtml(f)}')">${escapeHtml(f)} <span class="c-num">(${count})</span></button>`;
+        })
+        .join("");
 
-      const nuTotal = scopedBeers.filter((b) => isDrinkNowOrUrgent(b)).reduce((s, b) => s + (Number(b.aantal) || 0), 0);
+      const nuTotal = scopedBeers
+        .filter((b) => isDrinkNowOrUrgent(b))
+        .reduce((s, b) => s + (Number(b.aantal) || 0), 0);
       document.getElementById("nuChipCount").textContent = `(${nuTotal})`;
-      document.getElementById("onlyNuChip").classList.toggle("active-nu", state.onlyNu);
+      const nuChip = document.getElementById("onlyNuChip");
+      nuChip.classList.toggle("active-nu", state.onlyNu);
     }
 
     function renderBeers() {
@@ -1092,39 +1398,81 @@
       const stijlVal = document.getElementById("stijlFilter").value;
       const brouwerVal = document.getElementById("brouwerFilter").value;
 
-      const hasActiveFilters = Boolean(q || faseVal || stijlVal || brouwerVal) || state.selectedAbvRanges.length > 0 || state.selectedFormats.length > 0 || state.onlyNu;
+      const hasActiveFilters =
+        Boolean(q || faseVal || stijlVal || brouwerVal) ||
+        state.selectedAbvRanges.length > 0 ||
+        state.selectedFormats.length > 0 ||
+        state.onlyNu;
+
       document.getElementById("resetFiltersChip").classList.toggle("hidden", !hasActiveFilters);
 
       const filtered = scoped
         .map((b, origIdx) => ({ b, origIdx }))
         .filter(({ b }) => {
           const brouwer = String(b.brouwer || b.brouwerij || "").trim();
-          const timingField = state.locationFilter === "koelkast" ? String(b.optimaal || b.drinkfase || b.fase || "").trim() : String(b.drinkfase || b.fase || "").trim();
-          if (faseVal && timingField !== faseVal) return false;
+          const timingField =
+            state.locationFilter === "koelkast"
+              ? String(b.optimaal || b.drinkfase || b.fase || "").trim()
+              : String(b.drinkfase || b.fase || "").trim();
+
+          if (faseVal) {
+            if (faseVal.startsWith("session:")) {
+              const sInfo = getPlannedSessionInfo(b);
+              if (!sInfo || sInfo.id !== faseVal) return false;
+            } else if (timingField !== faseVal) {
+              return false;
+            }
+          }
           if (stijlVal && getBeerStyle(b) !== stijlVal) return false;
           if (brouwerVal && brouwer !== brouwerVal) return false;
-          if (state.selectedAbvRanges.length > 0 && !state.selectedAbvRanges.some((rId) => matchesAbvRange(parseAbvNumber(b.abv), rId))) return false;
-          if (state.selectedFormats.length > 0 && !state.selectedFormats.includes(getBeerFormat(b))) return false;
+
+          if (state.selectedAbvRanges.length > 0) {
+            const abvNum = parseAbvNumber(b.abv);
+            const okAbv = state.selectedAbvRanges.some((rId) => matchesAbvRange(abvNum, rId));
+            if (!okAbv) return false;
+          }
+
+          if (state.selectedFormats.length > 0) {
+            if (!state.selectedFormats.includes(getBeerFormat(b))) return false;
+          }
+
           if (state.onlyNu && !isDrinkNowOrUrgent(b)) return false;
+
           if (q) {
-            const hay = `${brouwer} ${b.bier} ${getBeerStyle(b)} ${b.stijl} ${b.jaar} ${b.omschrijving} ${b.beschrijving} ${b.optimaal} ${b.bewaring}`.toLowerCase();
+            const hay = `${brouwer} ${b.bier} ${b.stijl} ${b.jaar} ${b.omschrijving} ${b.beschrijving} ${b.optimaal} ${b.bewaring}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
         })
         .sort((x, y) => {
+          if (faseVal && faseVal.startsWith("session:")) {
+            const px = getPourOrderWeight(x.b);
+            const py = getPourOrderWeight(y.b);
+            if (px !== py) return px - py;
+            return x.origIdx - y.origIdx;
+          }
           const wx = getSortWeight(x.b);
           const wy = getSortWeight(y.b);
-          return wx !== wy ? wx - wy : x.origIdx - y.origIdx;
+          if (wx !== wy) return wx - wy;
+          return x.origIdx - y.origIdx;
         })
         .map((x) => x.b);
 
       const scopedStuks = scoped.reduce((s, b) => s + (Number(b.aantal) || 0), 0);
       const filteredStuks = filtered.reduce((s, b) => s + (Number(b.aantal) || 0), 0);
-      const locTitle = state.locationFilter === "koelkast" ? "Koelkast" : state.locationFilter === "kelder" ? "Kelder" : "Totaal";
-      document.getElementById("stockSummary").innerHTML = hasActiveFilters
-        ? `<span>Selectie: <strong>${filteredStuks} stuks</strong> (${filtered.length} edities) · ${locTitle}: ${scopedStuks}</span>`
-        : `<span>${locTitle}: <strong>${scopedStuks} stuks</strong> (${scoped.length} edities)</span>`;
+      const locTitle =
+        state.locationFilter === "koelkast"
+          ? "Koelkast"
+          : state.locationFilter === "kelder"
+          ? "Kelder"
+          : "Totaal";
+
+      const summaryEl = document.getElementById("stockSummary");
+      if (hasActiveFilters) {
+        summaryEl.innerHTML = `<span>Selectie: <strong>${filteredStuks} stuks</strong> (${filtered.length} edities) · ${locTitle}: ${scopedStuks}</span>`;
+      } else {
+        summaryEl.innerHTML = `<span>${locTitle}: <strong>${scopedStuks} stuks</strong> (${scoped.length} edities)</span>`;
+      }
 
       const container = document.getElementById("beerCards");
       if (!filtered.length) {
@@ -1132,46 +1480,52 @@
         return;
       }
 
-      container.innerHTML = filtered.map((b) => {
-        const loc = getBeerLocation(b);
-        const styleCat = getStyleCategory(b);
-        const ipaInfo = getIpaPriorityInfo(b);
-        const uprightInfo = getUprightRequirement(b);
-        const abvDisp = formatAbvDisplay(b.abv);
-        const fmtDisp = getBeerFormat(b);
-        const styleDisp = getBeerStyle(b);
-        const brouwer = b.brouwer || b.brouwerij || "";
+      container.innerHTML = filtered
+        .map((b) => {
+          const loc = getBeerLocation(b);
+          const styleCat = getStyleCategory(b);
+          const ipaInfo = getIpaPriorityInfo(b);
+          const sessionInfo = getPlannedSessionInfo(b);
+          const uprightInfo = getUprightRequirement(b);
+          const abvDisp = formatAbvDisplay(b.abv);
+          const fmtDisp = getBeerFormat(b);
+          const brouwer = b.brouwer || b.brouwerij || "";
 
-        let prioBadge = "";
-        if (ipaInfo) prioBadge = `<span class="badge ${ipaInfo.cls}">⚡ ${escapeHtml(ipaInfo.label)}</span>`;
-        else if (isDrinkNowOrUrgent(b)) prioBadge = `<span class="badge nu">Nu op dronk</span>`;
+          let prioBadge = "";
+          if (ipaInfo) {
+            prioBadge = `<span class="badge ${ipaInfo.cls}">⚡ ${escapeHtml(ipaInfo.label)}</span>`;
+          } else if (isDrinkNowOrUrgent(b)) {
+            prioBadge = `<span class="badge nu">Nu op dronk</span>`;
+          }
 
-        return `
-          <article class="card style-${styleCat}">
-            <div class="badge-row">
-              ${prioBadge}
-              ${loc === "koelkast" ? '<span class="badge loc-fridge">❄️ Koelkast</span>' : '<span class="badge">🏚️ Kelder</span>'}
-              ${uprightInfo ? '<span class="badge upright-warn">⬆️ Vooraf rechtop</span>' : ""}
-              ${fmtDisp ? `<span class="badge">${escapeHtml(fmtDisp)}</span>` : ""}
-              ${abvDisp ? `<span class="badge">${escapeHtml(abvDisp)}</span>` : ""}
-            </div>
-            <div class="beer-title">${escapeHtml(b.bier)}</div>
-            <div class="brewery">${escapeHtml(brouwer)}${b.jaar ? ` · ${escapeHtml(b.jaar)}` : ""}</div>
-            <div class="meta">${escapeHtml(styleDisp)} — <strong>${Number(b.aantal) || 0}</strong> stuk(s)</div>
-            ${b.optimaal ? `<div class="note"><strong>Drinkmoment:</strong> ${escapeHtml(b.optimaal)}</div>` : ""}
-            <div class="note">${escapeHtml(b.omschrijving || b.beschrijving || "")}</div>
-            ${b.reden || b.onderbouwing ? `<div class="note">${escapeHtml(b.reden || b.onderbouwing)}</div>` : ""}
-            <div class="card-footer">
-              <span class="note">${escapeHtml(b.bewaring || b.status || "")}</span>
-              <div style="display:flex; gap:5px; flex-shrink:0;">
-                <button type="button" class="small" onclick="openCheckinModal('${escapeHtml(b.id)}')">✓ Drink</button>
-                <button type="button" class="small" onclick="adjustQty('${escapeHtml(b.id)}', -1)">-1</button>
-                <button type="button" class="small" onclick="adjustQty('${escapeHtml(b.id)}', 1)">+1</button>
+          return `
+            <article class="card style-${styleCat}">
+              <div class="badge-row">
+                ${sessionInfo ? `<span class="badge session-plan">${escapeHtml(sessionInfo.badgeLabel)}</span>` : ""}
+                ${prioBadge}
+                ${loc === "koelkast" ? '<span class="badge loc-fridge">❄️ Koelkast</span>' : '<span class="badge">🏚️ Kelder</span>'}
+                ${uprightInfo ? '<span class="badge upright-warn">⬆️ Vooraf rechtop</span>' : ""}
+                ${fmtDisp ? `<span class="badge">${escapeHtml(fmtDisp)}</span>` : ""}
+                ${abvDisp ? `<span class="badge">${escapeHtml(abvDisp)}</span>` : ""}
               </div>
-            </div>
-          </article>
-        `;
-      }).join("");
+              <div class="beer-title">${escapeHtml(b.bier)}</div>
+              <div class="brewery">${escapeHtml(brouwer)}${b.jaar ? ` · ${escapeHtml(b.jaar)}` : ""}</div>
+              <div class="meta">${escapeHtml(getBeerStyle(b))} — <strong>${Number(b.aantal) || 0}</strong> stuk(s)</div>
+              ${b.optimaal ? `<div class="note"><strong>Drinkmoment:</strong> ${escapeHtml(b.optimaal)}</div>` : ""}
+              <div class="note">${escapeHtml(b.omschrijving || b.beschrijving || "")}</div>
+              ${b.reden || b.onderbouwing ? `<div class="note">${escapeHtml(b.reden || b.onderbouwing)}</div>` : ""}
+              <div class="card-footer">
+                <span class="note">${escapeHtml(b.bewaring || b.status || "")}</span>
+                <div style="display:flex; gap:5px; flex-shrink:0;">
+                  <button type="button" class="small" onclick="openCheckinModal('${escapeHtml(b.id)}')" title="Inchecken &amp; afboeken">✓ Drink</button>
+                  <button type="button" class="small" onclick="adjustQty('${escapeHtml(b.id)}', -1)">-1</button>
+                  <button type="button" class="small" onclick="adjustQty('${escapeHtml(b.id)}', 1)">+1</button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
     }
 
     function populateTastingDropdowns() {
@@ -1180,74 +1534,156 @@
       const fmtSel = document.getElementById("tastingFormaat");
 
       const prevBr = brSel.value;
-      const brouwers = Array.from(new Set(pool.map((b) => String(b.brouwer || b.brouwerij || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "nl"));
-      brSel.innerHTML = '<option value="">Alle brouwerijen</option>' + brouwers.map((br) => `<option value="${escapeHtml(br)}">${escapeHtml(br)}</option>`).join("");
+      const brouwers = Array.from(
+        new Set(pool.map((b) => String(b.brouwer || b.brouwerij || "").trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, "nl"));
+      brSel.innerHTML =
+        '<option value="">Alle brouwerijen</option>' +
+        brouwers.map((br) => `<option value="${escapeHtml(br)}">${escapeHtml(br)}</option>`).join("");
       brSel.value = brouwers.includes(prevBr) ? prevBr : "";
 
       const prevFmt = fmtSel.value;
-      const formats = Array.from(new Set(pool.map((b) => getBeerFormat(b)).filter(Boolean))).sort((a, b) => parseFloat(a.replace(",", ".")) - parseFloat(b.replace(",", ".")));
-      fmtSel.innerHTML = '<option value="">Alle formaten</option>' + formats.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+      const formats = Array.from(
+        new Set(pool.map((b) => getBeerFormat(b)).filter(Boolean))
+      ).sort((a, b) => parseFloat(a.replace(",", ".")) - parseFloat(b.replace(",", ".")));
+      fmtSel.innerHTML =
+        '<option value="">Alle formaten</option>' +
+        formats.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
       fmtSel.value = formats.includes(prevFmt) ? prevFmt : "";
 
-      document.getElementById("tastingAbvChips").innerHTML = ABV_RANGES.map((r) => {
-        const count = pool.filter((b) => matchesAbvRange(parseAbvNumber(b.abv), r.id)).reduce((s, b) => s + (Number(b.aantal) || 0), 0);
+      const abvChipsEl = document.getElementById("tastingAbvChips");
+      abvChipsEl.innerHTML = ABV_RANGES.map((r) => {
+        const count = pool
+          .filter((b) => matchesAbvRange(parseAbvNumber(b.abv), r.id))
+          .reduce((s, b) => s + (Number(b.aantal) || 0), 0);
         if (count === 0) return "";
         const active = state.tastingAbvRanges.includes(r.id) ? "active" : "";
         return `<button type="button" class="chip ${active}" onclick="toggleTastingAbvRange('${r.id}')">${escapeHtml(r.label)} <span class="c-num">(${count})</span></button>`;
       }).join("");
 
-      document.getElementById("tastingResetAbvChip").classList.toggle("hidden", state.tastingAbvRanges.length === 0);
+      document.getElementById("tastingResetAbvChip").classList.toggle(
+        "hidden",
+        state.tastingAbvRanges.length === 0
+      );
     }
 
     const TASTING_THEMES = {
-      custom: { label: "Eigen criteria", desc: "" },
+      custom: {
+        label: "Eigen criteria",
+        desc: ""
+      },
+      kerst1: {
+        label: "1e Kerstdag 2026",
+        desc: "Toont de volledige geplande selectie voor 1e Kerstdag 2026 (koelkast-IPA voorronde + Zundert dubbele proeverij) in oplopende schenkvolgorde.",
+        showAllMatches: true,
+        filter: (b) => {
+          const info = getPlannedSessionInfo(b);
+          return info && info.id === "session:kerst1";
+        }
+      },
+      kerst2: {
+        label: "2e Kerstdag 2026",
+        desc: "Toont de volledige geplande selectie voor 2e Kerstdag 2026 (White Rat, koelkast-IPA's, dubbels, Islay BA quadrupels en Patience 14%) in oplopende schenkvolgorde.",
+        showAllMatches: true,
+        filter: (b) => {
+          const info = getPlannedSessionInfo(b);
+          return info && info.id === "session:kerst2";
+        }
+      },
+      nieuwjaar: {
+        label: "Nieuwjaarsborrel (27 jan 2027)",
+        desc: "Toont de volledige geplande selectie voor de Nieuwjaarsborrel op 27 januari 2027 (NE(D)IPA voorronde + Jopen Meesterstukken, Pühaste en Magic Bar) in schenkvolgorde.",
+        showAllMatches: true,
+        filter: (b) => {
+          const info = getPlannedSessionInfo(b);
+          return info && info.id === "session:nieuwjaar";
+        }
+      },
       ipa_vers: {
         label: "IPA Versheidsronde",
         desc: "Richt zich op koelkast-IPA's en hoppige bieren, met prioriteit voor oudere/meest kwetsbare batches en netjes opgebouwd in schenkvolgorde.",
         filter: (b) => {
-          const s = `${getBeerStyle(b)} ${b.bier || ""}`.toLowerCase();
+          const s = `${b.stijl || ""} ${b.bier || ""}`.toLowerCase();
           return getBeerLocation(b) === "koelkast" || s.includes("ipa") || s.includes("neipa") || s.includes("pale ale");
-        }
+        },
+        preferUrgent: true
       },
       barrel_zwaar: {
         label: "Vat & Zwaargewichten",
-        desc: "Selecteert zwaardere en vatgerijpte bieren (BA, Imp. Stout, Barleywine, Malt Port, Quadrupel of TIPA/QIPA) in oplopende schenkvolgorde.",
+        desc: "Selecteert zwaardere bieren uit de kelder/voorraad (Barrel Aged, Imperial Stout, Barleywine, Malt Port, Quadrupel of TIPA/QIPA) en zet ze in oplopende schenkvolgorde.",
         filter: (b) => {
-          const s = `${getBeerStyle(b)} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
+          const s = `${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
           const abv = parseAbvNumber(b.abv);
-          return s.includes("barrel") || s.includes("stout") || s.includes("barley") || s.includes("gerstewijn") || s.includes("malt port") || s.includes("quadrupel") || s.includes("tipa") || s.includes("qipa") || (!isNaN(abv) && abv >= 9.5);
-        }
+          return (
+            s.includes("barrel") ||
+            s.includes("stout") ||
+            s.includes("barley") ||
+            s.includes("gerstewijn") ||
+            s.includes("malt port") ||
+            s.includes("quadrupel") ||
+            s.includes("tipa") ||
+            s.includes("qipa") ||
+            (!isNaN(abv) && abv >= 9.5)
+          );
+        },
+        preferUrgent: false
       },
       winter_feest: {
         label: "Winter & Feestdagen",
         desc: "Zoekt bieren die passen bij december/winter/feestdagen of een warm en kruidig/donker profiel hebben.",
         filter: (b) => {
-          const h = `${b.optimaal || ""} ${b.status || ""} ${getBeerStyle(b)} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
-          return h.includes("winter") || h.includes("kerst") || h.includes("feest") || h.includes("christmas") || h.includes("dec") || h.includes("stout") || h.includes("dubbel") || h.includes("quadrupel");
-        }
+          const h = `${b.optimaal || ""} ${b.status || ""} ${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
+          return (
+            h.includes("winter") ||
+            h.includes("kerst") ||
+            h.includes("feest") ||
+            h.includes("christmas") ||
+            h.includes("dec") ||
+            h.includes("stout") ||
+            h.includes("dubbel") ||
+            h.includes("quadrupel")
+          );
+        },
+        preferUrgent: true
       },
       zuur_fris: {
         label: "Zuur, Saison & Fris",
         desc: "Bundelt lichtere, frisse, zure of saison/blond/lager-stijlen voor een toegankelijke of verfrissende start.",
         filter: (b) => {
-          const s = `${getBeerStyle(b)} ${b.bier || ""}`.toLowerCase();
+          const s = `${b.stijl || ""} ${b.bier || ""}`.toLowerCase();
           const abv = parseAbvNumber(b.abv);
-          return s.includes("sour") || s.includes("acidul") || s.includes("lambiek") || s.includes("geuze") || s.includes("saison") || s.includes("blond") || s.includes("lager") || s.includes("bitter") || s.includes("session") || (!isNaN(abv) && abv > 0 && abv <= 6.0);
-        }
+          return (
+            s.includes("sour") ||
+            s.includes("acidul") ||
+            s.includes("lambiek") ||
+            s.includes("geuze") ||
+            s.includes("saison") ||
+            s.includes("blond") ||
+            s.includes("lager") ||
+            s.includes("bitter") ||
+            s.includes("session") ||
+            (!isNaN(abv) && abv > 0 && abv <= 6.0)
+          );
+        },
+        preferUrgent: true
       },
       dipa_hop: {
         label: "DIPA / Hopbom",
-        desc: "Focust op krachtige DIPA's, NEDIPA's en zwaar gehopte IPA's in een logische schenkvolgorde.",
+        desc: "Focust op krachtige Double IPA's, NEDIPA's en zwaar gehopte IPA's in een logische schenkvolgorde.",
         filter: (b) => {
-          const s = `${getBeerStyle(b)} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
+          const s = `${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
           return s.includes("dipa") || s.includes("double") || s.includes("nedipa") || s.includes("ddh") || s.includes("ipa");
-        }
+        },
+        preferUrgent: true
       }
     };
 
     function setTastingTheme(themeKey) {
       state.tastingTheme = TASTING_THEMES[themeKey] ? themeKey : "custom";
-      document.querySelectorAll(".theme-row .chip[data-theme]").forEach((btn) => btn.classList.toggle("active", btn.dataset.theme === state.tastingTheme));
+      document.querySelectorAll(".theme-row .chip[data-theme]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.theme === state.tastingTheme);
+      });
+
       const theme = TASTING_THEMES[state.tastingTheme];
       const descBox = document.getElementById("themeDescriptionBox");
       if (theme && theme.desc) {
@@ -1257,6 +1693,7 @@
         descBox.classList.add("hidden");
         descBox.textContent = "";
       }
+
       buildTasting();
     }
 
@@ -1269,17 +1706,25 @@
       let pool = getLocationScopedBeers(state.tastingLocation);
       if (br) pool = pool.filter((b) => (b.brouwer || b.brouwerij) === br);
       if (fmt) pool = pool.filter((b) => getBeerFormat(b) === fmt);
+
       if (state.tastingAbvRanges.length > 0) {
-        pool = pool.filter((b) => state.tastingAbvRanges.some((rId) => matchesAbvRange(parseAbvNumber(b.abv), rId)));
+        pool = pool.filter((b) => {
+          const abvNum = parseAbvNumber(b.abv);
+          return state.tastingAbvRanges.some((rId) => matchesAbvRange(abvNum, rId));
+        });
       }
 
       const activeTheme = TASTING_THEMES[state.tastingTheme];
       if (activeTheme && typeof activeTheme.filter === "function") {
         const themedPool = pool.filter(activeTheme.filter);
-        if (themedPool.length > 0) pool = themedPool;
+        if (themedPool.length > 0) {
+          pool = themedPool;
+        }
       }
 
-      if (mode === "only_nu") pool = pool.filter((b) => isDrinkNowOrUrgent(b));
+      if (mode === "only_nu") {
+        pool = pool.filter((b) => isDrinkNowOrUrgent(b));
+      }
 
       pool.sort((a, b) => {
         if (mode === "urgent_pour") {
@@ -1290,6 +1735,8 @@
         return getPourOrderWeight(a) - getPourOrderWeight(b);
       });
 
+      // Voorkom dat hetzelfde bier (op basis van brouwerij + biernaam) twee keer in dezelfde proeverij verschijnt,
+      // ook als er meerdere stuks/blikken/flessen van op voorraad liggen
       const seenBeers = new Set();
       const selection = [];
       for (const candidate of pool) {
@@ -1297,9 +1744,8 @@
         if (seenBeers.has(key)) continue;
         seenBeers.add(key);
         selection.push(candidate);
-        if (selection.length >= count) break;
+        if (!(activeTheme && activeTheme.showAllMatches) && selection.length >= count) break;
       }
-
       const warnBox = document.getElementById("uprightWarningBox");
       const pourBanner = document.getElementById("pourOrderBanner");
       const out = document.getElementById("tastingResult");
@@ -1311,58 +1757,80 @@
         return;
       }
 
-      const uprightItems = selection.map((b, idx) => ({ round: idx + 1, beer: b, info: getUprightRequirement(b) })).filter((x) => x.info && x.info.needsUpright);
+      const uprightItems = selection
+        .map((b, idx) => ({ round: idx + 1, beer: b, info: getUprightRequirement(b) }))
+        .filter((x) => x.info && x.info.needsUpright);
+
       if (uprightItems.length > 0) {
         warnBox.classList.remove("hidden");
-        warnBox.innerHTML = `<strong>⬆️ Voorbereiding gistdepot / rechtop zetten (${uprightItems.length})</strong><ul>` + uprightItems.map((x) => `<li><strong>Ronde ${x.round} — ${escapeHtml(x.beer.brouwer || x.beer.brouwerij)} ${escapeHtml(x.beer.bier)}:</strong> ${escapeHtml(x.info.reason)}</li>`).join("") + `</ul>`;
+        warnBox.innerHTML =
+          `<strong>⬆️ Voorbereiding gistdepot / rechtop zetten (${uprightItems.length})</strong>` +
+          `<ul>` +
+          uprightItems
+            .map(
+              (x) =>
+                `<li><strong>Ronde ${x.round} — ${escapeHtml(x.beer.brouwer || x.beer.brouwerij)} ${escapeHtml(x.beer.bier)}:</strong> ${escapeHtml(x.info.reason)}</li>`
+            )
+            .join("") +
+          `</ul>`;
       } else {
         warnBox.classList.add("hidden");
       }
 
-      const abvList = selection.map((b) => formatAbvDisplay(b.abv)).filter(Boolean).join(" → ");
-      pourBanner.classList.remove("hidden");
-      pourBanner.innerHTML = `<span><strong>Schenkvolgorde actief:</strong> lichter/frisser voorop, zwaarder/vatgerijpt/hoger ABV achteraan</span>` + (abvList ? `<span>ABV-opbouw: <strong>${escapeHtml(abvList)}</strong></span>` : "");
+      const abvList = selection
+        .map((b) => formatAbvDisplay(b.abv))
+        .filter(Boolean)
+        .join(" → ");
 
-      out.innerHTML = selection.map((b, idx) => {
-        const abvDisp = formatAbvDisplay(b.abv);
-        const fmtDisp = getBeerFormat(b);
-        const styleDisp = getBeerStyle(b);
-        const uprightInfo = getUprightRequirement(b);
-        return `
-          <article class="card style-${getStyleCategory(b)}">
-            <div class="badge-row">
-              <span class="badge nu">Ronde ${idx + 1}</span>
-              ${uprightInfo ? '<span class="badge upright-warn">⬆️ Vooraf rechtop</span>' : ""}
-              ${fmtDisp ? `<span class="badge">${escapeHtml(fmtDisp)}</span>` : ""}
-              ${abvDisp ? `<span class="badge">${escapeHtml(abvDisp)}</span>` : ""}
-            </div>
-            <div class="beer-title">${escapeHtml(b.bier)}</div>
-            <div class="brewery">${escapeHtml(b.brouwer || b.brouwerij)}${b.jaar ? ` · ${escapeHtml(b.jaar)}` : ""}</div>
-            <div class="meta">${escapeHtml(styleDisp)}</div>
-            <div class="note">${escapeHtml(b.optimaal || "")} · ${escapeHtml(b.bewaring || "")}</div>
-          </article>
-        `;
-      }).join("");
+      pourBanner.classList.remove("hidden");
+      pourBanner.innerHTML =
+        `<span><strong>Schenkvolgorde actief:</strong> lichter/frisser voorop, zwaarder/vatgerijpt/hoger ABV achteraan</span>` +
+        (abvList ? `<span>ABV-opbouw: <strong>${escapeHtml(abvList)}</strong></span>` : "");
+
+      out.innerHTML = selection
+        .map((b, idx) => {
+          const abvDisp = formatAbvDisplay(b.abv);
+          const fmtDisp = getBeerFormat(b);
+          const uprightInfo = getUprightRequirement(b);
+          return `
+            <article class="card style-${getStyleCategory(b)}">
+              <div class="badge-row">
+                <span class="badge nu">Ronde ${idx + 1}</span>
+                ${uprightInfo ? '<span class="badge upright-warn">⬆️ Vooraf rechtop</span>' : ""}
+                ${fmtDisp ? `<span class="badge">${escapeHtml(fmtDisp)}</span>` : ""}
+                ${abvDisp ? `<span class="badge">${escapeHtml(abvDisp)}</span>` : ""}
+              </div>
+              <div class="beer-title">${escapeHtml(b.bier)}</div>
+              <div class="brewery">${escapeHtml(b.brouwer || b.brouwerij)}${b.jaar ? ` · ${escapeHtml(b.jaar)}` : ""}</div>
+              <div class="meta">${escapeHtml(getBeerStyle(b))}</div>
+              <div class="note">${escapeHtml(b.optimaal || "")} · ${escapeHtml(b.bewaring || "")}</div>
+            </article>
+          `;
+        })
+        .join("");
     }
 
     function renderLogs() {
       document.getElementById("logCountLabel").textContent = state.consumedLog.length;
-      document.getElementById("logTableBody").innerHTML = state.consumedLog.map((l) => {
-        const note = String(l.notitie || l.proefnotitie || "");
-        const isUntappd = note.toLowerCase().includes("[untappd]");
-        const score = l.sterren ?? l.score ?? "";
-        return `
-          <tr class="${isUntappd ? "untappd-row" : ""}">
-            <td>${escapeHtml(l.datum || l.date || "")}</td>
-            <td>${escapeHtml(l.brouwer || l.brouwerij || "")}</td>
-            <td>${escapeHtml(l.bier || l.biernaam || "")}</td>
-            <td>${escapeHtml(normalizeClOnly(l.formaat || ""))}</td>
-            <td>${escapeHtml(formatAbvDisplay(l.abv) || l.abv || "")}</td>
-            <td>${score ? `★ ${escapeHtml(score)}` : "—"}</td>
-            <td>${escapeHtml(note)}</td>
-          </tr>
-        `;
-      }).join("");
+      const tbody = document.getElementById("logTableBody");
+      tbody.innerHTML = state.consumedLog
+        .map((l) => {
+          const note = String(l.notitie || l.proefnotitie || "");
+          const isUntappd = note.toLowerCase().includes("[untappd]");
+          const score = l.sterren ?? l.score ?? "";
+          return `
+            <tr class="${isUntappd ? "untappd-row" : ""}">
+              <td>${escapeHtml(l.datum || l.date || "")}</td>
+              <td>${escapeHtml(l.brouwer || l.brouwerij || "")}</td>
+              <td>${escapeHtml(l.bier || l.biernaam || "")}</td>
+              <td>${escapeHtml(normalizeClOnly(l.formaat || ""))}</td>
+              <td>${escapeHtml(formatAbvDisplay(l.abv) || l.abv || "")}</td>
+              <td>${score ? `★ ${escapeHtml(score)}` : "—"}</td>
+              <td>${escapeHtml(note)}</td>
+            </tr>
+          `;
+        })
+        .join("");
     }
 
     function adjustQty(id, delta) {
@@ -1370,7 +1838,9 @@
       if (!item) return;
       const next = Math.max(0, (Number(item.aantal) || 0) + delta);
       item.aantal = next;
-      if (next === 0 && delta < 0) item.status = "Afgeboekt / Geconsumeerd";
+      if (next === 0 && delta < 0) {
+        item.status = "Afgeboekt / Geconsumeerd";
+      }
       saveLocal();
       renderBeers();
       populateTastingDropdowns();
@@ -1397,11 +1867,16 @@
     function confirmCheckin() {
       const item = state.beers.find((b) => b.id === state.checkinBeerId);
       if (!item) return;
+
       const datum = document.getElementById("checkinDate").value || new Date().toISOString().slice(0, 10);
       const sterren = document.getElementById("checkinRating").value;
       const notitie = document.getElementById("checkinNote").value.trim();
+
       item.aantal = Math.max(0, (Number(item.aantal) || 0) - 1);
-      if (item.aantal === 0) item.status = "Afgeboekt / Geconsumeerd";
+      if (item.aantal === 0) {
+        item.status = "Afgeboekt / Geconsumeerd";
+      }
+
       state.consumedLog.unshift({
         datum,
         brouwer: item.brouwer || item.brouwerij || "",
@@ -1413,6 +1888,7 @@
         sterren,
         notitie
       });
+
       closeCheckinModal();
       saveLocal();
       renderBeers();
@@ -1422,8 +1898,13 @@
       pushToSheet(true);
     }
 
-    function openAddModal() { document.getElementById("addModal").classList.remove("hidden"); }
-    function closeAddModal() { document.getElementById("addModal").classList.add("hidden"); }
+    function openAddModal() {
+      document.getElementById("addModal").classList.remove("hidden");
+    }
+
+    function closeAddModal() {
+      document.getElementById("addModal").classList.add("hidden");
+    }
 
     function confirmAddBeer() {
       const loc = document.getElementById("addLocation").value;
@@ -1469,13 +1950,24 @@
 
     function switchTab(tab) {
       document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
-      ["voorraad", "proeverij", "logboek", "sync"].forEach((id) => document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab));
-      if (tab === "proeverij") { populateTastingDropdowns(); buildTasting(); }
+      ["voorraad", "proeverij", "logboek", "sync"].forEach((id) => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+      });
+      if (tab === "proeverij") {
+        populateTastingDropdowns();
+        buildTasting();
+      }
       if (tab === "logboek") renderLogs();
     }
 
     function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ beers: state.beers, consumedLog: state.consumedLog }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          beers: state.beers,
+          consumedLog: state.consumedLog
+        })
+      );
     }
 
     function loadLocal() {
@@ -1505,14 +1997,17 @@
         const data = await res.json();
         if (data.ok && Array.isArray(data.beers)) {
           state.beers = data.beers;
-          if (Array.isArray(data.consumedLog)) state.consumedLog = data.consumedLog;
+          if (Array.isArray(data.consumedLog)) {
+            state.consumedLog = data.consumedLog;
+          }
           dot.classList.remove("offline");
           saveLocal();
           renderBeers();
           populateTastingDropdowns();
           buildTasting();
           renderLogs();
-          document.getElementById("syncStatusText").textContent = `Gesynchroniseerd (${data.beers.length} bieren) om ${new Date().toLocaleTimeString("nl-NL")}.`;
+          document.getElementById("syncStatusText").textContent =
+            `Gesynchroniseerd (${data.beers.length} bieren) om ${new Date().toLocaleTimeString("nl-NL")}.`;
         }
       } catch (err) {
         dot.classList.add("offline");
@@ -1527,11 +2022,20 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "sync_from_app", beers: state.beers, consumedLog: state.consumedLog })
+          body: JSON.stringify({
+            action: "sync_from_app",
+            beers: state.beers,
+            consumedLog: state.consumedLog
+          })
         });
-        if (!silent) document.getElementById("syncStatusText").textContent = `Wijzigingen verzonden naar Google Sheets om ${new Date().toLocaleTimeString("nl-NL")}.`;
+        if (!silent) {
+          document.getElementById("syncStatusText").textContent =
+            `Wijzigingen verzonden naar Google Sheets om ${new Date().toLocaleTimeString("nl-NL")}.`;
+        }
       } catch (err) {
-        if (!silent) document.getElementById("syncStatusText").textContent = "Fout bij verzenden: " + err.message;
+        if (!silent) {
+          document.getElementById("syncStatusText").textContent = "Fout bij verzenden: " + err.message;
+        }
       }
     }
 
