@@ -790,7 +790,7 @@
 
   <script>
     const STORAGE_KEY = "bierkelder_state_v3";
-    const DEFAULT_SCRIPT_URL = "";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztbEAVf5R2wicNGBtoh7Ph0ECmA2o2fkYsjkQIJuVPfoHgs_vJW4CYWpI0EPVXzsHA/exec";
 
     const ABV_RANGES = [
       { id: "lt4", label: "< 4%", test: (v) => v > 0 && v < 4 },
@@ -2113,8 +2113,7 @@
           l.notitie || l.proefnotitie || ""
         ].map(escCsv).join(";"));
       });
-      downloadFile(`bierkelder-logboek-${stamp}.csv`, lines.join("
-"), "text/csv;charset=utf-8");
+      downloadFile(`bierkelder-logboek-${stamp}.csv`, lines.join("\\n"), "text/csv;charset=utf-8");
     }
 
     function adjustQty(id, delta) {
