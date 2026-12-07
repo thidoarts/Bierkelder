@@ -570,7 +570,6 @@
       <span class="dot" id="syncDot" title="Sheets synchronisatie"></span>
     </div>
     <div class="header-actions">
-      <button type="button" class="small primary" onclick="openAddModal()">+ Bier</button>
       <button type="button" class="small" onclick="syncFromSheet()">↻ Sync</button>
     </div>
   </header>
@@ -768,33 +767,6 @@
       </div>
     </div>
   </div>
-
-  <!-- NIEUW BIER MODAL -->
-  <div id="addModal" class="modal-backdrop hidden">
-    <div class="modal">
-      <h3 style="font-size:1rem;">Nieuw bier toevoegen</h3>
-      <label>
-        Locatie
-        <select id="addLocation">
-          <option value="koelkast">❄️ Koelkast (Fase 0: Vers &amp; Hoppig)</option>
-          <option value="kelder">🏚️ Kelder (Bierkelder Overzicht)</option>
-        </select>
-      </label>
-      <label>Brouwerij <input type="text" id="addBrewery" placeholder="Bijv. Folkingebrew" /></label>
-      <label>Biernaam <input type="text" id="addName" placeholder="Bijv. Singularity #05" /></label>
-      <label>Stijl <input type="text" id="addStyle" placeholder="Bijv. DDH NEIPA / Imperial Stout" /></label>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
-        <label>Formaat <input type="text" id="addFormat" value="44 cl" /></label>
-        <label>ABV (%) <input type="text" id="addAbv" placeholder="8,0%" /></label>
-        <label>Aantal <input type="number" id="addQty" value="1" min="1" /></label>
-      </div>
-      <label>Productie / Release (bijv. 2026-12) <input type="text" id="addRelease" value="2026-12" /></label>
-      <label>Optimaal drinkmoment <input type="text" id="addOptimal" value="Jan – feb 2027 (Q1)" /></label>
-      <div class="modal-actions">
-        <button type="button" onclick="closeAddModal()">Annuleren</button>
-        <button type="button" class="primary" onclick="confirmAddBeer()">Toevoegen</button>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -1895,56 +1867,6 @@
       populateTastingDropdowns();
       buildTasting();
       renderLogs();
-      pushToSheet(true);
-    }
-
-    function openAddModal() {
-      document.getElementById("addModal").classList.remove("hidden");
-    }
-
-    function closeAddModal() {
-      document.getElementById("addModal").classList.add("hidden");
-    }
-
-    function confirmAddBeer() {
-      const loc = document.getElementById("addLocation").value;
-      const brouwer = document.getElementById("addBrewery").value.trim() || "Onbekend";
-      const bier = document.getElementById("addName").value.trim();
-      if (!bier) return;
-      const stijl = compressBeerStyle(document.getElementById("addStyle").value.trim() || (loc === "koelkast" ? "IPA" : "Speciaalbier"));
-      const formaat = normalizeClOnly(document.getElementById("addFormat").value.trim() || "44 cl");
-      const abv = formatAbvDisplay(document.getElementById("addAbv").value.trim());
-      const aantal = Math.max(1, parseInt(document.getElementById("addQty").value || "1", 10));
-      const jaar = document.getElementById("addRelease").value.trim() || "2026-12";
-      const optimaal = document.getElementById("addOptimal").value.trim() || "Jan – feb 2027 (Q1)";
-
-      state.beers.unshift({
-        id: (loc === "koelkast" ? "Koelkast IPA's_custom_" : "Bierkelder Overzicht_custom_") + Date.now(),
-        rij: state.beers.length + 2,
-        fase: loc === "koelkast" ? "Fase 0: Koelkast / Vers & Hoppig" : "Fase 2: Middellange rijping (1–3 jaar)",
-        drinkfase: loc === "koelkast" ? "Fase 0: Koelkast / Vers & Hoppig" : "Fase 2: Middellange rijping (1–3 jaar)",
-        optimaal,
-        status: loc === "koelkast" ? "Koelkastvoorraad" : "Keldervoorraad",
-        brouwer,
-        brouwerij: brouwer,
-        bier,
-        jaar,
-        stijl,
-        aantal,
-        formaat,
-        abv,
-        beschrijving: `[Prod: ${jaar}] ${stijl}.`,
-        omschrijving: `[Prod: ${jaar}] ${stijl}.`,
-        reden: "",
-        onderbouwing: "",
-        bewaring: loc === "koelkast" ? "Koud bewaren in koelkast (blik)." : "Koel en donker bewaren in kelder."
-      });
-
-      closeAddModal();
-      saveLocal();
-      renderBeers();
-      populateTastingDropdowns();
-      buildTasting();
       pushToSheet(true);
     }
 
