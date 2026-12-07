@@ -1422,7 +1422,17 @@
         return getPourOrderWeight(a) - getPourOrderWeight(b);
       });
 
-      const selection = pool.slice(0, count);
+      // Voorkom dat hetzelfde bier (op basis van brouwerij + biernaam) twee keer in dezelfde proeverij verschijnt,
+      // ook als er meerdere stuks/blikken/flessen van op voorraad liggen
+      const seenBeers = new Set();
+      const selection = [];
+      for (const candidate of pool) {
+        const key = `${String(candidate.brouwer || candidate.brouwerij || "").trim().toLowerCase()}||${String(candidate.bier || "").trim().toLowerCase()}`;
+        if (seenBeers.has(key)) continue;
+        seenBeers.add(key);
+        selection.push(candidate);
+        if (selection.length >= count) break;
+      }
       const warnBox = document.getElementById("uprightWarningBox");
       const pourBanner = document.getElementById("pourOrderBanner");
       const out = document.getElementById("tastingResult");
