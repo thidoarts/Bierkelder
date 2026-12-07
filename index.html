@@ -409,6 +409,25 @@
       margin-bottom: 3px;
     }
 
+    
+    .theme-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .theme-desc {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+    }
+
     .pour-banner {
       display: flex;
       flex-wrap: wrap;
@@ -651,6 +670,17 @@
           </button>
         </div>
 
+        <div class="theme-row">
+          <span class="chip-label">Thema</span>
+          <button type="button" class="chip active" data-theme="custom" onclick="setTastingTheme('custom')">🎛️ Eigen criteria</button>
+          <button type="button" class="chip" data-theme="ipa_vers" onclick="setTastingTheme('ipa_vers')">⚡ IPA Versheidsronde</button>
+          <button type="button" class="chip" data-theme="barrel_zwaar" onclick="setTastingTheme('barrel_zwaar')">🛢️ Vat &amp; Zwaargewichten</button>
+          <button type="button" class="chip" data-theme="winter_feest" onclick="setTastingTheme('winter_feest')">🎄 Winter &amp; Feestdagen</button>
+          <button type="button" class="chip" data-theme="zuur_fris" onclick="setTastingTheme('zuur_fris')">🍋 Zuur, Saison &amp; Fris</button>
+          <button type="button" class="chip" data-theme="dipa_hop" onclick="setTastingTheme('dipa_hop')">🌿 DIPA / Hopbom</button>
+        </div>
+        <div id="themeDescriptionBox" class="theme-desc hidden"></div>
+
         <div id="uprightWarningBox" class="warning-box hidden"></div>
         <div id="pourOrderBanner" class="pour-banner hidden"></div>
         <div id="tastingResult" class="cards"></div>
@@ -777,6 +807,7 @@
       tastingLocation: "all",       // "all" | "koelkast" | "kelder"
       selectedAbvRanges: [],        // voorraad tab: meerdere ABV-ranges
       tastingAbvRanges: [],         // proeverij tab: meerdere ABV-ranges
+      tastingTheme: "custom",         // 'custom' | 'ipa_vers' | 'barrel_zwaar' | 'winter_feest' | 'zuur_fris' | 'dipa_hop'
       selectedFormats: [],          // voorraad tab: meerdere formaten
       onlyNu: false,
       checkinBeerId: null
@@ -1392,6 +1423,109 @@
       );
     }
 
+    const TASTING_THEMES = {
+      custom: {
+        label: "Eigen criteria",
+        desc: ""
+      },
+      ipa_vers: {
+        label: "IPA Versheidsronde",
+        desc: "Richt zich op koelkast-IPA's en hoppige bieren, met prioriteit voor oudere/meest kwetsbare batches en netjes opgebouwd in schenkvolgorde.",
+        filter: (b) => {
+          const s = `${b.stijl || ""} ${b.bier || ""}`.toLowerCase();
+          return getBeerLocation(b) === "koelkast" || s.includes("ipa") || s.includes("neipa") || s.includes("pale ale");
+        },
+        preferUrgent: true
+      },
+      barrel_zwaar: {
+        label: "Vat & Zwaargewichten",
+        desc: "Selecteert zwaardere bieren uit de kelder/voorraad (Barrel Aged, Imperial Stout, Barleywine, Malt Port, Quadrupel of TIPA/QIPA) en zet ze in oplopende schenkvolgorde.",
+        filter: (b) => {
+          const s = `${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
+          const abv = parseAbvNumber(b.abv);
+          return (
+            s.includes("barrel") ||
+            s.includes("stout") ||
+            s.includes("barley") ||
+            s.includes("gerstewijn") ||
+            s.includes("malt port") ||
+            s.includes("quadrupel") ||
+            s.includes("tipa") ||
+            s.includes("qipa") ||
+            (!isNaN(abv) && abv >= 9.5)
+          );
+        },
+        preferUrgent: false
+      },
+      winter_feest: {
+        label: "Winter & Feestdagen",
+        desc: "Zoekt bieren die passen bij december/winter/feestdagen of een warm en kruidig/donker profiel hebben.",
+        filter: (b) => {
+          const h = `${b.optimaal || ""} ${b.status || ""} ${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
+          return (
+            h.includes("winter") ||
+            h.includes("kerst") ||
+            h.includes("feest") ||
+            h.includes("christmas") ||
+            h.includes("dec") ||
+            h.includes("stout") ||
+            h.includes("dubbel") ||
+            h.includes("quadrupel")
+          );
+        },
+        preferUrgent: true
+      },
+      zuur_fris: {
+        label: "Zuur, Saison & Fris",
+        desc: "Bundelt lichtere, frisse, zure of saison/blond/lager-stijlen voor een toegankelijke of verfrissende start.",
+        filter: (b) => {
+          const s = `${b.stijl || ""} ${b.bier || ""}`.toLowerCase();
+          const abv = parseAbvNumber(b.abv);
+          return (
+            s.includes("sour") ||
+            s.includes("acidul") ||
+            s.includes("lambiek") ||
+            s.includes("geuze") ||
+            s.includes("saison") ||
+            s.includes("blond") ||
+            s.includes("lager") ||
+            s.includes("bitter") ||
+            s.includes("session") ||
+            (!isNaN(abv) && abv > 0 && abv <= 6.0)
+          );
+        },
+        preferUrgent: true
+      },
+      dipa_hop: {
+        label: "DIPA / Hopbom",
+        desc: "Focust op krachtige Double IPA's, NEDIPA's en zwaar gehopte IPA's in een logische schenkvolgorde.",
+        filter: (b) => {
+          const s = `${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
+          return s.includes("dipa") || s.includes("double") || s.includes("nedipa") || s.includes("ddh") || s.includes("ipa");
+        },
+        preferUrgent: true
+      }
+    };
+
+    function setTastingTheme(themeKey) {
+      state.tastingTheme = TASTING_THEMES[themeKey] ? themeKey : "custom";
+      document.querySelectorAll(".theme-row .chip[data-theme]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.theme === state.tastingTheme);
+      });
+
+      const theme = TASTING_THEMES[state.tastingTheme];
+      const descBox = document.getElementById("themeDescriptionBox");
+      if (theme && theme.desc) {
+        descBox.classList.remove("hidden");
+        descBox.innerHTML = `<strong>Thema — ${escapeHtml(theme.label)}:</strong> ${escapeHtml(theme.desc)}`;
+      } else {
+        descBox.classList.add("hidden");
+        descBox.textContent = "";
+      }
+
+      buildTasting();
+    }
+
     function buildTasting() {
       const br = document.getElementById("tastingBrouwer").value;
       const fmt = document.getElementById("tastingFormaat").value;
@@ -1407,6 +1541,14 @@
           const abvNum = parseAbvNumber(b.abv);
           return state.tastingAbvRanges.some((rId) => matchesAbvRange(abvNum, rId));
         });
+      }
+
+      const activeTheme = TASTING_THEMES[state.tastingTheme];
+      if (activeTheme && typeof activeTheme.filter === "function") {
+        const themedPool = pool.filter(activeTheme.filter);
+        if (themedPool.length > 0) {
+          pool = themedPool;
+        }
       }
 
       if (mode === "only_nu") {
