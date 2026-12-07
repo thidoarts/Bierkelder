@@ -698,6 +698,7 @@
           <button type="button" class="chip" data-theme="winter_feest" onclick="setTastingTheme('winter_feest')">🎄 Winter &amp; Feestdagen</button>
           <button type="button" class="chip" data-theme="zuur_fris" onclick="setTastingTheme('zuur_fris')">🍋 Zuur, Saison &amp; Fris</button>
           <button type="button" class="chip" data-theme="dipa_hop" onclick="setTastingTheme('dipa_hop')">🌿 DIPA / Hopbom</button>
+          <button type="button" class="chip" data-theme="kelder_klassiekers" onclick="setTastingTheme('kelder_klassiekers')">🏛️ Kelder Klassiekers</button>
         </div>
         <div id="themeDescriptionBox" class="theme-desc hidden"></div>
 
@@ -1593,6 +1594,82 @@
       );
     }
 
+    /* Controleert of een geplande borrel (1e/2e Kerstdag of Nieuwjaarsborrel) nog actief is:
+       twee dagen na de borreldatum (1e Kerst: 27 dec, 2e Kerst: 28 dec, Nieuwjaar: 30 jan)
+       wordt de specifieke borrelknop verborgen en komen niet-opgegane bieren weer vrij. */
+    function isSessionExpired(sessionKey) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const yr = today.getFullYear();
+
+      // Gebruik het eerstkomende relevante jaar voor Nieuwjaarsborrel (januari)
+      const nieuwjaarYear = today.getMonth() >= 1 ? yr + 1 : yr;
+
+      let cutoff = null;
+      if (sessionKey === "kerst1") {
+        cutoff = new Date(yr, 11, 27); // 2 dagen na 25 dec
+      } else if (sessionKey === "kerst2") {
+        cutoff = new Date(yr, 11, 28); // 2 dagen na 26 dec
+      } else if (sessionKey === "nieuwjaar") {
+        cutoff = new Date(nieuwjaarYear, 0, 30); // 30 januari voor nieuwjaarsborrel
+      }
+      return cutoff ? today >= cutoff : false;
+    }
+
+    function releaseExpiredPlannedSessions() {
+      let changed = false;
+      state.beers.forEach((b) => {
+        const qty = Number(b.aantal) || 0;
+        const st = String(b.status || "");
+        const stLow = st.toLowerCase();
+        if (qty <= 0 || !stLow.includes("ingepland")) return;
+
+        let expiredSession = null;
+        if (stLow.includes("1e kerstdag") || stLow.includes("eerste kerstdag")) {
+          if (isSessionExpired("kerst1")) expiredSession = "1e Kerstdag";
+        } else if (stLow.includes("2e kerstdag") || stLow.includes("tweede kerstdag")) {
+          if (isSessionExpired("kerst2")) expiredSession = "2e Kerstdag";
+        } else if (stLow.includes("nieuwjaarsborrel")) {
+          if (isSessionExpired("nieuwjaar")) expiredSession = "Nieuwjaarsborrel";
+        }
+
+        if (expiredSession) {
+          const isFridge = getBeerLocation(b) === "koelkast";
+          b.status = isFridge ? "Koelkastvoorraad" : "Keldervoorraad";
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
+    function refreshSessionThemeVisibility() {
+      const sessionMap = {
+        kerst1: "session:kerst1",
+        kerst2: "session:kerst2",
+        nieuwjaar: "session:nieuwjaar"
+      };
+      const activePool = getActiveBeers();
+
+      Object.entries(sessionMap).forEach(([key, sessId]) => {
+        const btn = document.querySelector(`.theme-row .chip[data-theme="${key}"]`);
+        if (!btn) return;
+        const expired = isSessionExpired(key);
+        const hasBeers = activePool.some((b) => {
+          const info = getPlannedSessionInfo(b);
+          return info && info.id === sessId;
+        });
+        const visible = !expired && hasBeers;
+        btn.classList.toggle("hidden", !visible);
+        if (!visible && state.tastingTheme === key) {
+          state.tastingTheme = "custom";
+        }
+      });
+
+      document.querySelectorAll(".theme-row .chip[data-theme]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.theme === state.tastingTheme);
+      });
+    }
+
     const TASTING_THEMES = {
       custom: {
         label: "Eigen criteria",
@@ -1600,7 +1677,7 @@
       },
       kerst1: {
         label: "1e Kerstdag 2026",
-        desc: "Toont de volledige geplande selectie voor 1e Kerstdag 2026 (koelkast-IPA voorronde + Zundert dubbele proeverij) in oplopende schenkvolgorde.",
+        desc: "Geplande selectie voor 1e Kerstdag 2026 in oplopende schenkvolgorde (beschikbaar tot 2 dagen na de borrel).",
         showAllMatches: true,
         filter: (b) => {
           const info = getPlannedSessionInfo(b);
@@ -1609,7 +1686,7 @@
       },
       kerst2: {
         label: "2e Kerstdag 2026",
-        desc: "Toont de volledige geplande selectie voor 2e Kerstdag 2026 (White Rat, koelkast-IPA's, dubbels, Islay BA quadrupels en Patience 14%) in oplopende schenkvolgorde.",
+        desc: "Geplande selectie voor 2e Kerstdag 2026 in oplopende schenkvolgorde (beschikbaar tot 2 dagen na de borrel).",
         showAllMatches: true,
         filter: (b) => {
           const info = getPlannedSessionInfo(b);
@@ -1617,8 +1694,8 @@
         }
       },
       nieuwjaar: {
-        label: "Nieuwjaarsborrel (27 jan 2027)",
-        desc: "Toont de volledige geplande selectie voor de Nieuwjaarsborrel op 27 januari 2027 (NE(D)IPA voorronde + Jopen Meesterstukken, Pühaste en Magic Bar) in schenkvolgorde.",
+        label: "Nieuwjaarsborrel",
+        desc: "Geplande selectie voor de Nieuwjaarsborrel in schenkvolgorde (zichtbaar t/m 30 januari).",
         showAllMatches: true,
         filter: (b) => {
           const info = getPlannedSessionInfo(b);
@@ -1627,80 +1704,158 @@
       },
       ipa_vers: {
         label: "IPA Versheidsronde",
-        desc: "Richt zich op koelkast-IPA's en hoppige bieren, met prioriteit voor oudere/meest kwetsbare batches en netjes opgebouwd in schenkvolgorde.",
+        desc: "Frisse tot stevige IPA's, NEIPA's en Pale Ales uit de beschikbare voorraad, met oudere/kwetsbare batches voorop in schenkvolgorde.",
         filter: (b) => {
           const s = `${b.stijl || ""} ${b.bier || ""}`.toLowerCase();
-          return getBeerLocation(b) === "koelkast" || s.includes("ipa") || s.includes("neipa") || s.includes("pale ale");
-        },
-        preferUrgent: true
+          return (
+            getBeerLocation(b) === "koelkast" ||
+            s.includes("ipa") ||
+            s.includes("neipa") ||
+            s.includes("pale ale") ||
+            s.includes("bitter")
+          );
+        }
       },
       barrel_zwaar: {
         label: "Vat & Zwaargewichten",
-        desc: "Selecteert zwaardere bieren uit de kelder/voorraad (Barrel Aged, Imperial Stout, Barleywine, Malt Port, Quadrupel of TIPA/QIPA) en zet ze in oplopende schenkvolgorde.",
+        desc: "Vatgerijpte bieren, Imperial Stouts, Barleywines, Malt Ports, Quadrupels en zware TIPA/QIPA's uit de beschikbare voorraad in schenkvolgorde.",
         filter: (b) => {
-          const s = `${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
+          const h = `${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""} ${b.reden || ""} ${b.onderbouwing || ""}`.toLowerCase();
           const abv = parseAbvNumber(b.abv);
-          return (
-            s.includes("barrel") ||
-            s.includes("stout") ||
-            s.includes("barley") ||
-            s.includes("gerstewijn") ||
-            s.includes("malt port") ||
-            s.includes("quadrupel") ||
-            s.includes("tipa") ||
-            s.includes("qipa") ||
-            (!isNaN(abv) && abv >= 9.5)
-          );
-        },
-        preferUrgent: false
+          const hasHeavyStyle =
+            h.includes("barrel") ||
+            h.includes("stout") ||
+            h.includes("barley") ||
+            h.includes("gerstewijn") ||
+            h.includes("malt port") ||
+            h.includes("quadrupel") ||
+            h.includes("wee heavy") ||
+            h.includes("scotch");
+          const hasHeavyHop =
+            h.includes("tipa") ||
+            h.includes("triple ipa") ||
+            h.includes("qipa") ||
+            h.includes("quadruple ipa") ||
+            (!isNaN(abv) && abv >= 9.5);
+          return hasHeavyStyle || hasHeavyHop;
+        }
       },
       winter_feest: {
         label: "Winter & Feestdagen",
-        desc: "Zoekt bieren die passen bij december/winter/feestdagen of een warm en kruidig/donker profiel hebben.",
+        desc: "Donkere, kruidige, zoete of vatgerijpte bieren en expliciete winter-/feestbieren (geen lichte voorronde-IPA's).",
         filter: (b) => {
-          const h = `${b.optimaal || ""} ${b.status || ""} ${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
+          const h = `${b.optimaal || ""} ${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""} ${b.reden || ""} ${b.onderbouwing || ""}`.toLowerCase();
+          const stijlLow = String(b.stijl || "").toLowerCase();
+          const abv = parseAbvNumber(b.abv);
+          const isLightSessionOrPale =
+            stijlLow.includes("session") ||
+            stijlLow.includes("pale ale") ||
+            stijlLow.includes("lager") ||
+            stijlLow.includes("pils") ||
+            (!isNaN(abv) && abv > 0 && abv < 6.5 && !h.includes("stout") && !h.includes("quadrupel") && !h.includes("dubbel"));
+          if (isLightSessionOrPale) return false;
+
           return (
             h.includes("winter") ||
             h.includes("kerst") ||
             h.includes("feest") ||
             h.includes("christmas") ||
-            h.includes("dec") ||
             h.includes("stout") ||
+            h.includes("quadrupel") ||
             h.includes("dubbel") ||
-            h.includes("quadrupel")
+            h.includes("barley") ||
+            h.includes("gerstewijn") ||
+            h.includes("malt port") ||
+            h.includes("kaneel") ||
+            h.includes("kruid") ||
+            h.includes("vanille") ||
+            h.includes("koffie") ||
+            h.includes("kokos")
           );
-        },
-        preferUrgent: true
+        }
       },
       zuur_fris: {
         label: "Zuur, Saison & Fris",
-        desc: "Bundelt lichtere, frisse, zure of saison/blond/lager-stijlen voor een toegankelijke of verfrissende start.",
+        desc: "Fruit Sours, Lambiek/Geuze, Saisons, Blond en lichte/frisse bieren voor een toegankelijke of verfrissende line-up.",
         filter: (b) => {
-          const s = `${b.stijl || ""} ${b.bier || ""}`.toLowerCase();
+          const s = `${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
           const abv = parseAbvNumber(b.abv);
+          const isHeavyOrStout =
+            s.includes("stout") ||
+            s.includes("barley") ||
+            s.includes("gerstewijn") ||
+            s.includes("quadrupel") ||
+            s.includes("tipa") ||
+            s.includes("qipa") ||
+            (!isNaN(abv) && abv > 7.5);
+          if (isHeavyOrStout) return false;
+
           return (
             s.includes("sour") ||
             s.includes("acidul") ||
             s.includes("lambiek") ||
             s.includes("geuze") ||
+            s.includes("wild") ||
+            s.includes("gose") ||
             s.includes("saison") ||
+            s.includes("farmhouse") ||
             s.includes("blond") ||
             s.includes("lager") ||
+            s.includes("pils") ||
             s.includes("bitter") ||
             s.includes("session") ||
-            (!isNaN(abv) && abv > 0 && abv <= 6.0)
+            s.includes("pale ale") ||
+            (!isNaN(abv) && abv > 0 && abv <= 6.2)
           );
-        },
-        preferUrgent: true
+        }
       },
       dipa_hop: {
         label: "DIPA / Hopbom",
-        desc: "Focust op krachtige Double IPA's, NEDIPA's en zwaar gehopte IPA's in een logische schenkvolgorde.",
+        desc: "Krachtige Double IPA's, NEDIPA's, TIPA/QIPA's en zwaar gedryhopte IPA's (geen lichte Session IPA's of gewone Pale Ales).",
         filter: (b) => {
           const s = `${b.stijl || ""} ${b.bier || ""} ${b.omschrijving || ""} ${b.beschrijving || ""}`.toLowerCase();
-          return s.includes("dipa") || s.includes("double") || s.includes("nedipa") || s.includes("ddh") || s.includes("ipa");
-        },
-        preferUrgent: true
+          const abv = parseAbvNumber(b.abv);
+          const isSessionOrLightPale =
+            s.includes("session") ||
+            s.includes("pale ale") ||
+            s.includes("lager") ||
+            s.includes("pils") ||
+            (!isNaN(abv) && abv > 0 && abv < 6.8 && !s.includes("dipa") && !s.includes("double") && !s.includes("nedipa") && !s.includes("ddh"));
+          if (isSessionOrLightPale) return false;
+
+          return (
+            s.includes("dipa") ||
+            s.includes("double") ||
+            s.includes("nedipa") ||
+            s.includes("tipa") ||
+            s.includes("triple ipa") ||
+            s.includes("qipa") ||
+            s.includes("quadruple ipa") ||
+            s.includes("ultra ipa") ||
+            s.includes("ddh") ||
+            / \d+\s*g\/l /i.test(s) ||
+            (!isNaN(abv) && abv >= 7.5 && s.includes("ipa"))
+          );
+        }
+      },
+      kelder_klassiekers: {
+        label: "Kelder Klassiekers",
+        desc: "Bewaarbieren uit de kelder met karakter en rijpingspotentieel (Quadrupel, Barleywine, Dubbel, Saison en donkere specials).",
+        filter: (b) => {
+          const loc = getBeerLocation(b);
+          const s = `${b.stijl || ""} ${b.bier || ""}`.toLowerCase();
+          return (
+            loc === "kelder" &&
+            (s.includes("quadrupel") ||
+              s.includes("barley") ||
+              s.includes("gerstewijn") ||
+              s.includes("dubbel") ||
+              s.includes("saison") ||
+              s.includes("stout") ||
+              s.includes("lambiek") ||
+              s.includes("geuze"))
+          );
+        }
       }
     };
 
@@ -1724,6 +1879,7 @@
     }
 
     function buildTasting() {
+      refreshSessionThemeVisibility();
       const br = document.getElementById("tastingBrouwer").value;
       const fmt = document.getElementById("tastingFormaat").value;
       const mode = document.getElementById("tastingMode").value;
@@ -2078,6 +2234,7 @@
           if (Array.isArray(data.consumedLog)) {
             state.consumedLog = data.consumedLog;
           }
+          releaseExpiredPlannedSessions();
           dot.classList.remove("offline");
           saveLocal();
           renderBeers();
@@ -2118,9 +2275,11 @@
     }
 
     loadLocal();
+    if (releaseExpiredPlannedSessions()) saveLocal();
     document.getElementById("scriptUrlInput").value = state.scriptUrl;
     renderBeers();
     populateTastingDropdowns();
+    refreshSessionThemeVisibility();
     buildTasting();
     renderLogs();
     if (state.scriptUrl) syncFromSheet();
