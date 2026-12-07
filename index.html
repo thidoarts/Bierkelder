@@ -627,6 +627,9 @@
           <button type="button" class="chip" id="onlyNuChip" onclick="toggleOnlyNu()">
             ⚡ Nu / 1e openen <span class="c-num" id="nuChipCount">0</span>
           </button>
+          <button type="button" class="chip" id="photoFilterChip" onclick="togglePhotoFilter()">
+            📸 Wacht op foto-details <span class="c-num" id="photoChipCount">0</span>
+          </button>
           <button type="button" class="chip hidden" id="resetFiltersChip" onclick="resetAllFilters()">
             ✕ Wis filters
           </button>
@@ -676,6 +679,14 @@
           </button>
         </div>
 
+        <div class="chip-group" style="margin-bottom:10px;">
+          <span class="chip-label">Borrels</span>
+          <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:0.82rem; color:var(--text); background:var(--surface-2); border:1px solid var(--border); padding:5px 11px; border-radius:999px;">
+            <input type="checkbox" id="excludePlannedSessionsCheckbox" checked onchange="toggleExcludePlannedSessions()" style="accent-color:var(--accent); cursor:pointer;" />
+            <span>Sluit ingeplande kerst- &amp; nieuwjaarsflessen uit</span>
+          </label>
+        </div>
+
         <div class="theme-row">
           <span class="chip-label">Thema</span>
           <button type="button" class="chip active" data-theme="custom" onclick="setTastingTheme('custom')">🎛️ Eigen criteria</button>
@@ -700,8 +711,14 @@
     <section id="tab-logboek" class="hidden">
       <div class="panel">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-          <h3 style="font-size:1rem;">Verbruikt &amp; Proeflogboek (<span id="logCountLabel">0</span>)</h3>
-          <span class="note">Inclusief automatische Untappd check-ins</span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h3 style="font-size:1rem;">Verbruikt &amp; Proeflogboek (<span id="logCountLabel">0</span>)</h3>
+            <span class="note">Inclusief automatische Untappd check-ins</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="small" onclick="exportLogAndStock('csv')">⬇ Export CSV</button>
+            <button type="button" class="small" onclick="exportLogAndStock('json')">⬇ Export JSON</button>
+          </div>
         </div>
         <div style="overflow-x:auto;">
           <table>
@@ -714,6 +731,7 @@
                 <th>ABV</th>
                 <th>Score</th>
                 <th>Notitie</th>
+                <th>Actie</th>
               </tr>
             </thead>
             <tbody id="logTableBody"></tbody>
@@ -792,6 +810,8 @@
       tastingTheme: "custom",         // 'custom' | 'ipa_vers' | 'barrel_zwaar' | 'winter_feest' | 'zuur_fris' | 'dipa_hop'
       selectedFormats: [],          // voorraad tab: meerdere formaten
       onlyNu: false,
+      onlyPhotoPending: false,
+      excludePlannedSessions: true,
       checkinBeerId: null
     };
 
@@ -1179,6 +1199,18 @@
       return 1000 + fRank * 100 + nuBoost;
     }
 
+    function needsPhotoDetails(b) {
+      const abvDisp = formatAbvDisplay(b.abv);
+      const desc = String(b.omschrijving || b.beschrijving || "").toLowerCase();
+      const status = String(b.status || "").toLowerCase();
+      return (
+        !abvDisp ||
+        desc.includes("volgt via foto") ||
+        desc.includes("foto-check") ||
+        status.includes("ubbc #")
+      );
+    }
+
     function setLocationFilter(loc) {
       state.locationFilter = loc;
       document.querySelectorAll(".seg-btn[data-loc]").forEach((btn) => {
@@ -1246,10 +1278,22 @@
       renderBeers();
     }
 
+    function togglePhotoFilter() {
+      state.onlyPhotoPending = !state.onlyPhotoPending;
+      renderBeers();
+    }
+
+    function toggleExcludePlannedSessions() {
+      const cb = document.getElementById("excludePlannedSessionsCheckbox");
+      state.excludePlannedSessions = cb ? Boolean(cb.checked) : !state.excludePlannedSessions;
+      buildTasting();
+    }
+
     function resetAllFilters() {
       state.selectedAbvRanges = [];
       state.selectedFormats = [];
       state.onlyNu = false;
+      state.onlyPhotoPending = false;
       document.getElementById("searchInput").value = "";
       document.getElementById("faseFilter").value = "";
       document.getElementById("stijlFilter").value = "";
@@ -1358,6 +1402,13 @@
       document.getElementById("nuChipCount").textContent = `(${nuTotal})`;
       const nuChip = document.getElementById("onlyNuChip");
       nuChip.classList.toggle("active-nu", state.onlyNu);
+
+      const photoTotal = scopedBeers
+        .filter((b) => needsPhotoDetails(b))
+        .reduce((s, b) => s + (Number(b.aantal) || 0), 0);
+      document.getElementById("photoChipCount").textContent = `(${photoTotal})`;
+      const photoChip = document.getElementById("photoFilterChip");
+      photoChip.classList.toggle("active", state.onlyPhotoPending);
     }
 
     function renderBeers() {
@@ -1374,7 +1425,8 @@
         Boolean(q || faseVal || stijlVal || brouwerVal) ||
         state.selectedAbvRanges.length > 0 ||
         state.selectedFormats.length > 0 ||
-        state.onlyNu;
+        state.onlyNu ||
+        state.onlyPhotoPending;
 
       document.getElementById("resetFiltersChip").classList.toggle("hidden", !hasActiveFilters);
 
@@ -1409,6 +1461,7 @@
           }
 
           if (state.onlyNu && !isDrinkNowOrUrgent(b)) return false;
+          if (state.onlyPhotoPending && !needsPhotoDetails(b)) return false;
 
           if (q) {
             const hay = `${brouwer} ${b.bier} ${b.stijl} ${b.jaar} ${b.omschrijving} ${b.beschrijving} ${b.optimaal} ${b.bewaring}`.toLowerCase();
@@ -1476,6 +1529,7 @@
                 ${sessionInfo ? `<span class="badge session-plan">${escapeHtml(sessionInfo.badgeLabel)}</span>` : ""}
                 ${prioBadge}
                 ${loc === "koelkast" ? '<span class="badge loc-fridge">❄️ Koelkast</span>' : '<span class="badge">🏚️ Kelder</span>'}
+                ${needsPhotoDetails(b) ? '<span class="badge upright-warn">📸 Foto-details</span>' : ""}
                 ${uprightInfo ? '<span class="badge upright-warn">⬆️ Vooraf rechtop</span>' : ""}
                 ${fmtDisp ? `<span class="badge">${escapeHtml(fmtDisp)}</span>` : ""}
                 ${abvDisp ? `<span class="badge">${escapeHtml(abvDisp)}</span>` : ""}
@@ -1687,6 +1741,17 @@
       }
 
       const activeTheme = TASTING_THEMES[state.tastingTheme];
+      const isExplicitSessionTheme = state.tastingTheme === "kerst1" || state.tastingTheme === "kerst2" || state.tastingTheme === "nieuwjaar";
+      const exclCb = document.getElementById("excludePlannedSessionsCheckbox");
+      if (exclCb) {
+        exclCb.checked = state.excludePlannedSessions;
+        exclCb.disabled = isExplicitSessionTheme;
+      }
+
+      if (state.excludePlannedSessions && !isExplicitSessionTheme) {
+        pool = pool.filter((b) => !getPlannedSessionInfo(b));
+      }
+
       if (activeTheme && typeof activeTheme.filter === "function") {
         const themedPool = pool.filter(activeTheme.filter);
         if (themedPool.length > 0) {
@@ -1786,7 +1851,7 @@
       document.getElementById("logCountLabel").textContent = state.consumedLog.length;
       const tbody = document.getElementById("logTableBody");
       tbody.innerHTML = state.consumedLog
-        .map((l) => {
+        .map((l, idx) => {
           const note = String(l.notitie || l.proefnotitie || "");
           const isUntappd = note.toLowerCase().includes("[untappd]");
           const score = l.sterren ?? l.score ?? "";
@@ -1799,10 +1864,101 @@
               <td>${escapeHtml(formatAbvDisplay(l.abv) || l.abv || "")}</td>
               <td>${score ? `★ ${escapeHtml(score)}` : "—"}</td>
               <td>${escapeHtml(note)}</td>
+              <td><button type="button" class="small" onclick="undoLogEntry(${idx})" title="Zet +1 terug op voorraad en verwijder logregel">↩ Terug</button></td>
             </tr>
           `;
         })
         .join("");
+    }
+
+    function undoLogEntry(idx) {
+      const entry = state.consumedLog[idx];
+      if (!entry) return;
+      const targetBrew = String(entry.brouwer || entry.brouwerij || "").trim().toLowerCase();
+      const targetBeer = String(entry.bier || entry.biernaam || "").trim().toLowerCase();
+
+      const match = state.beers.find((b) => {
+        const bBrew = String(b.brouwer || b.brouwerij || "").trim().toLowerCase();
+        const bBeer = String(b.bier || "").trim().toLowerCase();
+        return bBeer === targetBeer && (!targetBrew || bBrew === targetBrew || bBrew.includes(targetBrew) || targetBrew.includes(bBrew));
+      });
+
+      if (match) {
+        match.aantal = (Number(match.aantal) || 0) + 1;
+        if (String(match.status || "").toLowerCase().includes("afgeboekt")) {
+          match.status = getBeerLocation(match) === "koelkast" ? "Koelkastvoorraad" : "Keldervoorraad";
+        }
+      }
+
+      state.consumedLog.splice(idx, 1);
+      saveLocal();
+      renderBeers();
+      populateTastingDropdowns();
+      buildTasting();
+      renderLogs();
+      pushToSheet(true);
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportLogAndStock(format) {
+      const stamp = new Date().toISOString().slice(0, 10);
+      if (format === "json") {
+        const payload = JSON.stringify(
+          {
+            exportedAt: new Date().toISOString(),
+            beers: state.beers,
+            consumedLog: state.consumedLog
+          },
+          null,
+          2
+        );
+        downloadFile(`bierkelder-backup-${stamp}.json`, payload, "application/json;charset=utf-8");
+        return;
+      }
+
+      const escCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [
+        ["Type", "Datum_of_Fase", "Locatie_of_Formaat", "Brouwer", "Bier", "Stijl", "Aantal_of_ABV", "Score_of_Optimaal", "Notitie_of_Status"].map(escCsv).join(";")
+      ];
+      state.beers.forEach((b) => {
+        lines.push([
+          "VOORRAAD",
+          b.drinkfase || b.fase || "",
+          getBeerLocation(b),
+          b.brouwer || b.brouwerij || "",
+          b.bier || "",
+          getBeerStyle(b),
+          Number(b.aantal) || 0,
+          b.optimaal || "",
+          b.status || ""
+        ].map(escCsv).join(";"));
+      });
+      state.consumedLog.forEach((l) => {
+        lines.push([
+          "LOGBOEK",
+          l.datum || l.date || "",
+          l.formaat || "",
+          l.brouwer || l.brouwerij || "",
+          l.bier || l.biernaam || "",
+          "",
+          l.abv || "",
+          l.sterren ?? l.score ?? "",
+          l.notitie || l.proefnotitie || ""
+        ].map(escCsv).join(";"));
+      });
+      downloadFile(`bierkelder-logboek-${stamp}.csv`, lines.join("
+"), "text/csv;charset=utf-8");
     }
 
     function adjustQty(id, delta) {
