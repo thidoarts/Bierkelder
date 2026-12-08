@@ -1529,6 +1529,7 @@
     function setTheme(themeKey) {
       state.theme = themeKey;
       renderThemeChips();
+      renderTastingCountChips();
       renderTasting();
     }
 
@@ -1536,6 +1537,10 @@
       state.tastingCount = cnt;
       renderTastingCountChips();
       renderTasting();
+    }
+
+    function isPlannedEventTheme(themeKey) {
+      return String(themeKey || "").indexOf("event_") === 0;
     }
 
     function matchesTheme(beer, themeKey) {
@@ -1546,7 +1551,7 @@
       const abv = parseAbvNum(beer);
 
       if (themeKey === "custom") return true;
-      if (themeKey.indexOf("event_") === 0) {
+      if (isPlannedEventTheme(themeKey)) {
         return getPlannedEventKey(beer) === themeKey.replace("event_", "");
       }
       if (themeKey === "ipa_fresh") {
@@ -1595,11 +1600,14 @@
     }
 
     function getTastingCandidateBeers(themeKey) {
+      const isEvent = isPlannedEventTheme(themeKey);
       return state.beers.filter(function (b) {
         if ((Number(b.aantal) || 0) <= 0) return false;
-        if (state.location === "koelkast" && !isFridgeBeer(b)) return false;
-        if (state.location === "kelder" && isFridgeBeer(b)) return false;
-        if (themeKey.indexOf("event_") !== 0 && getPlannedEventKey(b)) return false;
+        if (!isEvent) {
+          if (state.location === "koelkast" && !isFridgeBeer(b)) return false;
+          if (state.location === "kelder" && isFridgeBeer(b)) return false;
+          if (getPlannedEventKey(b)) return false;
+        }
         return matchesTheme(b, themeKey);
       });
     }
@@ -1639,6 +1647,13 @@
     function renderTastingCountChips() {
       const container = document.getElementById("tastingCountChips");
       if (!container) return;
+
+      // Bij geplande borrels (1e/2e Kerstdag, Nieuwjaar) altijd de volledige geplande line-up tonen
+      if (isPlannedEventTheme(state.theme)) {
+        container.innerHTML = "";
+        return;
+      }
+
       const availableCount = getTastingCandidateBeers(state.theme).length;
       const options = [4, 6, 8].filter(function (cnt) { return availableCount >= cnt || cnt === 4; });
       if (options.indexOf(state.tastingCount) === -1) {
@@ -1681,11 +1696,16 @@
         return String(a.bier || "").localeCompare(String(b.bier || ""));
       });
 
-      const n = Math.min(state.tastingCount, sorted.length);
-      const picked = [];
-      const startOffset = n > 0 ? (state.tastingSeed % Math.max(1, sorted.length)) : 0;
-      for (let i = 0; i < n; i++) {
-        picked.push(sorted[(startOffset + i) % sorted.length]);
+      let picked = [];
+      if (isPlannedEventTheme(state.theme)) {
+        // Volledige geplande line-up (geen afkap op 4/6/8)
+        picked = sorted;
+      } else {
+        const n = Math.min(state.tastingCount, sorted.length);
+        const startOffset = n > 0 ? (state.tastingSeed % Math.max(1, sorted.length)) : 0;
+        for (let i = 0; i < n; i++) {
+          picked.push(sorted[(startOffset + i) % sorted.length]);
+        }
       }
 
       if (picked.length === 0) {
@@ -1704,7 +1724,7 @@
 
       if (metaEl) {
         let html = '<div class="tasting-summary-bar">' +
-          '<div><strong>Schenkvolgorde (licht → zwaar):</strong> ' + (abvFlow ? escapeHtml(abvFlow) : "Gevarieerd") + '</div>' +
+          '<div><strong>Aantal:</strong> ' + picked.length + ' bieren · <strong>Schenkvolgorde (licht → zwaar):</strong> ' + (abvFlow ? escapeHtml(abvFlow) : "Gevarieerd") + '</div>' +
           '</div>';
         if (uprightItems.length > 0) {
           html += '<div class="upright-banner">⬆️ <strong>Vooraf rechtop zetten:</strong> ' +
