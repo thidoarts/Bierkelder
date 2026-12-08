@@ -196,15 +196,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 9px 10px;
+      padding: 9px 8px;
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       min-width: 0;
+      white-space: nowrap;
     }
 
     .loc-btn.active {
@@ -516,9 +517,9 @@
       }
 
       .loc-btn {
-        padding: 7px 6px;
-        font-size: 0.8rem;
-        gap: 4px;
+        padding: 7px 5px;
+        font-size: 0.78rem;
+        gap: 3px;
       }
 
       .mobile-filter-toggle {
@@ -602,7 +603,7 @@
           <span>Alles</span><span id="count-alles" class="loc-count">0</span>
         </button>
         <button id="loc-koelkast" class="loc-btn" type="button" onclick="setLocation('koelkast')">
-          <span>❄️ Koelkast</span><span id="count-koelkast" class="loc-count">0</span>
+          <span>❄️ Koel</span><span id="count-koelkast" class="loc-count">0</span>
         </button>
         <button id="loc-kelder" class="loc-btn" type="button" onclick="setLocation('kelder')">
           <span>🏚️ Kelder</span><span id="count-kelder" class="loc-count">0</span>
@@ -1154,7 +1155,7 @@
         const eventKey = getPlannedEventKey(b);
         const eventBadge = eventKey ? '<span class="badge event">' + escapeHtml(getPlannedEventLabel(eventKey)) + '</span>' : "";
         const nowBadge = b.priorityNu ? '<span class="badge now">⚡ Nu / 1e</span>' : "";
-        const locBadge = '<span class="badge ' + (isIpa ? "ipa" : "") + '">' + (isIpa ? "❄️ Koelkast" : "🏚️ Kelder") + '</span>';
+        const locBadge = '<span class="badge ' + (isIpa ? "ipa" : "") + '">' + (isIpa ? "❄️ Koel" : "🏚️ Kelder") + '</span>';
         const fmtBadge = b.formaat ? '<span class="badge">' + escapeHtml(b.formaat) + '</span>' : "";
         const wholeAbv = formatWholeAbvLabel(b);
         const abvBadge = wholeAbv ? '<span class="badge">' + escapeHtml(wholeAbv) + '</span>' : '<span class="badge">📷 Foto</span>';
