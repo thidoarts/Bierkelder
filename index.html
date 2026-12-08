@@ -459,6 +459,7 @@
       gap: 3px;
     }
 
+    /* Op PC zijn alle details standaard zichtbaar; Meer-knop alleen op mobiel */
     .notes-toggle-btn {
       display: none;
     }
@@ -658,6 +659,11 @@
         gap: 2px;
       }
 
+      /* Alleen op mobiel standaard inklappen en uitklappen via Meer/Minder */
+      .beer-notes.collapsed {
+        display: none;
+      }
+
       .notes-toggle-btn {
         display: inline-flex;
       }
@@ -665,10 +671,6 @@
       .card-footer {
         padding-top: 5px;
       }
-    }
-
-    .beer-notes.collapsed {
-      display: none;
     }
   </style>
 </head>
@@ -860,6 +862,12 @@
       } catch (_) {}
     }
 
+    function getBeerId(beer, fallbackIdx) {
+      const raw = beer && beer.id !== undefined && beer.id !== null ? String(beer.id).trim() : "";
+      if (raw) return raw;
+      return "beer_" + fallbackIdx + "_" + String(beer?.bier || "");
+    }
+
     function isFridgeBeer(beer) {
       const id = String(beer.id || "").toLowerCase();
       const fase = String(beer.fase || beer.drinkfase || "").toLowerCase();
@@ -988,8 +996,8 @@
       onSearchInput();
     }
 
-    function toggleCardNotes(beerId) {
-      const key = String(beerId);
+    function toggleCardNotes(beerKey) {
+      const key = String(beerKey);
       const idx = state.expandedNotesIds.indexOf(key);
       if (idx === -1) state.expandedNotesIds.push(key);
       else state.expandedNotesIds.splice(idx, 1);
@@ -1265,7 +1273,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function renderBeers() {
@@ -1282,8 +1291,8 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(function (b) {
-        const idStr = String(b.id || "");
+      grid.innerHTML = filtered.map(function (b, idx) {
+        const idStr = getBeerId(b, idx);
         const isExpanded = state.expandedNotesIds.indexOf(idStr) !== -1;
         const isIpa = isFridgeBeer(b);
         const eventKey = getPlannedEventKey(b);
@@ -1323,12 +1332,12 @@
             '</div>' +
             '<div class="card-footer">' +
               (hasExtraNotes
-                ? '<button class="btn small notes-toggle-btn" type="button" onclick="toggleCardNotes(\'' + escapeHtml(idStr) + '\')">' + (isExpanded ? "Minder" : "Meer") + '</button>'
+                ? '<button class="btn small notes-toggle-btn" type="button" data-action="toggle-notes" data-id="' + escapeHtml(idStr) + '">' + (isExpanded ? "Minder" : "Meer") + '</button>'
                 : '<span></span>') +
               '<div class="card-actions">' +
-                '<button class="btn small primary" type="button" onclick="consumeBeer(\'' + escapeHtml(idStr) + '\')">✓ Drink</button>' +
-                '<button class="btn small" type="button" onclick="adjustBeerQty(\'' + escapeHtml(idStr) + '\', -1)">-1</button>' +
-                '<button class="btn small" type="button" onclick="adjustBeerQty(\'' + escapeHtml(idStr) + '\', 1)">+1</button>' +
+                '<button class="btn small primary" type="button" data-action="consume" data-id="' + escapeHtml(idStr) + '">✓ Drink</button>' +
+                '<button class="btn small" type="button" data-action="minus" data-id="' + escapeHtml(idStr) + '">-1</button>' +
+                '<button class="btn small" type="button" data-action="plus" data-id="' + escapeHtml(idStr) + '">+1</button>' +
               '</div>' +
             '</div>' +
           '</article>'
@@ -1336,8 +1345,14 @@
       }).join("");
     }
 
+    function findBeerIndexById(beerId) {
+      return state.beers.findIndex(function (b, idx) {
+        return getBeerId(b, idx) === String(beerId);
+      });
+    }
+
     function adjustBeerQty(beerId, delta) {
-      const idx = state.beers.findIndex(function (b) { return String(b.id) === String(beerId); });
+      const idx = findBeerIndexById(beerId);
       if (idx === -1) return;
       const current = Number(state.beers[idx].aantal) || 0;
       const next = Math.max(0, current + delta);
@@ -1352,7 +1367,7 @@
     }
 
     function consumeBeer(beerId) {
-      const idx = state.beers.findIndex(function (b) { return String(b.id) === String(beerId); });
+      const idx = findBeerIndexById(beerId);
       if (idx === -1) return;
       const beer = state.beers[idx];
       const current = Number(beer.aantal) || 0;
@@ -1621,6 +1636,7 @@
       }
 
       listEl.innerHTML = picked.map(function (b, idx) {
+        const idStr = getBeerId(b, idx);
         const isIpa = isFridgeBeer(b);
         const uprightBadge = needsUprightRest(b) ? '<span class="badge warn">⬆️ Vooraf rechtop</span>' : "";
         const locBadge = '<span class="badge ' + (isIpa ? "ipa" : "") + '">' + (isIpa ? "❄️ Koel" : "🏚️ Kelder") + '</span>';
@@ -1645,7 +1661,7 @@
                 untappdBadge + ' ' +
                 uprightBadge +
               '</div>' +
-              '<button class="btn small primary" type="button" onclick="consumeBeer(\'' + escapeHtml(b.id) + '\'); renderTasting();">✓ Drink</button>' +
+              '<button class="btn small primary" type="button" data-action="tasting-consume" data-id="' + escapeHtml(idStr) + '">✓ Drink</button>' +
             '</div>' +
             '<div class="tasting-reason"><strong>Geselecteerd omdat:</strong> ' + escapeHtml(reasonText) + '</div>' +
             ((opt || desc || storage)
@@ -1658,6 +1674,35 @@
           '</div>'
         );
       }).join("");
+    }
+
+    function setupDelegatedHandlers() {
+      const beerGrid = document.getElementById("beerGrid");
+      if (beerGrid) {
+        beerGrid.addEventListener("click", function (ev) {
+          const btn = ev.target.closest("button[data-action]");
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+          if (!id) return;
+          if (action === "toggle-notes") toggleCardNotes(id);
+          else if (action === "consume") consumeBeer(id);
+          else if (action === "minus") adjustBeerQty(id, -1);
+          else if (action === "plus") adjustBeerQty(id, 1);
+        });
+      }
+
+      const tastingList = document.getElementById("tastingList");
+      if (tastingList) {
+        tastingList.addEventListener("click", function (ev) {
+          const btn = ev.target.closest("button[data-action='tasting-consume']");
+          if (!btn) return;
+          const id = btn.dataset.id;
+          if (!id) return;
+          consumeBeer(id);
+          renderTasting();
+        });
+      }
     }
 
     async function syncFromSheet() {
@@ -1735,6 +1780,7 @@
     }
 
     (function init() {
+      setupDelegatedHandlers();
       document.getElementById("webhookUrlInput").value = getWebhookUrl();
       loadCache();
       updateLocationCounts();
