@@ -333,6 +333,11 @@
       margin-top: 0;
     }
 
+    .chip-group:empty {
+      display: none;
+      margin-top: 0;
+    }
+
     .chip-label {
       font-size: 0.72rem;
       font-weight: 700;
@@ -358,6 +363,12 @@
       background: var(--accent-soft);
       border-color: var(--accent);
       color: #ffd396;
+    }
+
+    .chip.untappd-chip.active {
+      background: rgba(255, 208, 64, 0.18);
+      border-color: rgba(255, 208, 64, 0.65);
+      color: #ffe07d;
     }
 
     /* Bierkaarten */
@@ -737,6 +748,7 @@
         </div>
 
         <div id="abvChips" class="chip-group"></div>
+        <div id="untappdChips" class="chip-group"></div>
         <div id="formatChips" class="chip-group"></div>
         <div id="timingChips" class="chip-group"></div>
       </div>
@@ -790,6 +802,16 @@
       { key: "10plus", label: "10%+", test: function (abv) { return abv >= 10.0; } }
     ];
 
+    const UNTAPPD_RANGE_DEFS = [
+      { key: "u_under325", label: "< 3,25⭐", test: function (s) { return s > 0 && s < 3.25; } },
+      { key: "u_325", label: "3,25⭐", test: function (s) { return s >= 3.25 && s < 3.5; } },
+      { key: "u_35", label: "3,5⭐", test: function (s) { return s >= 3.5 && s < 3.75; } },
+      { key: "u_375", label: "3,75⭐", test: function (s) { return s >= 3.75 && s < 4.0; } },
+      { key: "u_4", label: "4⭐", test: function (s) { return s >= 4.0 && s < 4.25; } },
+      { key: "u_425", label: "4,25⭐", test: function (s) { return s >= 4.25 && s < 4.5; } },
+      { key: "u_45", label: "4,5+⭐", test: function (s) { return s >= 4.5; } }
+    ];
+
     const EVENT_DEFS = [
       { key: "1e_kerstdag", label: "🎄 1e Kerstdag", themeKey: "event_1e_kerstdag" },
       { key: "2e_kerstdag", label: "🎄 2e Kerstdag", themeKey: "event_2e_kerstdag" },
@@ -810,6 +832,7 @@
       consumedLog: [],
       location: "alles",
       abvRanges: [],
+      untappdRanges: [],
       formats: [],
       onlyNow: false,
       onlyPhoto: false,
@@ -886,6 +909,15 @@
       return m ? parseFloat(m[1]) : NaN;
     }
 
+    function parseUntappdNum(beer) {
+      const raw = String(beer.untappd || beer.untappdScore || beer.rating || "").trim();
+      if (!raw) return NaN;
+      const m = raw.replace(",", ".").match(/(\d+(?:\.\d+)?)/);
+      if (!m) return NaN;
+      const val = parseFloat(m[1]);
+      return (!isNaN(val) && val > 0) ? val : NaN;
+    }
+
     function formatWholeAbvLabel(beer) {
       const val = parseAbvNum(beer);
       if (isNaN(val)) return String(beer.abv || "").trim();
@@ -893,12 +925,8 @@
     }
 
     function formatUntappdBadge(beer) {
-      const raw = String(beer.untappd || beer.untappdScore || beer.rating || "").trim();
-      if (!raw) return "";
-      const m = raw.replace(",", ".").match(/(\d+(?:\.\d+)?)/);
-      if (!m) return "";
-      const val = parseFloat(m[1]);
-      if (isNaN(val) || val <= 0) return "";
+      const val = parseUntappdNum(beer);
+      if (isNaN(val)) return "";
       return '<span class="badge untappd">' + val.toFixed(1).replace(".", ",") + "⭐</span>";
     }
 
@@ -941,6 +969,7 @@
       const styleVal = excludeKey === "style" ? "" : (document.getElementById("styleSelect")?.value || "");
       const brewVal = excludeKey === "brewery" ? "" : (document.getElementById("brewerySelect")?.value || "");
       const abvList = excludeKey === "abv" ? [] : state.abvRanges;
+      const untappdList = excludeKey === "untappd" ? [] : state.untappdRanges;
       const fmtList = excludeKey === "format" ? [] : state.formats;
       const onlyNow = excludeKey === "now" ? false : state.onlyNow;
       const onlyPhoto = excludeKey === "photo" ? false : state.onlyPhoto;
@@ -966,13 +995,23 @@
           if (!okAbv) return false;
         }
 
+        if (untappdList.length > 0) {
+          const score = parseUntappdNum(b);
+          if (isNaN(score)) return false;
+          const okScore = untappdList.some(function (r) {
+            const def = UNTAPPD_RANGE_DEFS.find(function (d) { return d.key === r; });
+            return def ? def.test(score) : false;
+          });
+          if (!okScore) return false;
+        }
+
         if (fmtList.length > 0 && fmtList.indexOf(String(b.formaat || "").trim()) === -1) return false;
         if (onlyNow && !b.priorityNu) return false;
         if (onlyPhoto && !needsPhotoDetails(b)) return false;
 
         if (q) {
           const hay = [
-            b.brouwerij, b.brouwer, b.bier, b.stijl, b.jaar, b.formaat, b.abv,
+            b.brouwerij, b.brouwer, b.bier, b.stijl, b.jaar, b.formaat, b.abv, b.untappd,
             b.beschrijving, b.omschrijving, b.onderbouwing, b.reden, b.bewaring, b.optimaal
           ].join(" ").toLowerCase();
           if (hay.indexOf(q) === -1) return false;
@@ -1032,6 +1071,7 @@
       if ((document.getElementById("styleSelect")?.value || "") !== "") n++;
       if ((document.getElementById("brewerySelect")?.value || "") !== "") n++;
       n += state.abvRanges.length;
+      n += state.untappdRanges.length;
       n += state.formats.length;
       if (state.onlyNow) n++;
       if (state.onlyPhoto) n++;
@@ -1075,6 +1115,7 @@
       const forStyle = getCrossFilteredBeers("style");
       const forBrewery = getCrossFilteredBeers("brewery");
       const forAbv = getCrossFilteredBeers("abv");
+      const forUntappd = getCrossFilteredBeers("untappd");
       const forFormat = getCrossFilteredBeers("format");
       const forNow = getCrossFilteredBeers("now");
       const forPhoto = getCrossFilteredBeers("photo");
@@ -1085,6 +1126,7 @@
       const brewerySelect = document.getElementById("brewerySelect");
       const formatChips = document.getElementById("formatChips");
       const abvChips = document.getElementById("abvChips");
+      const untappdChips = document.getElementById("untappdChips");
       const timingChips = document.getElementById("timingChips");
 
       const prevPhase = phaseSelect.value;
@@ -1118,6 +1160,16 @@
         if (!isNaN(abv)) {
           ABV_RANGE_DEFS.forEach(function (def) {
             if (def.test(abv)) availableAbvKeys.add(def.key);
+          });
+        }
+      });
+
+      const availableUntappdKeys = new Set();
+      forUntappd.forEach(function (b) {
+        const score = parseUntappdNum(b);
+        if (!isNaN(score)) {
+          UNTAPPD_RANGE_DEFS.forEach(function (def) {
+            if (def.test(score)) availableUntappdKeys.add(def.key);
           });
         }
       });
@@ -1170,31 +1222,53 @@
       brewerySelect.value = Array.from(brewerySelect.options).some(function (o) { return o.value === prevBrewery; }) ? prevBrewery : "";
 
       state.abvRanges = state.abvRanges.filter(function (k) { return availableAbvKeys.has(k); });
-      abvChips.innerHTML = '<span class="chip-label">ABV %</span>';
-      ABV_RANGE_DEFS.forEach(function (def) {
-        if (!availableAbvKeys.has(def.key)) return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (state.abvRanges.indexOf(def.key) !== -1 ? " active" : "");
-        btn.dataset.abv = def.key;
-        btn.textContent = def.label;
-        btn.onclick = function () { toggleAbvChip(def.key); };
-        abvChips.appendChild(btn);
-      });
+      abvChips.innerHTML = "";
+      if (availableAbvKeys.size > 0) {
+        abvChips.innerHTML = '<span class="chip-label">ABV %</span>';
+        ABV_RANGE_DEFS.forEach(function (def) {
+          if (!availableAbvKeys.has(def.key)) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (state.abvRanges.indexOf(def.key) !== -1 ? " active" : "");
+          btn.dataset.abv = def.key;
+          btn.textContent = def.label;
+          btn.onclick = function () { toggleAbvChip(def.key); };
+          abvChips.appendChild(btn);
+        });
+      }
+
+      state.untappdRanges = state.untappdRanges.filter(function (k) { return availableUntappdKeys.has(k); });
+      untappdChips.innerHTML = "";
+      if (availableUntappdKeys.size > 0) {
+        untappdChips.innerHTML = '<span class="chip-label">Untappd</span>';
+        UNTAPPD_RANGE_DEFS.forEach(function (def) {
+          if (!availableUntappdKeys.has(def.key)) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip untappd-chip" + (state.untappdRanges.indexOf(def.key) !== -1 ? " active" : "");
+          btn.dataset.untappd = def.key;
+          btn.textContent = def.label;
+          btn.onclick = function () { toggleUntappdChip(def.key); };
+          untappdChips.appendChild(btn);
+        });
+      }
 
       state.formats = state.formats.filter(function (fm) { return formats.has(fm); });
-      formatChips.innerHTML = '<span class="chip-label">Formaat</span>';
-      const sortedFormats = Array.from(formats).sort(function (a, b) {
-        return parseFloat(a.replace(",", ".")) - parseFloat(b.replace(",", "."));
-      });
-      sortedFormats.forEach(function (fm) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (state.formats.indexOf(fm) !== -1 ? " active" : "");
-        btn.textContent = fm;
-        btn.onclick = function () { toggleFormatChip(fm); };
-        formatChips.appendChild(btn);
-      });
+      formatChips.innerHTML = "";
+      if (formats.size > 0) {
+        formatChips.innerHTML = '<span class="chip-label">Formaat</span>';
+        const sortedFormats = Array.from(formats).sort(function (a, b) {
+          return parseFloat(a.replace(",", ".")) - parseFloat(b.replace(",", "."));
+        });
+        sortedFormats.forEach(function (fm) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (state.formats.indexOf(fm) !== -1 ? " active" : "");
+          btn.textContent = fm;
+          btn.onclick = function () { toggleFormatChip(fm); };
+          formatChips.appendChild(btn);
+        });
+      }
 
       if (hasNowCount === 0 && !state.onlyNow) state.onlyNow = false;
       if (hasPhotoCount === 0 && !state.onlyPhoto) state.onlyPhoto = false;
@@ -1235,6 +1309,13 @@
       renderBeers();
     }
 
+    function toggleUntappdChip(rangeKey) {
+      const idx = state.untappdRanges.indexOf(rangeKey);
+      if (idx === -1) state.untappdRanges.push(rangeKey);
+      else state.untappdRanges.splice(idx, 1);
+      renderBeers();
+    }
+
     function toggleFormatChip(fm) {
       const idx = state.formats.indexOf(fm);
       if (idx === -1) state.formats.push(fm);
@@ -1258,6 +1339,7 @@
       document.getElementById("styleSelect").value = "";
       document.getElementById("brewerySelect").value = "";
       state.abvRanges = [];
+      state.untappdRanges = [];
       state.formats = [];
       state.onlyNow = false;
       state.onlyPhoto = false;
