@@ -623,11 +623,7 @@
         <div class="select-grid">
           <select id="phaseSelect" class="select-input" onchange="renderBeers()">
             <option value="">Alle drinkfasen</option>
-            <optgroup label="Geplande borrels (Kerst & Nieuwjaar)">
-              <option value="event:1e_kerstdag">🎄 1e Kerstdag</option>
-              <option value="event:2e_kerstdag">🎄 2e Kerstdag</option>
-              <option value="event:nieuwjaar">🥂 Nieuwjaarsborrel</option>
-            </optgroup>
+            <optgroup id="eventPhaseGroup" label="Geplande borrels (Kerst & Nieuwjaar)"></optgroup>
             <optgroup id="dynamicPhaseGroup" label="Drinkfasen"></optgroup>
           </select>
 
@@ -640,25 +636,11 @@
           </select>
         </div>
 
-        <div id="abvChips" class="chip-group">
-          <span class="chip-label">ABV %</span>
-          <button class="chip" data-abv="under4" type="button" onclick="toggleAbvChip('under4')">&lt; 4%</button>
-          <button class="chip" data-abv="4-5" type="button" onclick="toggleAbvChip('4-5')">4 – 5%</button>
-          <button class="chip" data-abv="6-7" type="button" onclick="toggleAbvChip('6-7')">6 – 7%</button>
-          <button class="chip" data-abv="8-9" type="button" onclick="toggleAbvChip('8-9')">8 – 9%</button>
-          <button class="chip" data-abv="10plus" type="button" onclick="toggleAbvChip('10plus')">10%+</button>
-        </div>
+        <div id="abvChips" class="chip-group"></div>
 
-        <div id="formatChips" class="chip-group">
-          <span class="chip-label">Formaat</span>
-        </div>
+        <div id="formatChips" class="chip-group"></div>
 
-        <div class="chip-group">
-          <span class="chip-label">Timing</span>
-          <button id="chipNow" class="chip" type="button" onclick="toggleNowFilter()">⚡ Nu / 1e openen</button>
-          <button id="chipPhoto" class="chip" type="button" onclick="togglePhotoFilter()">📷 Wacht op foto</button>
-          <button class="btn small" type="button" onclick="resetAllFilters()">Reset</button>
-        </div>
+        <div id="timingChips" class="chip-group"></div>
       </div>
 
       <div id="beerGrid" class="beer-grid"></div>
@@ -667,26 +649,9 @@
     <!-- TAB 2: PROEVERIJ SAMENSTELLER -->
     <section id="view-proeverij" class="view-section">
       <div class="panel-box">
-        <div id="themeChips" class="chip-group">
-          <span class="chip-label">Thema</span>
-          <button class="chip active" data-theme="custom" type="button" onclick="setTheme('custom')">🎛️ Eigen criteria</button>
-          <button class="chip" data-theme="ipa_fresh" type="button" onclick="setTheme('ipa_fresh')">⚡ IPA Vers</button>
-          <button class="chip" data-theme="barrel_heavy" type="button" onclick="setTheme('barrel_heavy')">🛢️ Vat & Zwaar</button>
-          <button class="chip" data-theme="winter_festive" type="button" onclick="setTheme('winter_festive')">🎄 Winter</button>
-          <button class="chip" data-theme="sour_saison" type="button" onclick="setTheme('sour_saison')">🍋 Zuur & Saison</button>
-          <button class="chip" data-theme="dipa_hop" type="button" onclick="setTheme('dipa_hop')">🌿 DIPA / Hop</button>
-          <button class="chip" data-theme="event_1e_kerstdag" type="button" onclick="setTheme('event_1e_kerstdag')">🎄 1e Kerstdag</button>
-          <button class="chip" data-theme="event_2e_kerstdag" type="button" onclick="setTheme('event_2e_kerstdag')">🎄 2e Kerstdag</button>
-          <button class="chip" data-theme="event_nieuwjaar" type="button" onclick="setTheme('event_nieuwjaar')">🥂 Nieuwjaar</button>
-        </div>
+        <div id="themeChips" class="chip-group"></div>
 
-        <div class="chip-group" style="margin-top: 10px;">
-          <span class="chip-label">Aantal</span>
-          <button class="chip active" data-tasting-count="4" type="button" onclick="setTastingCount(4)">4 bieren</button>
-          <button class="chip" data-tasting-count="6" type="button" onclick="setTastingCount(6)">6 bieren</button>
-          <button class="chip" data-tasting-count="8" type="button" onclick="setTastingCount(8)">8 bieren</button>
-          <button class="btn small primary" type="button" onclick="renderTasting()">↻ Nieuwe selectie</button>
-        </div>
+        <div id="tastingCountChips" class="chip-group" style="margin-top: 10px;"></div>
       </div>
 
       <div id="tastingList" class="tasting-list"></div>
@@ -722,6 +687,29 @@
     const STORAGE_KEY_BEERS = "bierkelder_app_beers_v1";
     const STORAGE_KEY_LOG = "bierkelder_app_log_v1";
     const STORAGE_KEY_URL = "bierkelder_app_webhook_url_v1";
+
+    const ABV_RANGE_DEFS = [
+      { key: "under4", label: "< 4%", test: function (abv) { return abv >= 0 && abv <= 3.99; } },
+      { key: "4-5", label: "4 – 5%", test: function (abv) { return abv >= 4.0 && abv <= 5.99; } },
+      { key: "6-7", label: "6 – 7%", test: function (abv) { return abv >= 6.0 && abv <= 7.99; } },
+      { key: "8-9", label: "8 – 9%", test: function (abv) { return abv >= 8.0 && abv <= 9.99; } },
+      { key: "10plus", label: "10%+", test: function (abv) { return abv >= 10.0; } }
+    ];
+
+    const EVENT_DEFS = [
+      { key: "1e_kerstdag", label: "🎄 1e Kerstdag", themeKey: "event_1e_kerstdag" },
+      { key: "2e_kerstdag", label: "🎄 2e Kerstdag", themeKey: "event_2e_kerstdag" },
+      { key: "nieuwjaar", label: "🥂 Nieuwjaarsborrel", themeKey: "event_nieuwjaar" }
+    ];
+
+    const BASE_THEME_DEFS = [
+      { key: "custom", label: "🎛️ Eigen criteria" },
+      { key: "ipa_fresh", label: "⚡ IPA Vers" },
+      { key: "barrel_heavy", label: "🛢️ Vat & Zwaar" },
+      { key: "winter_festive", label: "🎄 Winter" },
+      { key: "sour_saison", label: "🍋 Zuur & Saison" },
+      { key: "dipa_hop", label: "🌿 DIPA / Hop" }
+    ];
 
     let state = {
       beers: [],
@@ -818,15 +806,22 @@
     }
 
     function getPlannedEventLabel(key) {
-      if (key === "1e_kerstdag") return "🎄 1e Kerstdag";
-      if (key === "2e_kerstdag") return "🎄 2e Kerstdag";
-      if (key === "nieuwjaar") return "🥂 Nieuwjaarsborrel";
-      return "";
+      const found = EVENT_DEFS.find(function (e) { return e.key === key; });
+      return found ? found.label : "";
     }
 
     function needsUprightRest(beer) {
       const text = (String(beer.formaat || "") + " " + String(beer.stijl || "") + " " + String(beer.bewaring || "") + " " + String(beer.beschrijving || "")).toLowerCase();
       return text.indexOf("rechtop") !== -1 || text.indexOf("75 cl") !== -1 || text.indexOf("150 cl") !== -1 || text.indexOf("geuze") !== -1 || text.indexOf("lambiek") !== -1;
+    }
+
+    function getLocationActiveBeers() {
+      return state.beers.filter(function (b) {
+        if ((Number(b.aantal) || 0) <= 0) return false;
+        if (state.location === "koelkast" && !isFridgeBeer(b)) return false;
+        if (state.location === "kelder" && isFridgeBeer(b)) return false;
+        return true;
+      });
     }
 
     function switchTab(tabName) {
@@ -836,7 +831,11 @@
         if (btn) btn.classList.toggle("active", t === tabName);
         if (sec) sec.classList.toggle("active", t === tabName);
       });
-      if (tabName === "proeverij") renderTasting();
+      if (tabName === "proeverij") {
+        renderThemeChips();
+        renderTastingCountChips();
+        renderTasting();
+      }
       if (tabName === "logboek") renderLog();
     }
 
@@ -874,7 +873,13 @@
         if (el) el.classList.toggle("active", k === loc);
       });
       updateLocationCounts();
+      populateFilterOptions();
       renderBeers();
+      if (document.getElementById("view-proeverij")?.classList.contains("active")) {
+        renderThemeChips();
+        renderTastingCountChips();
+        renderTasting();
+      }
     }
 
     function updateLocationCounts() {
@@ -887,22 +892,32 @@
     }
 
     function populateFilterOptions() {
+      const locBeers = getLocationActiveBeers();
+      const eventGroup = document.getElementById("eventPhaseGroup");
       const phaseGroup = document.getElementById("dynamicPhaseGroup");
       const styleSelect = document.getElementById("styleSelect");
       const brewerySelect = document.getElementById("brewerySelect");
       const formatChips = document.getElementById("formatChips");
+      const abvChips = document.getElementById("abvChips");
+      const timingChips = document.getElementById("timingChips");
 
       const prevPhase = phaseSelect.value;
       const prevStyle = styleSelect.value;
       const prevBrewery = brewerySelect.value;
 
+      const availableEvents = new Set();
       const phases = new Set();
       const styles = new Set();
       const breweries = new Set();
       const formats = new Set();
+      const availableAbvKeys = new Set();
+      let hasNowCount = 0;
+      let hasPhotoCount = 0;
 
-      state.beers.forEach(function (b) {
-        if ((Number(b.aantal) || 0) <= 0) return;
+      locBeers.forEach(function (b) {
+        const evKey = getPlannedEventKey(b);
+        if (evKey) availableEvents.add(evKey);
+
         const p = String(b.fase || b.drinkfase || "").trim();
         const st = String(b.stijl || "").trim();
         const br = String(b.brouwerij || b.brouwer || "").trim();
@@ -911,6 +926,26 @@
         if (st) styles.add(st);
         if (br) breweries.add(br);
         if (fm) formats.add(fm);
+
+        const abv = parseAbvNum(b);
+        if (!isNaN(abv)) {
+          ABV_RANGE_DEFS.forEach(function (def) {
+            if (def.test(abv)) availableAbvKeys.add(def.key);
+          });
+        }
+        if (b.priorityNu) hasNowCount++;
+        if (needsPhotoDetails(b)) hasPhotoCount++;
+      });
+
+      eventGroup.innerHTML = "";
+      EVENT_DEFS.forEach(function (ev) {
+        const val = "event:" + ev.key;
+        if (availableEvents.has(ev.key) || prevPhase === val) {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = ev.label;
+          eventGroup.appendChild(opt);
+        }
       });
 
       phaseGroup.innerHTML = "";
@@ -920,7 +955,7 @@
         opt.textContent = p;
         phaseGroup.appendChild(opt);
       });
-      phaseSelect.value = prevPhase;
+      phaseSelect.value = Array.from(phaseSelect.options).some(function (o) { return o.value === prevPhase; }) ? prevPhase : "";
 
       styleSelect.innerHTML = '<option value="">Alle bierstijlen</option>';
       Array.from(styles).sort().forEach(function (s) {
@@ -929,7 +964,7 @@
         opt.textContent = s;
         styleSelect.appendChild(opt);
       });
-      styleSelect.value = prevStyle;
+      styleSelect.value = styles.has(prevStyle) ? prevStyle : "";
 
       brewerySelect.innerHTML = '<option value="">Alle brouwerijen</option>';
       Array.from(breweries).sort().forEach(function (br) {
@@ -938,8 +973,22 @@
         opt.textContent = br;
         brewerySelect.appendChild(opt);
       });
-      brewerySelect.value = prevBrewery;
+      brewerySelect.value = breweries.has(prevBrewery) ? prevBrewery : "";
 
+      state.abvRanges = state.abvRanges.filter(function (k) { return availableAbvKeys.has(k); });
+      abvChips.innerHTML = '<span class="chip-label">ABV %</span>';
+      ABV_RANGE_DEFS.forEach(function (def) {
+        if (!availableAbvKeys.has(def.key)) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (state.abvRanges.indexOf(def.key) !== -1 ? " active" : "");
+        btn.dataset.abv = def.key;
+        btn.textContent = def.label;
+        btn.onclick = function () { toggleAbvChip(def.key); };
+        abvChips.appendChild(btn);
+      });
+
+      state.formats = state.formats.filter(function (fm) { return formats.has(fm); });
       formatChips.innerHTML = '<span class="chip-label">Formaat</span>';
       const sortedFormats = Array.from(formats).sort(function (a, b) {
         return parseFloat(a.replace(",", ".")) - parseFloat(b.replace(",", "."));
@@ -952,15 +1001,43 @@
         btn.onclick = function () { toggleFormatChip(fm); };
         formatChips.appendChild(btn);
       });
+
+      if (hasNowCount === 0 && !state.onlyNow) state.onlyNow = false;
+      if (hasPhotoCount === 0 && !state.onlyPhoto) state.onlyPhoto = false;
+      timingChips.innerHTML = "";
+      if (hasNowCount > 0 || hasPhotoCount > 0 || countActiveFilters() > 0) {
+        timingChips.innerHTML = '<span class="chip-label">Timing</span>';
+        if (hasNowCount > 0) {
+          const nowBtn = document.createElement("button");
+          nowBtn.type = "button";
+          nowBtn.id = "chipNow";
+          nowBtn.className = "chip" + (state.onlyNow ? " active" : "");
+          nowBtn.textContent = "⚡ Nu / 1e openen";
+          nowBtn.onclick = toggleNowFilter;
+          timingChips.appendChild(nowBtn);
+        }
+        if (hasPhotoCount > 0) {
+          const photoBtn = document.createElement("button");
+          photoBtn.type = "button";
+          photoBtn.id = "chipPhoto";
+          photoBtn.className = "chip" + (state.onlyPhoto ? " active" : "");
+          photoBtn.textContent = "📷 Wacht op foto";
+          photoBtn.onclick = togglePhotoFilter;
+          timingChips.appendChild(photoBtn);
+        }
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn small";
+        resetBtn.textContent = "Reset";
+        resetBtn.onclick = resetAllFilters;
+        timingChips.appendChild(resetBtn);
+      }
     }
 
     function toggleAbvChip(rangeKey) {
       const idx = state.abvRanges.indexOf(rangeKey);
       if (idx === -1) state.abvRanges.push(rangeKey);
       else state.abvRanges.splice(idx, 1);
-      document.querySelectorAll("#abvChips .chip").forEach(function (c) {
-        c.classList.toggle("active", state.abvRanges.indexOf(c.dataset.abv) !== -1);
-      });
       renderBeers();
     }
 
@@ -974,13 +1051,11 @@
 
     function toggleNowFilter() {
       state.onlyNow = !state.onlyNow;
-      document.getElementById("chipNow").classList.toggle("active", state.onlyNow);
       renderBeers();
     }
 
     function togglePhotoFilter() {
       state.onlyPhoto = !state.onlyPhoto;
-      document.getElementById("chipPhoto").classList.toggle("active", state.onlyPhoto);
       renderBeers();
     }
 
@@ -993,9 +1068,6 @@
       state.formats = [];
       state.onlyNow = false;
       state.onlyPhoto = false;
-      document.querySelectorAll("#abvChips .chip").forEach(function (c) { c.classList.remove("active"); });
-      document.getElementById("chipNow").classList.remove("active");
-      document.getElementById("chipPhoto").classList.remove("active");
       populateFilterOptions();
       renderBeers();
     }
@@ -1006,12 +1078,8 @@
       const abv = parseAbvNum(beer);
       if (isNaN(abv)) return false;
       return state.abvRanges.some(function (r) {
-        if (r === "under4") return abv >= 0 && abv <= 3.99;
-        if (r === "4-5") return abv >= 4.0 && abv <= 5.99;
-        if (r === "6-7") return abv >= 6.0 && abv <= 7.99;
-        if (r === "8-9") return abv >= 8.0 && abv <= 9.99;
-        if (r === "10plus") return abv >= 10.0;
-        return false;
+        const def = ABV_RANGE_DEFS.find(function (d) { return d.key === r; });
+        return def ? def.test(abv) : false;
       });
     }
 
@@ -1068,6 +1136,7 @@
     }
 
     function renderBeers() {
+      populateFilterOptions();
       updateMobileFilterButtonLabel();
       const filtered = getFilteredBeers();
       const totalPieces = filtered.reduce(function (sum, b) { return sum + (Number(b.aantal) || 0); }, 0);
@@ -1136,7 +1205,6 @@
       }
       saveCache();
       updateLocationCounts();
-      populateFilterOptions();
       renderBeers();
       pushToSheet(true);
     }
@@ -1167,7 +1235,6 @@
 
       saveCache();
       updateLocationCounts();
-      populateFilterOptions();
       renderBeers();
       pushToSheet(true);
     }
@@ -1194,7 +1261,6 @@
 
       saveCache();
       updateLocationCounts();
-      populateFilterOptions();
       renderLog();
       renderBeers();
       pushToSheet(true);
@@ -1227,17 +1293,13 @@
 
     function setTheme(themeKey) {
       state.theme = themeKey;
-      document.querySelectorAll("#themeChips .chip").forEach(function (c) {
-        c.classList.toggle("active", c.dataset.theme === themeKey);
-      });
+      renderThemeChips();
       renderTasting();
     }
 
     function setTastingCount(cnt) {
       state.tastingCount = cnt;
-      document.querySelectorAll("[data-tasting-count]").forEach(function (c) {
-        c.classList.toggle("active", Number(c.dataset.tastingCount) === cnt);
-      });
+      renderTastingCountChips();
       renderTasting();
     }
 
@@ -1270,15 +1332,84 @@
       return true;
     }
 
-    function renderTasting() {
-      const listEl = document.getElementById("tastingList");
-      const activeBeers = state.beers.filter(function (b) {
+    function getTastingCandidateBeers(themeKey) {
+      return state.beers.filter(function (b) {
         if ((Number(b.aantal) || 0) <= 0) return false;
         if (state.location === "koelkast" && !isFridgeBeer(b)) return false;
         if (state.location === "kelder" && isFridgeBeer(b)) return false;
-        if (state.theme.indexOf("event_") !== 0 && getPlannedEventKey(b)) return false;
-        return matchesTheme(b, state.theme);
+        if (themeKey.indexOf("event_") !== 0 && getPlannedEventKey(b)) return false;
+        return matchesTheme(b, themeKey);
       });
+    }
+
+    function renderThemeChips() {
+      const container = document.getElementById("themeChips");
+      if (!container) return;
+
+      const visibleThemes = [];
+      BASE_THEME_DEFS.forEach(function (t) {
+        if (t.key === "custom" || getTastingCandidateBeers(t.key).length > 0 || state.theme === t.key) {
+          visibleThemes.push(t);
+        }
+      });
+      EVENT_DEFS.forEach(function (ev) {
+        if (getTastingCandidateBeers(ev.themeKey).length > 0 || state.theme === ev.themeKey) {
+          visibleThemes.push({ key: ev.themeKey, label: ev.label });
+        }
+      });
+
+      if (!visibleThemes.some(function (t) { return t.key === state.theme; })) {
+        state.theme = "custom";
+      }
+
+      container.innerHTML = '<span class="chip-label">Thema</span>';
+      visibleThemes.forEach(function (t) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (state.theme === t.key ? " active" : "");
+        btn.dataset.theme = t.key;
+        btn.textContent = t.label;
+        btn.onclick = function () { setTheme(t.key); };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderTastingCountChips() {
+      const container = document.getElementById("tastingCountChips");
+      if (!container) return;
+      const availableCount = getTastingCandidateBeers(state.theme).length;
+      const options = [4, 6, 8].filter(function (cnt) { return availableCount >= cnt || cnt === 4; });
+      if (options.indexOf(state.tastingCount) === -1) {
+        state.tastingCount = options[options.length - 1] || 4;
+      }
+
+      container.innerHTML = '<span class="chip-label">Aantal</span>';
+      options.forEach(function (cnt) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (state.tastingCount === cnt ? " active" : "");
+        btn.dataset.tastingCount = String(cnt);
+        btn.textContent = cnt + " bieren";
+        btn.onclick = function () { setTastingCount(cnt); };
+        container.appendChild(btn);
+      });
+
+      const refreshBtn = document.createElement("button");
+      refreshBtn.type = "button";
+      refreshBtn.className = "btn small primary";
+      refreshBtn.textContent = "↻ Nieuwe selectie";
+      refreshBtn.onclick = function () {
+        state.tastingSeed++;
+        renderTasting();
+      };
+      container.appendChild(refreshBtn);
+    }
+
+    function renderTasting() {
+      renderThemeChips();
+      renderTastingCountChips();
+      const listEl = document.getElementById("tastingList");
+      const activeBeers = getTastingCandidateBeers(state.theme);
 
       const sorted = activeBeers.slice().sort(function (a, b) {
         const avA = parseAbvNum(a);
@@ -1331,7 +1462,6 @@
           }
           saveCache();
           updateLocationCounts();
-          populateFilterOptions();
           renderBeers();
           renderLog();
           const nowStr = new Date().toLocaleTimeString("nl-NL", { hour12: false });
@@ -1396,7 +1526,6 @@
       document.getElementById("webhookUrlInput").value = getWebhookUrl();
       loadCache();
       updateLocationCounts();
-      populateFilterOptions();
       renderBeers();
       renderLog();
       syncFromSheet();
