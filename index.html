@@ -642,10 +642,11 @@
 
         <div id="abvChips" class="chip-group">
           <span class="chip-label">ABV %</span>
-          <button class="chip" data-abv="low" type="button" onclick="toggleAbvChip('low')">≤ 6%</button>
-          <button class="chip" data-abv="mid" type="button" onclick="toggleAbvChip('mid')">6,1–8,5%</button>
-          <button class="chip" data-abv="high" type="button" onclick="toggleAbvChip('high')">8,6–11%</button>
-          <button class="chip" data-abv="heavy" type="button" onclick="toggleAbvChip('heavy')">11,1%+</button>
+          <button class="chip" data-abv="under4" type="button" onclick="toggleAbvChip('under4')">&lt; 4%</button>
+          <button class="chip" data-abv="4-5" type="button" onclick="toggleAbvChip('4-5')">4 – 5%</button>
+          <button class="chip" data-abv="6-7" type="button" onclick="toggleAbvChip('6-7')">6 – 7%</button>
+          <button class="chip" data-abv="8-9" type="button" onclick="toggleAbvChip('8-9')">8 – 9%</button>
+          <button class="chip" data-abv="10plus" type="button" onclick="toggleAbvChip('10plus')">10%+</button>
         </div>
 
         <div id="formatChips" class="chip-group">
@@ -794,6 +795,12 @@
       const raw = String(beer.abv || "").replace(",", ".");
       const m = raw.match(/(\d+(?:\.\d+)?)/);
       return m ? parseFloat(m[1]) : NaN;
+    }
+
+    function formatWholeAbvLabel(beer) {
+      const val = parseAbvNum(beer);
+      if (isNaN(val)) return String(beer.abv || "").trim();
+      return Math.round(val) + "%";
     }
 
     function needsPhotoDetails(beer) {
@@ -993,15 +1000,17 @@
       renderBeers();
     }
 
+    // Criteria: 0-3,99 | 4-5,99 | 6-7,99 | 8-9,99 | 10+
     function matchesAbv(beer) {
       if (state.abvRanges.length === 0) return true;
       const abv = parseAbvNum(beer);
       if (isNaN(abv)) return false;
       return state.abvRanges.some(function (r) {
-        if (r === "low") return abv <= 6.0;
-        if (r === "mid") return abv > 6.0 && abv <= 8.5;
-        if (r === "high") return abv > 8.5 && abv <= 11.0;
-        if (r === "heavy") return abv > 11.0;
+        if (r === "under4") return abv >= 0 && abv <= 3.99;
+        if (r === "4-5") return abv >= 4.0 && abv <= 5.99;
+        if (r === "6-7") return abv >= 6.0 && abv <= 7.99;
+        if (r === "8-9") return abv >= 8.0 && abv <= 9.99;
+        if (r === "10plus") return abv >= 10.0;
         return false;
       });
     }
@@ -1078,7 +1087,8 @@
         const nowBadge = b.priorityNu ? '<span class="badge now">⚡ Nu / 1e</span>' : "";
         const locBadge = '<span class="badge ' + (isIpa ? "ipa" : "") + '">' + (isIpa ? "❄️ Koelkast" : "🏚️ Kelder") + '</span>';
         const fmtBadge = b.formaat ? '<span class="badge">' + escapeHtml(b.formaat) + '</span>' : "";
-        const abvBadge = b.abv ? '<span class="badge">' + escapeHtml(b.abv) + '</span>' : '<span class="badge">📷 Foto</span>';
+        const wholeAbv = formatWholeAbvLabel(b);
+        const abvBadge = wholeAbv ? '<span class="badge">' + escapeHtml(wholeAbv) + '</span>' : '<span class="badge">📷 Foto</span>';
         const brewer = escapeHtml(b.brouwerij || b.brouwer || "");
         const beerName = escapeHtml(b.bier || "");
         const year = escapeHtml(b.jaar || "");
@@ -1201,11 +1211,12 @@
       }
 
       listEl.innerHTML = state.consumedLog.map(function (item, idx) {
+        const wholeAbv = formatWholeAbvLabel(item);
         return (
           '<div class="log-item">' +
             '<div>' +
               '<strong>' + escapeHtml(item.bier || "") + '</strong> ' +
-              '<span class="beer-meta">(' + escapeHtml(item.brouwer || "") + (item.formaat ? " · " + escapeHtml(item.formaat) : "") + (item.abv ? " · " + escapeHtml(item.abv) : "") + ')</span>' +
+              '<span class="beer-meta">(' + escapeHtml(item.brouwer || "") + (item.formaat ? " · " + escapeHtml(item.formaat) : "") + (wholeAbv ? " · " + escapeHtml(wholeAbv) : "") + ')</span>' +
               '<div class="beer-meta">' + escapeHtml(item.datum || "") + (item.notitie ? " · " + escapeHtml(item.notitie) : "") + '</div>' +
             '</div>' +
             '<button class="btn small" type="button" onclick="undoLogEntry(' + idx + ')">↩ Terug</button>' +
@@ -1290,13 +1301,14 @@
 
       listEl.innerHTML = picked.map(function (b, idx) {
         const uprightBadge = needsUprightRest(b) ? '<span class="badge warn">⬆️ Vooraf rechtop</span>' : "";
+        const wholeAbv = formatWholeAbvLabel(b);
         return (
           '<div class="tasting-item">' +
             '<div>' +
               '<strong>' + (idx + 1) + '. ' + escapeHtml(b.bier || "") + '</strong> ' +
               '<span class="beer-meta">· ' + escapeHtml(b.brouwerij || b.brouwer || "") + '</span> ' +
               '<span class="badge">' + escapeHtml(b.stijl || "") + '</span> ' +
-              (b.abv ? '<span class="badge">' + escapeHtml(b.abv) + '</span> ' : "") +
+              (wholeAbv ? '<span class="badge">' + escapeHtml(wholeAbv) + '</span> ' : "") +
               uprightBadge +
             '</div>' +
             '<button class="btn small primary" type="button" onclick="consumeBeer(\'' + escapeHtml(b.id) + '\'); renderTasting();">✓ Drink</button>' +
