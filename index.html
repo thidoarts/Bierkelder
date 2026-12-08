@@ -422,6 +422,12 @@
       color: #ffcf8c;
     }
 
+    .badge.untappd {
+      background: rgba(255, 208, 64, 0.14);
+      border-color: rgba(255, 208, 64, 0.45);
+      color: #ffe07d;
+    }
+
     .badge.warn {
       background: var(--warn-soft);
       border-color: rgba(240, 180, 76, 0.45);
@@ -661,7 +667,6 @@
       }
     }
 
-    /* Altijd na .beer-notes geplaatst zodat inklappen op zowel mobiel als desktop werkt */
     .beer-notes.collapsed {
       display: none;
     }
@@ -686,7 +691,6 @@
       <button id="tab-sheets" class="nav-tab" type="button" onclick="switchTab('sheets')">Sync</button>
     </nav>
 
-    <!-- TAB 1: VOORRAAD & TIMING -->
     <section id="view-voorraad" class="view-section active">
       <div class="location-bar">
         <button id="loc-alles" class="loc-btn active" type="button" onclick="setLocation('alles')">
@@ -731,28 +735,22 @@
         </div>
 
         <div id="abvChips" class="chip-group"></div>
-
         <div id="formatChips" class="chip-group"></div>
-
         <div id="timingChips" class="chip-group"></div>
       </div>
 
       <div id="beerGrid" class="beer-grid"></div>
     </section>
 
-    <!-- TAB 2: PROEVERIJ SAMENSTELLER -->
     <section id="view-proeverij" class="view-section">
       <div class="panel-box">
         <div id="themeChips" class="chip-group"></div>
-
         <div id="tastingCountChips" class="chip-group" style="margin-top: 10px;"></div>
       </div>
-
       <div id="tastingMetaBox"></div>
       <div id="tastingList" class="tasting-list"></div>
     </section>
 
-    <!-- TAB 3: LOGBOEK -->
     <section id="view-logboek" class="view-section">
       <div class="panel-box" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">
         <div id="logSummary" class="summary-line">Geconsumeerde bieren: 0</div>
@@ -764,7 +762,6 @@
       <div id="logList" class="log-list"></div>
     </section>
 
-    <!-- TAB 4: SYNC -->
     <section id="view-sheets" class="view-section">
       <div class="panel-box">
         <label for="webhookUrlInput"><strong>Google Apps Script Web App URL</strong></label>
@@ -885,6 +882,16 @@
       const val = parseAbvNum(beer);
       if (isNaN(val)) return String(beer.abv || "").trim();
       return Math.round(val) + "%";
+    }
+
+    function formatUntappdBadge(beer) {
+      const raw = String(beer.untappd || beer.untappdScore || beer.rating || "").trim();
+      if (!raw) return "";
+      const m = raw.replace(",", ".").match(/(\d+(?:\.\d+)?)/);
+      if (!m) return "";
+      const val = parseFloat(m[1]);
+      if (isNaN(val) || val <= 0) return "";
+      return '<span class="badge untappd">' + val.toFixed(1).replace(".", ",") + "⭐</span>";
     }
 
     function needsPhotoDetails(beer) {
@@ -1286,6 +1293,7 @@
         const fmtBadge = b.formaat ? '<span class="badge">' + escapeHtml(b.formaat) + '</span>' : "";
         const wholeAbv = formatWholeAbvLabel(b);
         const abvBadge = wholeAbv ? '<span class="badge">' + escapeHtml(wholeAbv) + '</span>' : '<span class="badge">📷 Foto</span>';
+        const untappdBadge = formatUntappdBadge(b);
         const brewer = escapeHtml(b.brouwerij || b.brouwer || "");
         const beerName = escapeHtml(b.bier || "");
         const year = escapeHtml(b.jaar || "");
@@ -1300,7 +1308,7 @@
         return (
           '<article class="beer-card ' + (isIpa ? "ipa-card" : "") + '">' +
             '<div>' +
-              '<div class="badge-row">' + eventBadge + nowBadge + locBadge + fmtBadge + abvBadge + '</div>' +
+              '<div class="badge-row">' + eventBadge + nowBadge + locBadge + fmtBadge + abvBadge + untappdBadge + '</div>' +
               '<h2 class="beer-title">' + beerName + '</h2>' +
               '<div class="beer-meta">' + brewer + (year ? " · " + year : "") + '</div>' +
               '<div class="beer-style-qty" style="margin-top:4px;">' + style + ' — <strong>' + qty + '</strong> stuk(s)</div>' +
@@ -1618,6 +1626,7 @@
         const locBadge = '<span class="badge ' + (isIpa ? "ipa" : "") + '">' + (isIpa ? "❄️ Koel" : "🏚️ Kelder") + '</span>';
         const fmtBadge = b.formaat ? '<span class="badge">' + escapeHtml(b.formaat) + '</span>' : "";
         const wholeAbv = formatWholeAbvLabel(b);
+        const untappdBadge = formatUntappdBadge(b);
         const reasonText = getTastingSelectionReason(b, state.theme, idx);
         const desc = String(b.beschrijving || b.omschrijving || "").trim();
         const opt = String(b.optimaal || "").trim();
@@ -1633,6 +1642,7 @@
                 locBadge + ' ' +
                 fmtBadge + ' ' +
                 (wholeAbv ? '<span class="badge">' + escapeHtml(wholeAbv) + '</span> ' : "") +
+                untappdBadge + ' ' +
                 uprightBadge +
               '</div>' +
               '<button class="btn small primary" type="button" onclick="consumeBeer(\'' + escapeHtml(b.id) + '\'); renderTasting();">✓ Drink</button>' +
