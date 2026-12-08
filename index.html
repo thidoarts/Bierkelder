@@ -514,12 +514,34 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 9px 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tasting-item-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .tasting-reason {
+      font-size: 0.8rem;
+      color: #ffd396;
+      background: rgba(224, 145, 50, 0.1);
+      border-left: 2px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .tasting-details {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: grid;
+      gap: 2px;
     }
 
     .log-list {
@@ -630,10 +652,6 @@
         gap: 2px;
       }
 
-      .beer-notes.collapsed {
-        display: none;
-      }
-
       .notes-toggle-btn {
         display: inline-flex;
       }
@@ -641,6 +659,11 @@
       .card-footer {
         padding-top: 5px;
       }
+    }
+
+    /* Altijd na .beer-notes geplaatst zodat inklappen op zowel mobiel als desktop werkt */
+    .beer-notes.collapsed {
+      display: none;
     }
   </style>
 </head>
@@ -1226,17 +1249,6 @@
       onSearchInput();
     }
 
-    // Criteria: 0-3,99 | 4-5,99 | 6-7,99 | 8-9,99 | 10+
-    function matchesAbv(beer) {
-      if (state.abvRanges.length === 0) return true;
-      const abv = parseAbvNum(beer);
-      if (isNaN(abv)) return false;
-      return state.abvRanges.some(function (r) {
-        const def = ABV_RANGE_DEFS.find(function (d) { return d.key === r; });
-        return def ? def.test(abv) : false;
-      });
-    }
-
     function getFilteredBeers() {
       return getCrossFilteredBeers("");
     }
@@ -1292,7 +1304,7 @@
               '<h2 class="beer-title">' + beerName + '</h2>' +
               '<div class="beer-meta">' + brewer + (year ? " · " + year : "") + '</div>' +
               '<div class="beer-style-qty" style="margin-top:4px;">' + style + ' — <strong>' + qty + '</strong> stuk(s)</div>' +
-              (opt ? '<div class="beer-notes" style="margin-top:6px;"><div><strong>Drinkmoment:</strong> ' + opt + '</div></div>' : "") +
+              (opt ? '<div class="beer-notes" style="margin-top:6px;"><div>' + opt + '</div></div>' : "") +
               (hasExtraNotes
                 ? '<div class="beer-notes' + (isExpanded ? "" : " collapsed") + '" style="margin-top:4px;">' +
                     (desc ? '<div>' + desc + '</div>' : "") +
@@ -1454,6 +1466,33 @@
       return true;
     }
 
+    function getTastingSelectionReason(beer, themeKey, rankIndex) {
+      const wholeAbv = formatWholeAbvLabel(beer);
+      const isIpa = isFridgeBeer(beer);
+      const evKey = getPlannedEventKey(beer);
+      const parts = ["Ronde " + (rankIndex + 1) + " in schenkvolgorde"];
+      if (wholeAbv) parts.push("ABV " + wholeAbv);
+      if (evKey) {
+        parts.push("gepland bij " + getPlannedEventLabel(evKey));
+      } else if (themeKey === "ipa_fresh" || isIpa) {
+        parts.push("koel/vers gehopt profiel");
+      } else if (themeKey === "barrel_heavy") {
+        parts.push("vatrijping / zwaarder profiel");
+      } else if (themeKey === "winter_festive") {
+        parts.push("passend bij winter/feestdagen");
+      } else if (themeKey === "sour_saison") {
+        parts.push("fris/zuur/saison profiel");
+      } else if (themeKey === "dipa_hop") {
+        parts.push("intens gehopte / hogere hopbelasting");
+      } else {
+        parts.push("beschikbaar in " + (isIpa ? "Koel" : "Kelder"));
+      }
+      if (beer.optimaal) {
+        parts.push(String(beer.optimaal).trim());
+      }
+      return parts.join(" · ");
+    }
+
     function getTastingCandidateBeers(themeKey) {
       return state.beers.filter(function (b) {
         if ((Number(b.aantal) || 0) <= 0) return false;
@@ -1574,18 +1613,38 @@
       }
 
       listEl.innerHTML = picked.map(function (b, idx) {
+        const isIpa = isFridgeBeer(b);
         const uprightBadge = needsUprightRest(b) ? '<span class="badge warn">⬆️ Vooraf rechtop</span>' : "";
+        const locBadge = '<span class="badge ' + (isIpa ? "ipa" : "") + '">' + (isIpa ? "❄️ Koel" : "🏚️ Kelder") + '</span>';
+        const fmtBadge = b.formaat ? '<span class="badge">' + escapeHtml(b.formaat) + '</span>' : "";
         const wholeAbv = formatWholeAbvLabel(b);
+        const reasonText = getTastingSelectionReason(b, state.theme, idx);
+        const desc = String(b.beschrijving || b.omschrijving || "").trim();
+        const opt = String(b.optimaal || "").trim();
+        const storage = String(b.bewaring || "").trim();
+
         return (
           '<div class="tasting-item">' +
-            '<div>' +
-              '<strong>' + (idx + 1) + '. ' + escapeHtml(b.bier || "") + '</strong> ' +
-              '<span class="beer-meta">· ' + escapeHtml(b.brouwerij || b.brouwer || "") + '</span> ' +
-              '<span class="badge">' + escapeHtml(b.stijl || "") + '</span> ' +
-              (wholeAbv ? '<span class="badge">' + escapeHtml(wholeAbv) + '</span> ' : "") +
-              uprightBadge +
+            '<div class="tasting-item-top">' +
+              '<div>' +
+                '<strong>' + (idx + 1) + '. ' + escapeHtml(b.bier || "") + '</strong> ' +
+                '<span class="beer-meta">· ' + escapeHtml(b.brouwerij || b.brouwer || "") + '</span> ' +
+                '<span class="badge">' + escapeHtml(b.stijl || "") + '</span> ' +
+                locBadge + ' ' +
+                fmtBadge + ' ' +
+                (wholeAbv ? '<span class="badge">' + escapeHtml(wholeAbv) + '</span> ' : "") +
+                uprightBadge +
+              '</div>' +
+              '<button class="btn small primary" type="button" onclick="consumeBeer(\'' + escapeHtml(b.id) + '\'); renderTasting();">✓ Drink</button>' +
             '</div>' +
-            '<button class="btn small primary" type="button" onclick="consumeBeer(\'' + escapeHtml(b.id) + '\'); renderTasting();">✓ Drink</button>' +
+            '<div class="tasting-reason"><strong>Geselecteerd omdat:</strong> ' + escapeHtml(reasonText) + '</div>' +
+            ((opt || desc || storage)
+              ? '<div class="tasting-details">' +
+                  (opt ? '<div>' + escapeHtml(opt) + '</div>' : "") +
+                  (desc ? '<div>' + escapeHtml(desc) + '</div>' : "") +
+                  (storage ? '<div style="color:var(--text-dim);">' + escapeHtml(storage) + '</div>' : "") +
+                '</div>'
+              : "") +
           '</div>'
         );
       }).join("");
