@@ -22,6 +22,7 @@
       --ipa-border: rgba(88, 180, 255, 0.34);
       --ok: #58c27d;
       --warn: #f0b44c;
+      --warn-soft: rgba(240, 180, 76, 0.14);
       --danger: #e56b6f;
       --radius-lg: 14px;
       --radius-md: 10px;
@@ -71,6 +72,7 @@
       font-weight: 700;
       letter-spacing: -0.01em;
       white-space: nowrap;
+      margin: 0;
     }
 
     .sync-dot {
@@ -246,19 +248,48 @@
       width: 100%;
     }
 
-    .search-input {
+    .search-wrap {
+      position: relative;
       flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
       min-width: 0;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 8px 11px;
+      padding: 8px 30px 8px 11px;
       font-size: 0.88rem;
     }
 
     .search-input:focus, .select-input:focus {
       outline: none;
       border-color: var(--accent);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 0.92rem;
+      line-height: 1;
+      padding: 4px 6px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .search-clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .search-clear-btn:hover {
+      color: var(--text);
     }
 
     .mobile-filter-toggle {
@@ -391,6 +422,12 @@
       color: #ffcf8c;
     }
 
+    .badge.warn {
+      background: var(--warn-soft);
+      border-color: rgba(240, 180, 76, 0.45);
+      color: #ffcf70;
+    }
+
     .beer-title {
       font-size: 0.98rem;
       font-weight: 700;
@@ -416,7 +453,7 @@
       gap: 3px;
     }
 
-    .beer-notes.collapsed {
+    .notes-toggle-btn {
       display: none;
     }
 
@@ -443,6 +480,28 @@
       border-radius: var(--radius-md);
       padding: 12px;
       margin-bottom: 12px;
+    }
+
+    .tasting-summary-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .upright-banner {
+      background: var(--warn-soft);
+      border: 1px solid rgba(240, 180, 76, 0.45);
+      color: #ffd88a;
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
     }
 
     .tasting-list {
@@ -571,6 +630,14 @@
         gap: 2px;
       }
 
+      .beer-notes.collapsed {
+        display: none;
+      }
+
+      .notes-toggle-btn {
+        display: inline-flex;
+      }
+
       .card-footer {
         padding-top: 5px;
       }
@@ -613,7 +680,10 @@
       <div class="summary-search-row">
         <div id="summaryLine" class="summary-line">Laden...</div>
         <div class="search-filter-controls">
-          <input id="searchInput" class="search-input" type="search" placeholder="Zoek op bier, brouwerij, hop, vat of stijl..." oninput="renderBeers()" />
+          <div class="search-wrap">
+            <input id="searchInput" class="search-input" type="search" placeholder="Zoek op bier, brouwerij, hop, vat of stijl..." oninput="onSearchInput()" />
+            <button id="searchClearBtn" class="search-clear-btn" type="button" aria-label="Zoekopdracht wissen" onclick="clearSearchInput()">✕</button>
+          </div>
           <button id="mobileFilterToggle" class="btn small mobile-filter-toggle" type="button" onclick="toggleMobileFilters()">
             Filters
           </button>
@@ -655,6 +725,7 @@
         <div id="tastingCountChips" class="chip-group" style="margin-top: 10px;"></div>
       </div>
 
+      <div id="tastingMetaBox"></div>
       <div id="tastingList" class="tasting-list"></div>
     </section>
 
@@ -723,7 +794,8 @@
       theme: "custom",
       tastingCount: 4,
       tastingSeed: 0,
-      mobileFiltersOpen: false
+      mobileFiltersOpen: false,
+      expandedNotesIds: []
     };
 
     function getWebhookUrl() {
@@ -825,6 +897,75 @@
       });
     }
 
+    function getCrossFilteredBeers(excludeKey) {
+      const q = String(document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const phaseVal = excludeKey === "phase" ? "" : (document.getElementById("phaseSelect")?.value || "");
+      const styleVal = excludeKey === "style" ? "" : (document.getElementById("styleSelect")?.value || "");
+      const brewVal = excludeKey === "brewery" ? "" : (document.getElementById("brewerySelect")?.value || "");
+      const abvList = excludeKey === "abv" ? [] : state.abvRanges;
+      const fmtList = excludeKey === "format" ? [] : state.formats;
+      const onlyNow = excludeKey === "now" ? false : state.onlyNow;
+      const onlyPhoto = excludeKey === "photo" ? false : state.onlyPhoto;
+
+      return getLocationActiveBeers().filter(function (b) {
+        if (phaseVal) {
+          if (phaseVal.indexOf("event:") === 0) {
+            if (getPlannedEventKey(b) !== phaseVal.replace("event:", "")) return false;
+          } else if (phaseVal.indexOf("phase:") === 0) {
+            if (String(b.fase || b.drinkfase || "").trim() !== phaseVal.replace("phase:", "")) return false;
+          }
+        }
+        if (styleVal && String(b.stijl || "").trim() !== styleVal) return false;
+        if (brewVal && String(b.brouwerij || b.brouwer || "").trim() !== brewVal) return false;
+
+        if (abvList.length > 0) {
+          const abv = parseAbvNum(b);
+          if (isNaN(abv)) return false;
+          const okAbv = abvList.some(function (r) {
+            const def = ABV_RANGE_DEFS.find(function (d) { return d.key === r; });
+            return def ? def.test(abv) : false;
+          });
+          if (!okAbv) return false;
+        }
+
+        if (fmtList.length > 0 && fmtList.indexOf(String(b.formaat || "").trim()) === -1) return false;
+        if (onlyNow && !b.priorityNu) return false;
+        if (onlyPhoto && !needsPhotoDetails(b)) return false;
+
+        if (q) {
+          const hay = [
+            b.brouwerij, b.brouwer, b.bier, b.stijl, b.jaar, b.formaat, b.abv,
+            b.beschrijving, b.omschrijving, b.onderbouwing, b.reden, b.bewaring, b.optimaal
+          ].join(" ").toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function onSearchInput() {
+      const inp = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("searchClearBtn");
+      if (clearBtn) {
+        clearBtn.classList.toggle("visible", Boolean(inp && inp.value.length > 0));
+      }
+      renderBeers();
+    }
+
+    function clearSearchInput() {
+      const inp = document.getElementById("searchInput");
+      if (inp) inp.value = "";
+      onSearchInput();
+    }
+
+    function toggleCardNotes(beerId) {
+      const key = String(beerId);
+      const idx = state.expandedNotesIds.indexOf(key);
+      if (idx === -1) state.expandedNotesIds.push(key);
+      else state.expandedNotesIds.splice(idx, 1);
+      renderBeers();
+    }
+
     function switchTab(tabName) {
       ["voorraad", "proeverij", "logboek", "sheets"].forEach(function (t) {
         const btn = document.getElementById("tab-" + t);
@@ -874,7 +1015,6 @@
         if (el) el.classList.toggle("active", k === loc);
       });
       updateLocationCounts();
-      populateFilterOptions();
       renderBeers();
       if (document.getElementById("view-proeverij")?.classList.contains("active")) {
         renderThemeChips();
@@ -893,7 +1033,14 @@
     }
 
     function populateFilterOptions() {
-      const locBeers = getLocationActiveBeers();
+      const forPhase = getCrossFilteredBeers("phase");
+      const forStyle = getCrossFilteredBeers("style");
+      const forBrewery = getCrossFilteredBeers("brewery");
+      const forAbv = getCrossFilteredBeers("abv");
+      const forFormat = getCrossFilteredBeers("format");
+      const forNow = getCrossFilteredBeers("now");
+      const forPhoto = getCrossFilteredBeers("photo");
+
       const eventGroup = document.getElementById("eventPhaseGroup");
       const phaseGroup = document.getElementById("dynamicPhaseGroup");
       const styleSelect = document.getElementById("styleSelect");
@@ -908,35 +1055,43 @@
 
       const availableEvents = new Set();
       const phases = new Set();
-      const styles = new Set();
-      const breweries = new Set();
-      const formats = new Set();
-      const availableAbvKeys = new Set();
-      let hasNowCount = 0;
-      let hasPhotoCount = 0;
-
-      locBeers.forEach(function (b) {
+      forPhase.forEach(function (b) {
         const evKey = getPlannedEventKey(b);
         if (evKey) availableEvents.add(evKey);
-
         const p = String(b.fase || b.drinkfase || "").trim();
-        const st = String(b.stijl || "").trim();
-        const br = String(b.brouwerij || b.brouwer || "").trim();
-        const fm = String(b.formaat || "").trim();
         if (p) phases.add(p);
-        if (st) styles.add(st);
-        if (br) breweries.add(br);
-        if (fm) formats.add(fm);
+      });
 
+      const styles = new Set();
+      forStyle.forEach(function (b) {
+        const st = String(b.stijl || "").trim();
+        if (st) styles.add(st);
+      });
+
+      const breweries = new Set();
+      forBrewery.forEach(function (b) {
+        const br = String(b.brouwerij || b.brouwer || "").trim();
+        if (br) breweries.add(br);
+      });
+
+      const availableAbvKeys = new Set();
+      forAbv.forEach(function (b) {
         const abv = parseAbvNum(b);
         if (!isNaN(abv)) {
           ABV_RANGE_DEFS.forEach(function (def) {
             if (def.test(abv)) availableAbvKeys.add(def.key);
           });
         }
-        if (b.priorityNu) hasNowCount++;
-        if (needsPhotoDetails(b)) hasPhotoCount++;
       });
+
+      const formats = new Set();
+      forFormat.forEach(function (b) {
+        const fm = String(b.formaat || "").trim();
+        if (fm) formats.add(fm);
+      });
+
+      const hasNowCount = forNow.filter(function (b) { return Boolean(b.priorityNu); }).length;
+      const hasPhotoCount = forPhoto.filter(needsPhotoDetails).length;
 
       eventGroup.innerHTML = "";
       EVENT_DEFS.forEach(function (ev) {
@@ -965,7 +1120,7 @@
         opt.textContent = s;
         styleSelect.appendChild(opt);
       });
-      styleSelect.value = styles.has(prevStyle) ? prevStyle : "";
+      styleSelect.value = Array.from(styleSelect.options).some(function (o) { return o.value === prevStyle; }) ? prevStyle : "";
 
       brewerySelect.innerHTML = '<option value="">Alle brouwerijen</option>';
       Array.from(breweries).sort().forEach(function (br) {
@@ -974,7 +1129,7 @@
         opt.textContent = br;
         brewerySelect.appendChild(opt);
       });
-      brewerySelect.value = breweries.has(prevBrewery) ? prevBrewery : "";
+      brewerySelect.value = Array.from(brewerySelect.options).some(function (o) { return o.value === prevBrewery; }) ? prevBrewery : "";
 
       state.abvRanges = state.abvRanges.filter(function (k) { return availableAbvKeys.has(k); });
       abvChips.innerHTML = '<span class="chip-label">ABV %</span>';
@@ -1046,7 +1201,6 @@
       const idx = state.formats.indexOf(fm);
       if (idx === -1) state.formats.push(fm);
       else state.formats.splice(idx, 1);
-      populateFilterOptions();
       renderBeers();
     }
 
@@ -1069,8 +1223,7 @@
       state.formats = [];
       state.onlyNow = false;
       state.onlyPhoto = false;
-      populateFilterOptions();
-      renderBeers();
+      onSearchInput();
     }
 
     // Criteria: 0-3,99 | 4-5,99 | 6-7,99 | 8-9,99 | 10+
@@ -1085,47 +1238,7 @@
     }
 
     function getFilteredBeers() {
-      const q = String(document.getElementById("searchInput")?.value || "").trim().toLowerCase();
-      const phaseVal = document.getElementById("phaseSelect")?.value || "";
-      const styleVal = document.getElementById("styleSelect")?.value || "";
-      const brewVal = document.getElementById("brewerySelect")?.value || "";
-
-      return state.beers.filter(function (b) {
-        const qty = Number(b.aantal) || 0;
-        if (qty <= 0) return false;
-
-        if (state.location === "koelkast" && !isFridgeBeer(b)) return false;
-        if (state.location === "kelder" && isFridgeBeer(b)) return false;
-
-        if (phaseVal) {
-          if (phaseVal.indexOf("event:") === 0) {
-            if (getPlannedEventKey(b) !== phaseVal.replace("event:", "")) return false;
-          } else if (phaseVal.indexOf("phase:") === 0) {
-            if (String(b.fase || b.drinkfase || "").trim() !== phaseVal.replace("phase:", "")) return false;
-          }
-        }
-
-        if (styleVal && String(b.stijl || "").trim() !== styleVal) return false;
-        if (brewVal && String(b.brouwerij || b.brouwer || "").trim() !== brewVal) return false;
-        if (!matchesAbv(b)) return false;
-
-        if (state.formats.length > 0 && state.formats.indexOf(String(b.formaat || "").trim()) === -1) {
-          return false;
-        }
-
-        if (state.onlyNow && !b.priorityNu) return false;
-        if (state.onlyPhoto && !needsPhotoDetails(b)) return false;
-
-        if (q) {
-          const hay = [
-            b.brouwerij, b.brouwer, b.bier, b.stijl, b.jaar, b.formaat, b.abv,
-            b.beschrijving, b.omschrijving, b.onderbouwing, b.reden, b.bewaring, b.optimaal
-          ].join(" ").toLowerCase();
-          if (hay.indexOf(q) === -1) return false;
-        }
-
-        return true;
-      });
+      return getCrossFilteredBeers("");
     }
 
     function escapeHtml(s) {
@@ -1151,6 +1264,8 @@
       }
 
       grid.innerHTML = filtered.map(function (b) {
+        const idStr = String(b.id || "");
+        const isExpanded = state.expandedNotesIds.indexOf(idStr) !== -1;
         const isIpa = isFridgeBeer(b);
         const eventKey = getPlannedEventKey(b);
         const eventBadge = eventKey ? '<span class="badge event">' + escapeHtml(getPlannedEventLabel(eventKey)) + '</span>' : "";
@@ -1168,6 +1283,7 @@
         const desc = escapeHtml(b.beschrijving || b.omschrijving || "");
         const reason = escapeHtml(b.onderbouwing || b.reden || "");
         const storage = escapeHtml(b.bewaring || "");
+        const hasExtraNotes = Boolean(desc || reason || storage);
 
         return (
           '<article class="beer-card ' + (isIpa ? "ipa-card" : "") + '">' +
@@ -1176,18 +1292,23 @@
               '<h2 class="beer-title">' + beerName + '</h2>' +
               '<div class="beer-meta">' + brewer + (year ? " · " + year : "") + '</div>' +
               '<div class="beer-style-qty" style="margin-top:4px;">' + style + ' — <strong>' + qty + '</strong> stuk(s)</div>' +
-              '<div class="beer-notes" style="margin-top:6px;">' +
-                (opt ? '<div><strong>Drinkmoment:</strong> ' + opt + '</div>' : "") +
-                (desc ? '<div>' + desc + '</div>' : "") +
-                (reason ? '<div>' + reason + '</div>' : "") +
-                (storage ? '<div style="color:var(--text-dim);">' + storage + '</div>' : "") +
-              '</div>' +
+              (opt ? '<div class="beer-notes" style="margin-top:6px;"><div><strong>Drinkmoment:</strong> ' + opt + '</div></div>' : "") +
+              (hasExtraNotes
+                ? '<div class="beer-notes' + (isExpanded ? "" : " collapsed") + '" style="margin-top:4px;">' +
+                    (desc ? '<div>' + desc + '</div>' : "") +
+                    (reason ? '<div>' + reason + '</div>' : "") +
+                    (storage ? '<div style="color:var(--text-dim);">' + storage + '</div>' : "") +
+                  '</div>'
+                : "") +
             '</div>' +
             '<div class="card-footer">' +
+              (hasExtraNotes
+                ? '<button class="btn small notes-toggle-btn" type="button" onclick="toggleCardNotes(\'' + escapeHtml(idStr) + '\')">' + (isExpanded ? "Minder" : "Meer") + '</button>'
+                : '<span></span>') +
               '<div class="card-actions">' +
-                '<button class="btn small primary" type="button" onclick="consumeBeer(\'' + escapeHtml(b.id) + '\')">✓ Drink</button>' +
-                '<button class="btn small" type="button" onclick="adjustBeerQty(\'' + escapeHtml(b.id) + '\', -1)">-1</button>' +
-                '<button class="btn small" type="button" onclick="adjustBeerQty(\'' + escapeHtml(b.id) + '\', 1)">+1</button>' +
+                '<button class="btn small primary" type="button" onclick="consumeBeer(\'' + escapeHtml(idStr) + '\')">✓ Drink</button>' +
+                '<button class="btn small" type="button" onclick="adjustBeerQty(\'' + escapeHtml(idStr) + '\', -1)">-1</button>' +
+                '<button class="btn small" type="button" onclick="adjustBeerQty(\'' + escapeHtml(idStr) + '\', 1)">+1</button>' +
               '</div>' +
             '</div>' +
           '</article>'
@@ -1409,6 +1530,7 @@
     function renderTasting() {
       renderThemeChips();
       renderTastingCountChips();
+      const metaEl = document.getElementById("tastingMetaBox");
       const listEl = document.getElementById("tastingList");
       const activeBeers = getTastingCandidateBeers(state.theme);
 
@@ -1427,8 +1549,28 @@
       }
 
       if (picked.length === 0) {
+        if (metaEl) metaEl.innerHTML = "";
         listEl.innerHTML = '<div class="panel-box">Geen passende bieren gevonden voor dit thema en filter.</div>';
         return;
+      }
+
+      const abvFlow = picked
+        .map(function (b) { return formatWholeAbvLabel(b); })
+        .filter(Boolean)
+        .join(" → ");
+      const uprightItems = picked
+        .map(function (b, idx) { return needsUprightRest(b) ? "#" + (idx + 1) + " " + (b.bier || "") : ""; })
+        .filter(Boolean);
+
+      if (metaEl) {
+        let html = '<div class="tasting-summary-bar">' +
+          '<div><strong>Schenkvolgorde (licht → zwaar):</strong> ' + (abvFlow ? escapeHtml(abvFlow) : "Gevarieerd") + '</div>' +
+          '</div>';
+        if (uprightItems.length > 0) {
+          html += '<div class="upright-banner">⬆️ <strong>Vooraf rechtop zetten:</strong> ' +
+            escapeHtml(uprightItems.join(", ")) + ' (bezinksel/gistdepot laten zakken).</div>';
+        }
+        metaEl.innerHTML = html;
       }
 
       listEl.innerHTML = picked.map(function (b, idx) {
