@@ -1224,7 +1224,6 @@
       state.abvRanges = state.abvRanges.filter(function (k) { return availableAbvKeys.has(k); });
       abvChips.innerHTML = "";
       if (availableAbvKeys.size > 0) {
-        abvChips.innerHTML = '<span class="chip-label">ABV %</span>';
         ABV_RANGE_DEFS.forEach(function (def) {
           if (!availableAbvKeys.has(def.key)) return;
           const btn = document.createElement("button");
@@ -1240,7 +1239,6 @@
       state.untappdRanges = state.untappdRanges.filter(function (k) { return availableUntappdKeys.has(k); });
       untappdChips.innerHTML = "";
       if (availableUntappdKeys.size > 0) {
-        untappdChips.innerHTML = '<span class="chip-label">Untappd</span>';
         UNTAPPD_RANGE_DEFS.forEach(function (def) {
           if (!availableUntappdKeys.has(def.key)) return;
           const btn = document.createElement("button");
@@ -1256,7 +1254,6 @@
       state.formats = state.formats.filter(function (fm) { return formats.has(fm); });
       formatChips.innerHTML = "";
       if (formats.size > 0) {
-        formatChips.innerHTML = '<span class="chip-label">Formaat</span>';
         const sortedFormats = Array.from(formats).sort(function (a, b) {
           return parseFloat(a.replace(",", ".")) - parseFloat(b.replace(",", "."));
         });
@@ -1274,7 +1271,6 @@
       if (hasPhotoCount === 0 && !state.onlyPhoto) state.onlyPhoto = false;
       timingChips.innerHTML = "";
       if (hasNowCount > 0 || hasPhotoCount > 0 || countActiveFilters() > 0) {
-        timingChips.innerHTML = '<span class="chip-label">Timing</span>';
         if (hasNowCount > 0) {
           const nowBtn = document.createElement("button");
           nowBtn.type = "button";
