@@ -439,6 +439,12 @@
       color: #ffe07d;
     }
 
+    .badge.untappd-na {
+      background: rgba(255, 208, 64, 0.06);
+      border-color: rgba(255, 208, 64, 0.25);
+      color: var(--text-dim);
+    }
+
     .badge.warn {
       background: var(--warn-soft);
       border-color: rgba(240, 180, 76, 0.45);
@@ -795,7 +801,8 @@
     const STORAGE_KEY_URL = "bierkelder_app_webhook_url_v1";
 
     const ABV_RANGE_DEFS = [
-      { key: "under4", label: "< 4%", test: function (abv) { return abv >= 0 && abv <= 3.99; } },
+      { key: "zero", label: "0%", test: function (abv) { return abv >= 0 && abv < 1.0; } },
+      { key: "1-3", label: "1 – 3%", test: function (abv) { return abv >= 1.0 && abv <= 3.99; } },
       { key: "4-5", label: "4 – 5%", test: function (abv) { return abv >= 4.0 && abv <= 5.99; } },
       { key: "6-7", label: "6 – 7%", test: function (abv) { return abv >= 6.0 && abv <= 7.99; } },
       { key: "8-9", label: "8 – 9%", test: function (abv) { return abv >= 8.0 && abv <= 9.99; } },
@@ -803,13 +810,14 @@
     ];
 
     const UNTAPPD_RANGE_DEFS = [
-      { key: "u_under325", label: "< 3,25⭐", test: function (s) { return s > 0 && s < 3.25; } },
-      { key: "u_325", label: "3,25⭐", test: function (s) { return s >= 3.25 && s < 3.5; } },
-      { key: "u_35", label: "3,5⭐", test: function (s) { return s >= 3.5 && s < 3.75; } },
-      { key: "u_375", label: "3,75⭐", test: function (s) { return s >= 3.75 && s < 4.0; } },
-      { key: "u_4", label: "4⭐", test: function (s) { return s >= 4.0 && s < 4.25; } },
-      { key: "u_425", label: "4,25⭐", test: function (s) { return s >= 4.25 && s < 4.5; } },
-      { key: "u_45", label: "4,5+⭐", test: function (s) { return s >= 4.5; } }
+      { key: "u_under325", label: "< 3,25⭐", test: function (s) { return !isNaN(s) && s > 0 && s < 3.25; } },
+      { key: "u_325", label: "3,25⭐", test: function (s) { return !isNaN(s) && s >= 3.25 && s < 3.5; } },
+      { key: "u_35", label: "3,5⭐", test: function (s) { return !isNaN(s) && s >= 3.5 && s < 3.75; } },
+      { key: "u_375", label: "3,75⭐", test: function (s) { return !isNaN(s) && s >= 3.75 && s < 4.0; } },
+      { key: "u_4", label: "4⭐", test: function (s) { return !isNaN(s) && s >= 4.0 && s < 4.25; } },
+      { key: "u_425", label: "4,25⭐", test: function (s) { return !isNaN(s) && s >= 4.25 && s < 4.5; } },
+      { key: "u_45", label: "4,5+⭐", test: function (s) { return !isNaN(s) && s >= 4.5; } },
+      { key: "u_na", label: "NA⭐", test: function (s) { return isNaN(s); } }
     ];
 
     const EVENT_DEFS = [
@@ -921,13 +929,20 @@
     function formatWholeAbvLabel(beer) {
       const val = parseAbvNum(beer);
       if (isNaN(val)) return String(beer.abv || "").trim();
+      if (val < 1.0) return "0%";
       return Math.round(val) + "%";
     }
 
     function formatUntappdBadge(beer) {
       const val = parseUntappdNum(beer);
-      if (isNaN(val)) return "";
-      return '<span class="badge untappd">' + val.toFixed(1).replace(".", ",") + "⭐</span>";
+      if (!isNaN(val)) {
+        return '<span class="badge untappd">' + val.toFixed(1).replace(".", ",") + "⭐</span>";
+      }
+      const raw = String(beer.untappd || beer.untappdScore || beer.rating || "").trim().toUpperCase();
+      if (raw.indexOf("NA") !== -1) {
+        return '<span class="badge untappd-na">NA⭐</span>';
+      }
+      return "";
     }
 
     function needsPhotoDetails(beer) {
@@ -997,7 +1012,6 @@
 
         if (untappdList.length > 0) {
           const score = parseUntappdNum(b);
-          if (isNaN(score)) return false;
           const okScore = untappdList.some(function (r) {
             const def = UNTAPPD_RANGE_DEFS.find(function (d) { return d.key === r; });
             return def ? def.test(score) : false;
@@ -1167,11 +1181,9 @@
       const availableUntappdKeys = new Set();
       forUntappd.forEach(function (b) {
         const score = parseUntappdNum(b);
-        if (!isNaN(score)) {
-          UNTAPPD_RANGE_DEFS.forEach(function (def) {
-            if (def.test(score)) availableUntappdKeys.add(def.key);
-          });
-        }
+        UNTAPPD_RANGE_DEFS.forEach(function (def) {
+          if (def.test(score)) availableUntappdKeys.add(def.key);
+        });
       });
 
       const formats = new Set();
@@ -1698,7 +1710,6 @@
 
       let picked = [];
       if (isPlannedEventTheme(state.theme)) {
-        // Volledige geplande line-up (geen afkap op 4/6/8)
         picked = sorted;
       } else {
         const n = Math.min(state.tastingCount, sorted.length);
