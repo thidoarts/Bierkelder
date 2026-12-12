@@ -119,6 +119,22 @@
       font-size: 0.75rem;
     }
 
+    .more-btn {
+      background: transparent;
+      border: 1px solid rgba(214, 166, 114, 0.24);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+    .more-btn:hover {
+      background: rgba(224, 138, 45, 0.14);
+      border-color: var(--accent);
+    }
+
     .container {
       max-width: 1120px;
       margin: 0 auto;
@@ -127,13 +143,13 @@
 
     .hero-banner {
       width: 100%;
-      height: 88px;
+      height: 84px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
       margin-bottom: 10px;
       background-color: #1c1008;
       background-image:
-        linear-gradient(90deg, rgba(18, 10, 5, 0.78) 0%, rgba(18, 10, 5, 0.35) 65%, rgba(18, 10, 5, 0.62) 100%),
+        linear-gradient(90deg, rgba(18, 10, 5, 0.78) 0%, rgba(18, 10, 5, 0.30) 65%, rgba(18, 10, 5, 0.58) 100%),
         url("header-cellar.jpg");
       background-size: cover;
       background-position: center;
@@ -144,18 +160,7 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
     @media (max-width: 600px) {
-      .hero-banner { height: 68px; padding: 8px 12px; }
-    }
-    .hero-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: #fff3e4;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.65);
-    }
-    .hero-sub {
-      font-size: 0.74rem;
-      color: #e4cbb2;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+      .hero-banner { height: 64px; padding: 8px 12px; }
     }
 
     .tabs {
@@ -516,6 +521,7 @@
   </header>
 
   <div class="container">
+    <div class="hero-banner" aria-hidden="true"></div>
 
     <nav class="tabs">
       <button type="button" class="tab active" data-tab="voorraad" onclick="switchTab('voorraad')">1. Voorraad</button>
@@ -661,7 +667,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'bierkelder_state_v4';
+    const STORAGE_KEY = 'bierkelder_state_v5';
     const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbztbEAVf5R2wicNGBtoh7Ph0ECmA2o2fkYsjkQIJuVPfoHgs_vJW4CYWpI0EPVXzsHA/exec';
 
     function resolveInitialScriptUrl() {
@@ -682,7 +688,8 @@
       selectedFormats: [],
       onlyNu: false,
       tastingTheme: 'custom',
-      mobileFiltersOpen: false
+      mobileFiltersOpen: false,
+      expandedBeerIds: []
     };
 
     const ABV_RANGES = [
@@ -696,6 +703,15 @@
       return String(s || '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[c]));
+    }
+
+    function toggleBeerDetails(id) {
+      const key = String(id || '');
+      if (!key) return;
+      const idx = state.expandedBeerIds.indexOf(key);
+      if (idx === -1) state.expandedBeerIds.push(key);
+      else state.expandedBeerIds.splice(idx, 1);
+      renderBeers();
     }
 
     function compressBeerStyle(rawStyle) {
@@ -1157,6 +1173,9 @@
         const nu = isDrinkNowBeer(b);
         const sess = getPlannedSessionKey(b);
         const brouwer = b.brouwer || b.brouwerij || '';
+        const idStr = String(b.id || '');
+        const isExpanded = state.expandedBeerIds.includes(idStr);
+
         const sessBadge = sess === 'session:kerst1'
           ? '<span class="badge session-badge">🎄 1e Kerstdag</span>'
           : sess === 'session:kerst2'
@@ -1166,6 +1185,20 @@
           : '';
         const ratingBadge = b.untappd && b.untappd !== 'NA⭐'
           ? `<span class="badge rating-badge">${esc(b.untappd)}</span>`
+          : '';
+
+        const extraDetails = [
+          b.optimaal ? `<strong>Drinkmoment:</strong> ${esc(b.optimaal)}` : '',
+          (b.omschrijving || b.beschrijving) ? esc(b.omschrijving || b.beschrijving) : '',
+          (b.reden || b.onderbouwing) ? esc(b.reden || b.onderbouwing) : '',
+          b.bewaring ? `<strong>Bewaring:</strong> ${esc(b.bewaring)}` : ''
+        ].filter(Boolean);
+
+        const detailsHtml = extraDetails.length > 0
+          ? (isExpanded
+              ? `${extraDetails.map(line => `<div class="note">${line}</div>`).join('')}
+                 <button type="button" class="more-btn" onclick="toggleBeerDetails('${esc(idStr)}')">▲ Minder</button>`
+              : `<button type="button" class="more-btn" onclick="toggleBeerDetails('${esc(idStr)}')">▼ Meer</button>`)
           : '';
 
         return `
@@ -1181,14 +1214,13 @@
             <div class="beer-title">${esc(b.bier)}</div>
             <div class="brewery">${esc(brouwer)}${b.jaar ? ` · ${esc(b.jaar)}` : ''}</div>
             <div class="meta">${esc(compressBeerStyle(b.stijl))} — <strong>${Number(b.aantal) || 0}</strong> stuk(s)</div>
-            <div class="note"><strong>Fase:</strong> ${esc(b.drinkfase || b.fase || '')}${b.optimaal ? ` · ${esc(b.optimaal)}` : ''}</div>
-            ${b.omschrijving || b.beschrijving ? `<div class="note">${esc(b.omschrijving || b.beschrijving)}</div>` : ''}
-            ${b.reden || b.onderbouwing ? `<div class="note">${esc(b.reden || b.onderbouwing)}</div>` : ''}
+            <div class="note">${esc(b.drinkfase || b.fase || '')}</div>
+            ${detailsHtml}
             <div class="card-footer">
-              <span class="note">${esc(b.bewaring || b.status || '')}</span>
+              <span class="note">${esc(b.status || '')}</span>
               <div style="display:flex; gap:5px; flex-shrink:0;">
-                <button type="button" class="small" onclick="adjustQty('${esc(b.id)}', -1)">-1</button>
-                <button type="button" class="small" onclick="adjustQty('${esc(b.id)}', 1)">+1</button>
+                <button type="button" class="small" onclick="adjustQty('${esc(idStr)}', -1)">-1</button>
+                <button type="button" class="small" onclick="adjustQty('${esc(idStr)}', 1)">+1</button>
               </div>
             </div>
           </article>
