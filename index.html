@@ -673,7 +673,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'bierkelder_state_v9';
+    const STORAGE_KEY = 'bierkelder_state_v12';
     const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbztbEAVf5R2wicNGBtoh7Ph0ECmA2o2fkYsjkQIJuVPfoHgs_vJW4CYWpI0EPVXzsHA/exec';
 
     function resolveInitialScriptUrl() {
@@ -793,6 +793,56 @@
         opt.includes('direct') ||
         rdn.includes('nu drinken')
       );
+    }
+
+    function getProductionSortKey(b) {
+      const candidates = [
+        b.jaar,
+        b.botteljaar,
+        b.release,
+        b.optimaal,
+        b.omschrijving,
+        b.beschrijving,
+        b.reden,
+        b.onderbouwing
+      ].filter(Boolean).join(' ');
+
+      // Zoek expliciet YYYY-MM of YYYY/MM (bijv. 2026-05, 2026-08, 2026-09, 2026-10, 2026-11)
+      const isoMatch = candidates.match(/\b(20\d{2})[-/](\d{1,2})\b/);
+      if (isoMatch) {
+        const yr = parseInt(isoMatch[1], 10);
+        const mo = Math.min(12, Math.max(1, parseInt(isoMatch[2], 10)));
+        return yr * 100 + mo;
+      }
+
+      // Zoek Nederlandse maandnamen + jaartal (bijv. mei 2026, aug 2026, augustus 2026, sep 2026, okt 2026, nov 2026)
+      const monthMap = {
+        jan: 1, januari: 1,
+        feb: 2, februari: 2,
+        mrt: 3, maart: 3, mar: 3,
+        apr: 4, april: 4,
+        mei: 5, may: 5,
+        jun: 6, juni: 6,
+        jul: 7, juli: 7,
+        aug: 8, augustus: 8,
+        sep: 9, sept: 9, september: 9,
+        okt: 10, oct: 10, oktober: 10,
+        nov: 11, november: 11,
+        dec: 12, december: 12
+      };
+      const nlMatch = candidates.toLowerCase().match(/\b(jan|januari|feb|februari|mrt|maart|mar|apr|april|mei|may|jun|juni|jul|juli|aug|augustus|sep|sept|september|okt|oct|oktober|nov|november|dec|december)\s+(20\d{2})\b/);
+      if (nlMatch) {
+        const mo = monthMap[nlMatch[1]] || 12;
+        const yr = parseInt(nlMatch[2], 10);
+        return yr * 100 + mo;
+      }
+
+      // Alleen een 4-cijferig jaar bekend -> plaats achter bekende maanden van datzelfde jaar
+      const yrMatch = String(b.jaar || candidates).match(/\b(20\d{2})\b/);
+      if (yrMatch) {
+        return parseInt(yrMatch[1], 10) * 100 + 99;
+      }
+      return 999999;
     }
 
     function parseAbvNumber(abvStr) {
@@ -1162,6 +1212,13 @@
           return true;
         })
         .sort((x, y) => {
+          const xIpa = getBeerLocation(x.b) === 'koelkast';
+          const yIpa = getBeerLocation(y.b) === 'koelkast';
+          if (xIpa && yIpa) {
+            const px = getProductionSortKey(x.b);
+            const py = getProductionSortKey(y.b);
+            if (px !== py) return px - py;
+          }
           const ox = getPhaseSortOrder(x.b.drinkfase || x.b.fase);
           const oy = getPhaseSortOrder(y.b.drinkfase || y.b.fase);
           if (ox !== oy) return ox - oy;
@@ -1330,7 +1387,16 @@
         pool = pool.filter(b => isDrinkNowBeer(b));
       }
 
-      pool.sort((a, b) => parseAbvNumber(a.abv) - parseAbvNumber(b.abv));
+      if (state.tastingTheme === 'ipa_vers') {
+        pool.sort((a, b) => {
+          const pa = getProductionSortKey(a);
+          const pb = getProductionSortKey(b);
+          if (pa !== pb) return pa - pb;
+          return parseAbvNumber(a.abv) - parseAbvNumber(b.abv);
+        });
+      } else {
+        pool.sort((a, b) => parseAbvNumber(a.abv) - parseAbvNumber(b.abv));
+      }
       const selection = state.tastingTheme.startsWith('kerst') || state.tastingTheme === 'nieuwjaar'
         ? pool
         : pool.slice(0, count);
