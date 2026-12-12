@@ -154,18 +154,21 @@
     }
 
     .more-btn {
-      background: transparent;
-      border: 1px solid rgba(214, 166, 114, 0.24);
+      position: relative;
+      z-index: 5;
+      background: rgba(24, 14, 8, 0.72);
+      border: 1px solid rgba(214, 166, 114, 0.32);
       color: var(--accent);
       border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 0.7rem;
+      padding: 3px 9px;
+      font-size: 0.72rem;
       font-weight: 600;
       align-self: flex-start;
       margin-top: 2px;
+      touch-action: manipulation;
     }
     .more-btn:hover {
-      background: rgba(224, 138, 45, 0.14);
+      background: rgba(224, 138, 45, 0.18);
       border-color: var(--accent);
     }
 
@@ -467,6 +470,7 @@
     .brewery { font-size: 0.81rem; color: var(--muted); }
     .meta { font-size: 0.79rem; color: var(--text); }
     .note { font-size: 0.76rem; color: var(--muted); }
+    .details-box { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
 
     .card-footer {
       margin-top: auto;
@@ -669,7 +673,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'bierkelder_state_v8';
+    const STORAGE_KEY = 'bierkelder_state_v9';
     const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbztbEAVf5R2wicNGBtoh7Ph0ECmA2o2fkYsjkQIJuVPfoHgs_vJW4CYWpI0EPVXzsHA/exec';
 
     function resolveInitialScriptUrl() {
@@ -707,18 +711,25 @@
       }[c]));
     }
 
-    function toggleBeerDetails(id, evt) {
-      if (evt) {
-        evt.preventDefault();
-        evt.stopPropagation();
-      }
-      const key = decodeURIComponent(String(id || ''));
-      if (!key) return;
-      const idx = state.expandedBeerIds.indexOf(key);
-      if (idx === -1) state.expandedBeerIds.push(key);
+    function toggleBeerKey(key) {
+      const cleanKey = String(key || '').trim();
+      if (!cleanKey) return;
+      const idx = state.expandedBeerIds.indexOf(cleanKey);
+      if (idx === -1) state.expandedBeerIds.push(cleanKey);
       else state.expandedBeerIds.splice(idx, 1);
       renderBeers();
     }
+
+    // Event delegation voor .more-btn op #beerCards (betrouwbaar op mobiel & desktop)
+    document.getElementById('beerCards').addEventListener('click', function (e) {
+      const btn = e.target.closest('.more-btn');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const card = btn.closest('.beer-card');
+      const key = btn.getAttribute('data-beer-key') || (card && card.getAttribute('data-beer-key')) || '';
+      toggleBeerKey(key);
+    });
 
     function compressBeerStyle(rawStyle) {
       let s = String(rawStyle || '').trim();
@@ -1173,13 +1184,13 @@
         return;
       }
 
-      container.innerHTML = filtered.map(b => {
+      container.innerHTML = filtered.map((b, cardIdx) => {
         const loc = getBeerLocation(b);
         const styleCls = getCardStyleClass(b);
         const nu = isDrinkNowBeer(b);
         const sess = getPlannedSessionKey(b);
         const brouwer = b.brouwer || b.brouwerij || '';
-        const idStr = String(b.id || (brouwer + '_' + (b.bier || '') + '_' + (b.formaat || '') + '_' + (b.rij || '')));
+        const idStr = String(b.id || (brouwer + '_' + (b.bier || '') + '_' + (b.formaat || '') + '_' + (b.rij || cardIdx)));
         const isExpanded = state.expandedBeerIds.includes(idStr);
 
         const sessBadge = sess === 'session:kerst1'
@@ -1202,13 +1213,13 @@
 
         const detailsHtml = extraDetails.length > 0
           ? (isExpanded
-              ? `${extraDetails.map(line => `<div class="note">${line}</div>`).join('')}
-                 <button type="button" class="more-btn" onclick="toggleBeerDetails('${encodeURIComponent(idStr)}', event)">▲ Minder</button>`
-              : `<button type="button" class="more-btn" onclick="toggleBeerDetails('${encodeURIComponent(idStr)}', event)">▼ Meer</button>`)
+              ? `<div class="details-box">${extraDetails.map(line => `<div class="note">${line}</div>`).join('')}</div>
+                 <button type="button" class="more-btn" data-beer-key="${esc(idStr)}">▲ Minder</button>`
+              : `<button type="button" class="more-btn" data-beer-key="${esc(idStr)}">▼ Meer</button>`)
           : '';
 
         return `
-          <article class="beer-card ${styleCls}">
+          <article class="beer-card ${styleCls}" data-beer-key="${esc(idStr)}">
             <div class="badge-row">
               ${nu ? '<span class="badge nu">Nu op dronk</span>' : ''}
               <span class="badge">${loc === 'koelkast' ? '❄️ Koel' : '🏚️ Kelder'}</span>
