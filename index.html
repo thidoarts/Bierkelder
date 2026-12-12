@@ -6,157 +6,259 @@
   <title>Bierkelder Overzicht &amp; Proefplanning</title>
   <style>
     :root {
-      --bg: #140e0a;
-      --surface: rgba(32, 21, 14, 0.88);
-      --surface-2: rgba(46, 30, 20, 0.94);
-      --surface-3: rgba(62, 41, 27, 0.98);
-      --border: rgba(214, 166, 114, 0.22);
-      --text: #f5ece3;
-      --muted: #b8a392;
+      --bg: #24160c;
+      --surface: rgba(34, 21, 12, 0.80);
+      --surface-2: rgba(46, 29, 17, 0.88);
+      --surface-3: rgba(62, 39, 23, 0.95);
+      --border: rgba(214, 166, 114, 0.28);
+      --text: #f6ede4;
+      --muted: #cbb7a5;
       --accent: #e08a2d;
-      --accent-soft: rgba(224, 138, 45, 0.16);
+      --accent-soft: rgba(224, 138, 45, 0.20);
       --green: #38b764;
-      --ipa-border: rgba(96, 175, 255, 0.45);
-      --ipa-text: #8cc5ff;
-      --bw-border: rgba(235, 148, 66, 0.45);
-      --stout-border: rgba(188, 108, 72, 0.48);
-      --sour-border: rgba(225, 112, 156, 0.45);
+      --ipa-border: #6ab7ff;
+      --ipa-title: #bce0ff;
+      --bw-border: #e08a2d;
+      --bw-title: #ffd39e;
+      --stout-border: #8c5530;
+      --stout-title: #e6be9e;
+      --sour-border: #d96b96;
+      --sour-title: #ffc2da;
+      --radius: 12px;
+      --radius-sm: 8px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #26180f 0%, var(--bg) 65%);
+      background-color: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding-bottom: 56px;
+      line-height: 1.42;
+      padding-bottom: 64px;
       min-height: 100vh;
+      position: relative;
     }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-color: #24160c;
+      background-image:
+        linear-gradient(180deg, rgba(22, 13, 7, 0.56), rgba(16, 9, 4, 0.72)),
+        url("bg-wood.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
     header {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: 8px 12px;
-      background: rgba(20, 14, 10, 0.96);
+      background: rgba(24, 14, 8, 0.92);
       border-bottom: 1px solid var(--border);
       backdrop-filter: blur(10px);
     }
+
     .brand {
       display: flex;
       align-items: center;
       gap: 7px;
       font-weight: 700;
       font-size: 0.95rem;
-      letter-spacing: 0.01em;
     }
+
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--green);
       display: inline-block;
+      box-shadow: 0 0 8px rgba(56, 183, 100, 0.65);
     }
+
     .header-actions {
       display: flex;
       gap: 6px;
     }
-    button, select, input, textarea {
+
+    button, input, textarea {
       font-family: inherit;
       color: var(--text);
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       padding: 7px 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
+
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
     button:hover { background: var(--surface-3); }
+    button:active { transform: scale(0.98); }
+
     button.primary {
       background: var(--accent);
-      color: #160e08;
+      color: #180e06;
       border-color: var(--accent);
     }
+
     button.small {
       padding: 5px 8px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
     }
+
     .container {
       max-width: 1120px;
       margin: 0 auto;
       padding: 10px 12px;
     }
+
+    .hero-banner {
+      width: 100%;
+      height: 88px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      background-color: #1c1008;
+      background-image:
+        linear-gradient(90deg, rgba(18, 10, 5, 0.78) 0%, rgba(18, 10, 5, 0.35) 65%, rgba(18, 10, 5, 0.62) 100%),
+        url("header-cellar.jpg");
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    @media (max-width: 600px) {
+      .hero-banner { height: 68px; padding: 8px 12px; }
+    }
+    .hero-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fff3e4;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
+    .hero-sub {
+      font-size: 0.74rem;
+      color: #e4cbb2;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+    }
+
     .tabs {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       overflow-x: auto;
       margin-bottom: 10px;
       padding-bottom: 2px;
+      scrollbar-width: none;
     }
+    .tabs::-webkit-scrollbar { display: none; }
+
     .tab {
       white-space: nowrap;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       padding: 6px 10px;
+      background: var(--surface);
     }
     .tab.active {
       background: var(--accent);
       color: #160e08;
       border-color: var(--accent);
     }
+
     .loc-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 8px;
     }
+
     .loc-pills {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
+
     .chip {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       padding: 5px 9px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
       font-weight: 600;
+      white-space: nowrap;
     }
     .chip.active {
       background: var(--accent-soft);
       border-color: var(--accent);
-      color: #ffd6a6;
+      color: #ffd8ab;
     }
     .chip.active-nu {
-      background: rgba(56, 183, 100, 0.18);
+      background: rgba(56, 183, 100, 0.22);
       border-color: var(--green);
-      color: #9ff5bd;
+      color: #a6f7c2;
     }
-    .filters {
+
+    .stock-summary {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .search-row input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+    }
+    .filter-toggle-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      background: var(--surface-2);
+    }
+    @media (max-width: 767px) {
+      .filter-toggle-btn { display: inline-flex; }
+      .collapsible-filters.mobile-collapsed { display: none; }
+    }
+
+    .filters-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 7px;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
     }
     @media (min-width: 720px) {
-      .filters { grid-template-columns: 1.6fr 1.2fr 1fr 1fr; }
+      .filters-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
-    /* Eigen compacte mobiele dropdown voor Drinkfasen */
-    .custom-select-wrap {
+    /* Uniforme compacte custom dropdown voor alle filters */
+    .cs-wrap {
       position: relative;
       width: 100%;
     }
-    .custom-select-btn {
+    .cs-btn {
       width: 100%;
       display: flex;
       align-items: center;
@@ -165,59 +267,60 @@
       text-align: left;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       padding: 7px 10px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 600;
       color: var(--text);
       min-height: 35px;
     }
-    .custom-select-btn .cs-label {
+    .cs-btn.has-value {
+      border-color: var(--accent);
+      background: rgba(54, 34, 20, 0.95);
+      color: #ffd8ab;
+    }
+    .cs-label {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .custom-select-btn .cs-arrow {
-      font-size: 0.7rem;
+    .cs-arrow {
+      font-size: 0.68rem;
       color: var(--muted);
       flex-shrink: 0;
       transition: transform 0.15s;
     }
-    .custom-select-wrap.open .cs-arrow {
-      transform: rotate(180deg);
-    }
-    .custom-select-menu {
+    .cs-wrap.open .cs-arrow { transform: rotate(180deg); }
+
+    .cs-menu {
       position: absolute;
       top: calc(100% + 4px);
       left: 0;
       right: 0;
-      z-index: 60;
-      max-height: 62vh;
+      z-index: 70;
+      max-height: 58vh;
       overflow-y: auto;
-      background: #231710;
-      border: 1px solid rgba(224, 138, 45, 0.42);
+      background: #21130b;
+      border: 1px solid rgba(224, 138, 45, 0.45);
       border-radius: 10px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
       padding: 4px;
     }
-    .custom-select-menu.hidden {
-      display: none;
-    }
-    .cs-group-header {
+    .cs-menu.hidden { display: none; }
+
+    .cs-group {
       padding: 6px 8px 3px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--accent);
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
       margin-top: 3px;
     }
-    .cs-group-header:first-child {
-      border-top: none;
-      margin-top: 0;
-    }
-    .cs-option {
+    .cs-group:first-child { border-top: none; margin-top: 0; }
+
+    .cs-opt {
       width: 100%;
       display: flex;
       align-items: center;
@@ -228,17 +331,15 @@
       border: none;
       border-radius: 7px;
       padding: 6px 8px;
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       font-weight: 500;
       color: var(--text);
       line-height: 1.25;
     }
-    .cs-option:hover {
-      background: rgba(255, 255, 255, 0.07);
-    }
-    .cs-option.selected {
+    .cs-opt:hover { background: rgba(255, 255, 255, 0.08); }
+    .cs-opt.selected {
       background: var(--accent-soft);
-      color: #ffd6a6;
+      color: #ffd8ab;
       font-weight: 700;
     }
     .cs-opt-text {
@@ -249,30 +350,35 @@
       text-overflow: ellipsis;
     }
     .cs-opt-count {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       color: var(--muted);
-      background: rgba(0, 0, 0, 0.28);
+      background: rgba(0, 0, 0, 0.34);
       padding: 1px 6px;
       border-radius: 999px;
       flex-shrink: 0;
     }
-    .cs-option.selected .cs-opt-count {
-      color: #ffd6a6;
-      background: rgba(224, 138, 45, 0.22);
+    .cs-opt.selected .cs-opt-count {
+      color: #ffd8ab;
+      background: rgba(224, 138, 45, 0.25);
     }
 
     .chip-strip {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 5px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
-    .stock-summary {
-      margin-left: auto;
-      font-size: 0.76rem;
-      color: var(--muted);
+    @media (max-width: 767px) {
+      .chip-strip.scroll-mobile {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 3px;
+        scrollbar-width: none;
+      }
+      .chip-strip.scroll-mobile::-webkit-scrollbar { display: none; }
     }
+
     .cards {
       display: grid;
       grid-template-columns: 1fr;
@@ -281,20 +387,40 @@
     @media (min-width: 720px) {
       .cards { grid-template-columns: repeat(2, 1fr); }
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px;
+
+    /* Donkere houten biertegels met stijlkleuren */
+    .beer-card {
+      background-color: #1c1008;
+      background-image:
+        linear-gradient(180deg, rgba(18, 10, 5, 0.66), rgba(11, 6, 3, 0.80)),
+        url("tile-wood.jpg");
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(218, 168, 112, 0.32);
+      border-radius: var(--radius);
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
       gap: 5px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
     }
-    .card.style-ipa { border-color: var(--ipa-border); }
-    .card.style-ipa .beer-title { color: var(--ipa-text); }
-    .card.style-bw { border-color: var(--bw-border); }
-    .card.style-stout { border-color: var(--stout-border); }
-    .card.style-sour { border-color: var(--sour-border); }
+    .beer-card.ipa-card {
+      background-image:
+        linear-gradient(180deg, rgba(11, 20, 29, 0.72), rgba(7, 13, 20, 0.84)),
+        url("tile-wood.jpg");
+      border-color: var(--ipa-border);
+    }
+    .beer-card.ipa-card .beer-title { color: var(--ipa-title); }
+
+    .beer-card.bw-card { border-color: var(--bw-border); }
+    .beer-card.bw-card .beer-title { color: var(--bw-title); }
+
+    .beer-card.stout-card { border-color: var(--stout-border); }
+    .beer-card.stout-card .beer-title { color: var(--stout-title); }
+
+    .beer-card.sour-card { border-color: var(--sour-border); }
+    .beer-card.sour-card .beer-title { color: var(--sour-title); }
+
     .badge-row {
       display: flex;
       flex-wrap: wrap;
@@ -302,29 +428,37 @@
       align-items: center;
     }
     .badge {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       padding: 2px 7px;
       border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      background: rgba(24, 14, 8, 0.76);
+      border: 1px solid rgba(214, 166, 114, 0.28);
+      color: #d6c3b2;
     }
     .badge.nu {
-      background: var(--accent-soft);
+      background: rgba(224, 138, 45, 0.24);
       border-color: var(--accent);
-      color: #ffd39e;
+      color: #ffd8ab;
       font-weight: 700;
     }
     .badge.session-badge {
-      background: rgba(56, 183, 100, 0.16);
-      border-color: rgba(56, 183, 100, 0.45);
-      color: #a8f5c4;
+      background: rgba(56, 183, 100, 0.20);
+      border-color: rgba(56, 183, 100, 0.50);
+      color: #aaf7c5;
       font-weight: 600;
     }
-    .beer-title { font-size: 0.96rem; font-weight: 700; }
-    .brewery { font-size: 0.82rem; color: var(--muted); }
-    .meta { font-size: 0.8rem; color: var(--text); }
-    .note { font-size: 0.77rem; color: var(--muted); }
+    .badge.rating-badge {
+      background: rgba(255, 204, 77, 0.16);
+      border-color: rgba(255, 204, 77, 0.45);
+      color: #ffe399;
+      font-weight: 600;
+    }
+
+    .beer-title { font-size: 0.96rem; font-weight: 700; line-height: 1.28; }
+    .brewery { font-size: 0.81rem; color: var(--muted); }
+    .meta { font-size: 0.79rem; color: var(--text); }
+    .note { font-size: 0.76rem; color: var(--muted); }
+
     .card-footer {
       margin-top: auto;
       padding-top: 7px;
@@ -332,47 +466,68 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .hidden { display: none !important; }
+
     .panel {
-      background: var(--surface);
+      background-color: #1c1008;
+      background-image:
+        linear-gradient(180deg, rgba(22, 13, 7, 0.74), rgba(14, 8, 4, 0.86)),
+        url("tile-wood.jpg");
+      background-size: cover;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: var(--radius);
       padding: 12px;
       margin-bottom: 10px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
+
+    .log-item {
+      background-color: #1c1008;
+      background-image:
+        linear-gradient(180deg, rgba(18, 10, 5, 0.68), rgba(11, 6, 3, 0.82)),
+        url("tile-wood.jpg");
+      background-size: cover;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
     }
-    th, td {
-      padding: 7px 6px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
+    .log-item.untappd-entry {
+      border-left: 3px solid var(--accent);
     }
-    th { color: var(--muted); font-size: 0.74rem; }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <span>🍺 Bierkelder</span>
-      <span class="dot" id="syncDot" title="Koppeling actief"></span>
+      <span class="dot" id="syncDot" title="Google Sheets koppeling"></span>
     </div>
     <div class="header-actions">
-      <button class="small primary" onclick="openAddModal()">+ Bier</button>
-      <button class="small" onclick="syncFromSheet()">↻ Sync</button>
+      <button type="button" class="small primary" onclick="openAddModal()">+ Bier</button>
+      <button type="button" class="small" onclick="syncFromSheet()">↻ Sync</button>
     </div>
   </header>
 
   <div class="container">
+    <div class="hero-banner">
+      <div>
+        <div class="hero-title">Bierkelder &amp; Proefplanning</div>
+        <div class="hero-sub">Koelkast IPA's · Keldervoorraad · Untappd Logboek</div>
+      </div>
+    </div>
+
     <nav class="tabs">
-      <button class="tab active" data-tab="voorraad" onclick="switchTab('voorraad')">1. Voorraad &amp; Timing</button>
-      <button class="tab" data-tab="proeverij" onclick="switchTab('proeverij')">2. Proeverij</button>
-      <button class="tab" data-tab="logboek" onclick="switchTab('logboek')">3. Proeflogboek</button>
-      <button class="tab" data-tab="sync" onclick="switchTab('sync')">4. Sheets Sync</button>
+      <button type="button" class="tab active" data-tab="voorraad" onclick="switchTab('voorraad')">1. Voorraad</button>
+      <button type="button" class="tab" data-tab="proeverij" onclick="switchTab('proeverij')">2. Proeverij</button>
+      <button type="button" class="tab" data-tab="logboek" onclick="switchTab('logboek')">3. Logboek</button>
+      <button type="button" class="tab" data-tab="sync" onclick="switchTab('sync')">4. Sheets Sync</button>
     </nav>
 
     <section id="tab-voorraad">
@@ -385,32 +540,50 @@
         <div class="stock-summary" id="stockSummary"></div>
       </div>
 
-      <div class="filters">
+      <div class="search-row">
         <input type="search" id="searchInput" placeholder="Zoek bier, brouwerij, vat of stijl..." oninput="renderBeers()" />
-
-        <div class="custom-select-wrap" id="faseDropdownWrap">
-          <button type="button" class="custom-select-btn" id="faseDropdownBtn" onclick="toggleFaseDropdown(event)" aria-expanded="false">
-            <span class="cs-label" id="faseDropdownLabel">Alle drinkfasen</span>
-            <span class="cs-arrow">▼</span>
-          </button>
-          <div class="custom-select-menu hidden" id="faseDropdownMenu"></div>
-          <input type="hidden" id="faseFilter" value="" />
-        </div>
-
-        <select id="stijlFilter" onchange="renderBeers()">
-          <option value="">Alle stijlen</option>
-        </select>
-
-        <select id="brouwerFilter" onchange="renderBeers()">
-          <option value="">Alle brouwerijen</option>
-        </select>
+        <button type="button" class="filter-toggle-btn" id="mobileFilterBtn" onclick="toggleMobileFilters()">
+          <span>🎛️ Filters</span>
+          <span id="activeFilterBadge"></span>
+        </button>
       </div>
 
-      <div class="chip-strip">
-        <button type="button" class="chip" id="onlyNuChip" onclick="toggleOnlyNu()">⚡ Nu op dronk <span id="nuChipCount">(0)</span></button>
-        <div id="abvChips" style="display:contents;"></div>
-        <div id="formatChips" style="display:contents;"></div>
-        <button type="button" class="chip hidden" id="resetFiltersChip" onclick="resetAllFilters()">✕ Wis filters</button>
+      <div class="collapsible-filters" id="collapsibleFilters">
+        <div class="filters-grid">
+          <div class="cs-wrap" id="cs-fase">
+            <button type="button" class="cs-btn" onclick="toggleCustomSelect('fase', event)">
+              <span class="cs-label" id="cs-fase-label">Alle drinkfasen</span>
+              <span class="cs-arrow">▼</span>
+            </button>
+            <div class="cs-menu hidden" id="cs-fase-menu"></div>
+            <input type="hidden" id="faseFilter" value="" />
+          </div>
+
+          <div class="cs-wrap" id="cs-stijl">
+            <button type="button" class="cs-btn" onclick="toggleCustomSelect('stijl', event)">
+              <span class="cs-label" id="cs-stijl-label">Alle stijlen</span>
+              <span class="cs-arrow">▼</span>
+            </button>
+            <div class="cs-menu hidden" id="cs-stijl-menu"></div>
+            <input type="hidden" id="stijlFilter" value="" />
+          </div>
+
+          <div class="cs-wrap" id="cs-brouwer">
+            <button type="button" class="cs-btn" onclick="toggleCustomSelect('brouwer', event)">
+              <span class="cs-label" id="cs-brouwer-label">Alle brouwerijen</span>
+              <span class="cs-arrow">▼</span>
+            </button>
+            <div class="cs-menu hidden" id="cs-brouwer-menu"></div>
+            <input type="hidden" id="brouwerFilter" value="" />
+          </div>
+        </div>
+
+        <div class="chip-strip scroll-mobile">
+          <button type="button" class="chip" id="onlyNuChip" onclick="toggleOnlyNu()">⚡ Nu op dronk <span id="nuChipCount">(0)</span></button>
+          <div id="abvChips" style="display:contents;"></div>
+          <div id="formatChips" style="display:contents;"></div>
+          <button type="button" class="chip hidden" id="resetFiltersChip" onclick="resetAllFilters()">✕ Wis</button>
+        </div>
       </div>
 
       <div class="cards" id="beerCards"></div>
@@ -419,7 +592,7 @@
     <section id="tab-proeverij" class="hidden">
       <div class="panel">
         <h3 style="margin-bottom: 8px; font-size: 0.95rem;">Proeverij Samensteller</h3>
-        <div class="chip-strip" style="margin-bottom: 8px;">
+        <div class="chip-strip scroll-mobile" style="margin-bottom: 8px;">
           <button type="button" class="chip active" onclick="setTastingTheme('custom', this)">🎛️ Eigen keuze</button>
           <button type="button" class="chip" onclick="setTastingTheme('kerst1', this)">🎄 1e Kerstdag</button>
           <button type="button" class="chip" onclick="setTastingTheme('kerst2', this)">🎄 2e Kerstdag</button>
@@ -427,48 +600,56 @@
           <button type="button" class="chip" onclick="setTastingTheme('ipa_vers', this)">⚡ IPA Versheidsronde</button>
           <button type="button" class="chip" onclick="setTastingTheme('vat_zwaar', this)">🛢️ Vat &amp; Zwaar</button>
         </div>
-        <div class="filters" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
-          <select id="tastingBrouwer" onchange="buildTasting()"><option value="">Alle brouwerijen</option></select>
-          <select id="tastingFormaat" onchange="buildTasting()"><option value="">Alle formaten</option></select>
-          <select id="tastingOnlyNu" onchange="buildTasting()">
-            <option value="nu_first">Nu op dronk eerst</option>
-            <option value="only_nu">Alleen 'Nu' drinkbaar</option>
-            <option value="all">Alle beschikbare voorraad</option>
-          </select>
-          <select id="tastingCount" onchange="buildTasting()">
-            <option value="3">3 bieren</option>
-            <option value="4" selected>4 bieren</option>
-            <option value="5">5 bieren</option>
-            <option value="6">6 bieren</option>
-            <option value="8">8 bieren</option>
-          </select>
+
+        <div class="filters-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+          <div class="cs-wrap" id="cs-tastingBrouwer">
+            <button type="button" class="cs-btn" onclick="toggleCustomSelect('tastingBrouwer', event)">
+              <span class="cs-label" id="cs-tastingBrouwer-label">Alle brouwerijen</span>
+              <span class="cs-arrow">▼</span>
+            </button>
+            <div class="cs-menu hidden" id="cs-tastingBrouwer-menu"></div>
+            <input type="hidden" id="tastingBrouwer" value="" />
+          </div>
+
+          <div class="cs-wrap" id="cs-tastingFormaat">
+            <button type="button" class="cs-btn" onclick="toggleCustomSelect('tastingFormaat', event)">
+              <span class="cs-label" id="cs-tastingFormaat-label">Alle formaten</span>
+              <span class="cs-arrow">▼</span>
+            </button>
+            <div class="cs-menu hidden" id="cs-tastingFormaat-menu"></div>
+            <input type="hidden" id="tastingFormaat" value="" />
+          </div>
+
+          <div class="cs-wrap" id="cs-tastingMode">
+            <button type="button" class="cs-btn" onclick="toggleCustomSelect('tastingMode', event)">
+              <span class="cs-label" id="cs-tastingMode-label">Nu op dronk eerst</span>
+              <span class="cs-arrow">▼</span>
+            </button>
+            <div class="cs-menu hidden" id="cs-tastingMode-menu"></div>
+            <input type="hidden" id="tastingOnlyNu" value="nu_first" />
+          </div>
+
+          <div class="cs-wrap" id="cs-tastingCount">
+            <button type="button" class="cs-btn" onclick="toggleCustomSelect('tastingCount', event)">
+              <span class="cs-label" id="cs-tastingCount-label">4 bieren</span>
+              <span class="cs-arrow">▼</span>
+            </button>
+            <div class="cs-menu hidden" id="cs-tastingCount-menu"></div>
+            <input type="hidden" id="tastingCount" value="4" />
+          </div>
         </div>
+
         <div id="tastingResult" class="cards" style="margin-top: 10px;"></div>
       </div>
     </section>
 
     <section id="tab-logboek" class="hidden">
       <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
           <h3 style="font-size: 0.95rem;">Verbruikt &amp; Proeflogboek</h3>
           <span class="note" id="logCountInfo"></span>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Datum</th>
-                <th>Brouwer</th>
-                <th>Biernaam</th>
-                <th>Formaat</th>
-                <th>ABV</th>
-                <th>Score</th>
-                <th>Notitie</th>
-              </tr>
-            </thead>
-            <tbody id="logTableBody"></tbody>
-          </table>
-        </div>
+        <div id="logCardsList"></div>
       </div>
     </section>
 
@@ -477,8 +658,8 @@
         <h3 style="margin-bottom: 8px; font-size: 0.95rem;">Google Apps Script Web App URL</h3>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input type="url" id="scriptUrlInput" style="flex:1; min-width:220px;" placeholder="https://script.google.com/macros/s/.../exec" />
-          <button class="primary" onclick="saveScriptUrl()">Opslaan &amp; Testen</button>
-          <button onclick="pushToSheet()">Stuur naar Sheet</button>
+          <button type="button" class="primary" onclick="saveScriptUrl()">Opslaan &amp; Testen</button>
+          <button type="button" onclick="pushToSheet(false)">Stuur naar Sheet</button>
         </div>
         <p class="note" id="syncStatusText" style="margin-top:8px;">Klaar voor synchronisatie.</p>
       </div>
@@ -486,7 +667,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'bierkelder_state_v3';
+    const STORAGE_KEY = 'bierkelder_state_v4';
     const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbztbEAVf5R2wicNGBtoh7Ph0ECmA2o2fkYsjkQIJuVPfoHgs_vJW4CYWpI0EPVXzsHA/exec';
 
     function resolveInitialScriptUrl() {
@@ -506,7 +687,8 @@
       selectedAbvRanges: [],
       selectedFormats: [],
       onlyNu: false,
-      tastingTheme: 'custom'
+      tastingTheme: 'custom',
+      mobileFiltersOpen: false
     };
 
     const ABV_RANGES = [
@@ -520,6 +702,25 @@
       return String(s || '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[c]));
+    }
+
+    function compressBeerStyle(rawStyle) {
+      let s = String(rawStyle || '').trim();
+      if (!s) return 'Speciaalbier';
+      s = s.replace(/\s*\([^)]*\)/g, '');
+      s = s
+        .replace(/New England/gi, 'NE')
+        .replace(/West Coast/gi, 'WC')
+        .replace(/Double IPA/gi, 'DIPA')
+        .replace(/Triple IPA/gi, 'TIPA')
+        .replace(/Quadruple IPA/gi, 'QIPA')
+        .replace(/Barrel Aged/gi, 'BA')
+        .replace(/Imperial Stout/gi, 'Imp. Stout')
+        .replace(/Imperial Saison/gi, 'Imp. Saison')
+        .replace(/Bière Acidulée/gi, 'Fruit Sour')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return s || 'Speciaalbier';
     }
 
     function getActiveBeers() {
@@ -572,13 +773,14 @@
       return m ? parseFloat(m[1]) : 0;
     }
 
-    function getStyleCategory(b) {
+    function getCardStyleClass(b) {
+      const loc = getBeerLocation(b);
       const s = `${b.stijl || ''} ${b.bier || ''}`.toLowerCase();
-      if (s.includes('ipa') || s.includes('pale ale')) return 'ipa';
-      if (s.includes('barley') || s.includes('gerstewijn') || s.includes('quadrupel')) return 'bw';
-      if (s.includes('stout') || s.includes('porter')) return 'stout';
-      if (s.includes('sour') || s.includes('lambiek') || s.includes('geuze') || s.includes('saison')) return 'sour';
-      return 'other';
+      if (loc === 'koelkast' || s.includes('ipa') || s.includes('pale ale')) return 'ipa-card';
+      if (s.includes('barley') || s.includes('gerstewijn') || s.includes('quadrupel') || s.includes('rye wine')) return 'bw-card';
+      if (s.includes('stout') || s.includes('porter')) return 'stout-card';
+      if (s.includes('sour') || s.includes('lambiek') || s.includes('geuze') || s.includes('saison')) return 'sour-card';
+      return '';
     }
 
     function getPlannedSessionKey(b) {
@@ -603,46 +805,102 @@
       return 90;
     }
 
-    function toggleFaseDropdown(e) {
+    function closeAllCustomSelects(exceptKey = '') {
+      document.querySelectorAll('.cs-wrap').forEach(wrap => {
+        const key = wrap.id.replace('cs-', '');
+        if (key === exceptKey) return;
+        wrap.classList.remove('open');
+        const menu = wrap.querySelector('.cs-menu');
+        if (menu) menu.classList.add('hidden');
+      });
+    }
+
+    function toggleCustomSelect(key, e) {
       if (e) e.stopPropagation();
-      const wrap = document.getElementById('faseDropdownWrap');
-      const menu = document.getElementById('faseDropdownMenu');
-      const btn = document.getElementById('faseDropdownBtn');
+      const wrap = document.getElementById('cs-' + key);
+      const menu = document.getElementById('cs-' + key + '-menu');
+      if (!wrap || !menu) return;
       const willOpen = menu.classList.contains('hidden');
+      closeAllCustomSelects(key);
       menu.classList.toggle('hidden', !willOpen);
       wrap.classList.toggle('open', willOpen);
-      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
     }
 
-    function closeFaseDropdown() {
-      const wrap = document.getElementById('faseDropdownWrap');
-      const menu = document.getElementById('faseDropdownMenu');
-      const btn = document.getElementById('faseDropdownBtn');
-      if (!menu) return;
-      menu.classList.add('hidden');
-      wrap.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-    }
-
-    function selectFaseOption(val) {
-      document.getElementById('faseFilter').value = val;
-      closeFaseDropdown();
-      renderBeers();
+    function chooseCustomOption(key, encodedVal) {
+      const val = decodeURIComponent(encodedVal);
+      closeAllCustomSelects();
+      if (key === 'fase') {
+        document.getElementById('faseFilter').value = val;
+        renderBeers();
+      } else if (key === 'stijl') {
+        document.getElementById('stijlFilter').value = val;
+        renderBeers();
+      } else if (key === 'brouwer') {
+        document.getElementById('brouwerFilter').value = val;
+        renderBeers();
+      } else if (key === 'tastingBrouwer') {
+        document.getElementById('tastingBrouwer').value = val;
+        buildTasting();
+      } else if (key === 'tastingFormaat') {
+        document.getElementById('tastingFormaat').value = val;
+        buildTasting();
+      } else if (key === 'tastingMode') {
+        document.getElementById('tastingOnlyNu').value = val;
+        buildTasting();
+      } else if (key === 'tastingCount') {
+        document.getElementById('tastingCount').value = val;
+        buildTasting();
+      }
     }
 
     document.addEventListener('click', (e) => {
-      const wrap = document.getElementById('faseDropdownWrap');
-      if (wrap && !wrap.contains(e.target)) {
-        closeFaseDropdown();
+      if (!e.target.closest('.cs-wrap')) {
+        closeAllCustomSelects();
       }
     });
 
-    function buildCustomFaseMenu(scopedBeers) {
-      const hiddenInput = document.getElementById('faseFilter');
-      const menuEl = document.getElementById('faseDropdownMenu');
-      const labelEl = document.getElementById('faseDropdownLabel');
-      let currentVal = hiddenInput.value;
+    function renderCustomMenu(key, hiddenInputId, defaultLabel, groups) {
+      const hiddenEl = document.getElementById(hiddenInputId);
+      const menuEl = document.getElementById('cs-' + key + '-menu');
+      const labelEl = document.getElementById('cs-' + key + '-label');
+      const btnEl = document.querySelector('#cs-' + key + ' .cs-btn');
+      if (!hiddenEl || !menuEl || !labelEl) return;
 
+      const allOptions = groups.flatMap(g => g.options);
+      let currentVal = hiddenEl.value;
+      if (!allOptions.some(o => o.val === currentVal)) {
+        currentVal = allOptions.length > 0 ? allOptions[0].val : '';
+        hiddenEl.value = currentVal;
+      }
+
+      const activeOpt = allOptions.find(o => o.val === currentVal);
+      labelEl.textContent = activeOpt ? activeOpt.label : defaultLabel;
+      if (btnEl) {
+        btnEl.classList.toggle('has-value', Boolean(currentVal && currentVal !== 'nu_first' && key !== 'tastingCount'));
+      }
+
+      let html = '';
+      groups.forEach(g => {
+        if (g.title) {
+          html += `<div class="cs-group">${esc(g.title)}</div>`;
+        }
+        g.options.forEach(opt => {
+          const isSel = opt.val === currentVal;
+          const countHtml = opt.count !== undefined && opt.count !== null
+            ? `<span class="cs-opt-count">${esc(opt.count)}</span>`
+            : '';
+          html += `
+            <button type="button" class="cs-opt ${isSel ? 'selected' : ''}" onclick="chooseCustomOption('${esc(key)}', '${encodeURIComponent(opt.val)}')">
+              <span class="cs-opt-text">${esc(opt.label)}</span>
+              ${countHtml}
+            </button>
+          `;
+        });
+      });
+      menuEl.innerHTML = html;
+    }
+
+    function syncAllMainDropdowns(scopedBeers) {
       const totalStuks = scopedBeers.reduce((s, b) => s + (Number(b.aantal) || 0), 0);
 
       const sessionDefs = [
@@ -675,70 +933,64 @@
           return a.localeCompare(b, 'nl');
         });
 
-      const validValues = new Set([
-        '',
-        ...activeSessions.map(s => s.val),
-        ...sortedPhases
-      ]);
-      if (!validValues.has(currentVal)) {
-        currentVal = '';
-        hiddenInput.value = '';
-      }
-
-      let selectedDisplay = 'Alle drinkfasen';
-      if (currentVal) {
-        const foundSession = activeSessions.find(s => s.val === currentVal);
-        selectedDisplay = foundSession ? foundSession.label : currentVal;
-      }
-      labelEl.textContent = selectedDisplay;
-
-      let html = `
-        <button type="button" class="cs-option ${currentVal === '' ? 'selected' : ''}" onclick="selectFaseOption('')">
-          <span class="cs-opt-text">Alle drinkfasen</span>
-          <span class="cs-opt-count">${totalStuks}</span>
-        </button>
-      `;
-
-      if (activeSessions.length > 0) {
-        html += `<div class="cs-group-header">Geplande borrels</div>`;
-        activeSessions.forEach(s => {
-          html += `
-            <button type="button" class="cs-option ${currentVal === s.val ? 'selected' : ''}" onclick="selectFaseOption('${esc(s.val)}')">
-              <span class="cs-opt-text">${esc(s.label)}</span>
-              <span class="cs-opt-count">${s.count}</span>
-            </button>
-          `;
-        });
-      }
-
       const ipaPhases = sortedPhases.filter(p => /^ipa |^koel /i.test(p));
       const cellarPhases = sortedPhases.filter(p => !/^ipa |^koel /i.test(p));
 
+      const faseGroups = [
+        { title: '', options: [{ val: '', label: 'Alle drinkfasen', count: totalStuks }] }
+      ];
+      if (activeSessions.length > 0) {
+        faseGroups.push({ title: 'Geplande borrels', options: activeSessions });
+      }
       if (ipaPhases.length > 0) {
-        html += `<div class="cs-group-header">IPA / Koel (chronologisch)</div>`;
-        ipaPhases.forEach(p => {
-          html += `
-            <button type="button" class="cs-option ${currentVal === p ? 'selected' : ''}" onclick="selectFaseOption('${esc(p)}')">
-              <span class="cs-opt-text">${esc(p)}</span>
-              <span class="cs-opt-count">${phaseCounts[p]}</span>
-            </button>
-          `;
+        faseGroups.push({
+          title: 'IPA / Koel (chronologisch)',
+          options: ipaPhases.map(p => ({ val: p, label: p, count: phaseCounts[p] }))
         });
       }
-
       if (cellarPhases.length > 0) {
-        html += `<div class="cs-group-header">Kelder (chronologisch)</div>`;
-        cellarPhases.forEach(p => {
-          html += `
-            <button type="button" class="cs-option ${currentVal === p ? 'selected' : ''}" onclick="selectFaseOption('${esc(p)}')">
-              <span class="cs-opt-text">${esc(p)}</span>
-              <span class="cs-opt-count">${phaseCounts[p]}</span>
-            </button>
-          `;
+        faseGroups.push({
+          title: 'Kelder (chronologisch)',
+          options: cellarPhases.map(p => ({ val: p, label: p, count: phaseCounts[p] }))
         });
       }
+      renderCustomMenu('fase', 'faseFilter', 'Alle drinkfasen', faseGroups);
 
-      menuEl.innerHTML = html;
+      const styleCounts = {};
+      scopedBeers.forEach(b => {
+        const st = compressBeerStyle(b.stijl);
+        styleCounts[st] = (styleCounts[st] || 0) + (Number(b.aantal) || 0);
+      });
+      const styleOpts = Object.keys(styleCounts)
+        .sort((a, b) => a.localeCompare(b, 'nl'))
+        .map(st => ({ val: st, label: st, count: styleCounts[st] }));
+      renderCustomMenu('stijl', 'stijlFilter', 'Alle stijlen', [
+        { title: '', options: [{ val: '', label: 'Alle stijlen', count: totalStuks }, ...styleOpts] }
+      ]);
+
+      const brewerCounts = {};
+      scopedBeers.forEach(b => {
+        const br = String(b.brouwer || b.brouwerij || '').trim();
+        if (!br) return;
+        brewerCounts[br] = (brewerCounts[br] || 0) + (Number(b.aantal) || 0);
+      });
+      const brewerOpts = Object.keys(brewerCounts)
+        .sort((a, b) => a.localeCompare(b, 'nl'))
+        .map(br => ({ val: br, label: br, count: brewerCounts[br] }));
+      renderCustomMenu('brouwer', 'brouwerFilter', 'Alle brouwerijen', [
+        { title: '', options: [{ val: '', label: 'Alle brouwerijen', count: totalStuks }, ...brewerOpts] }
+      ]);
+    }
+
+    function toggleMobileFilters() {
+      state.mobileFiltersOpen = !state.mobileFiltersOpen;
+      updateMobileFilterVisibility();
+    }
+
+    function updateMobileFilterVisibility() {
+      const box = document.getElementById('collapsibleFilters');
+      if (!box) return;
+      box.classList.toggle('mobile-collapsed', !state.mobileFiltersOpen);
     }
 
     function updateLocationButtons() {
@@ -788,23 +1040,7 @@
       renderBeers();
     }
 
-    function syncFilterControls(scopedBeers) {
-      buildCustomFaseMenu(scopedBeers);
-
-      const stijlSelect = document.getElementById('stijlFilter');
-      const prevStijl = stijlSelect.value;
-      const stijlen = [...new Set(scopedBeers.map(b => String(b.stijl || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nl'));
-      stijlSelect.innerHTML = '<option value="">Alle stijlen</option>' +
-        stijlen.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-      stijlSelect.value = stijlen.includes(prevStijl) ? prevStijl : '';
-
-      const brouwerSelect = document.getElementById('brouwerFilter');
-      const prevBrouwer = brouwerSelect.value;
-      const brouwers = [...new Set(scopedBeers.map(b => String(b.brouwer || b.brouwerij || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nl'));
-      brouwerSelect.innerHTML = '<option value="">Alle brouwerijen</option>' +
-        brouwers.map(br => `<option value="${esc(br)}">${esc(br)}</option>`).join('');
-      brouwerSelect.value = brouwers.includes(prevBrouwer) ? prevBrouwer : '';
-
+    function renderChips(scopedBeers) {
       const abvBox = document.getElementById('abvChips');
       abvBox.innerHTML = ABV_RANGES.map(r => {
         const count = scopedBeers
@@ -836,16 +1072,30 @@
 
     function renderBeers() {
       updateLocationButtons();
+      updateMobileFilterVisibility();
       const scoped = getLocationScopedBeers(state.locationFilter);
-      syncFilterControls(scoped);
+      syncAllMainDropdowns(scoped);
+      renderChips(scoped);
 
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const faseVal = document.getElementById('faseFilter').value;
       const stijlVal = document.getElementById('stijlFilter').value;
       const brouwerVal = document.getElementById('brouwerFilter').value;
 
-      const hasFilters = Boolean(q || faseVal || stijlVal || brouwerVal) ||
-        state.selectedAbvRanges.length > 0 || state.selectedFormats.length > 0 || state.onlyNu;
+      const activeFilterCount =
+        (faseVal ? 1 : 0) +
+        (stijlVal ? 1 : 0) +
+        (brouwerVal ? 1 : 0) +
+        state.selectedAbvRanges.length +
+        state.selectedFormats.length +
+        (state.onlyNu ? 1 : 0);
+
+      const badgeEl = document.getElementById('activeFilterBadge');
+      if (badgeEl) {
+        badgeEl.textContent = activeFilterCount > 0 ? `(${activeFilterCount})` : '';
+      }
+
+      const hasFilters = Boolean(q) || activeFilterCount > 0;
       document.getElementById('resetFiltersChip').classList.toggle('hidden', !hasFilters);
 
       const filtered = scoped
@@ -860,7 +1110,7 @@
               return false;
             }
           }
-          if (stijlVal && String(b.stijl || '').trim() !== stijlVal) return false;
+          if (stijlVal && compressBeerStyle(b.stijl) !== stijlVal) return false;
           if (brouwerVal && brouwer !== brouwerVal) return false;
 
           if (state.selectedAbvRanges.length > 0) {
@@ -909,7 +1159,7 @@
 
       container.innerHTML = filtered.map(b => {
         const loc = getBeerLocation(b);
-        const cat = getStyleCategory(b);
+        const styleCls = getCardStyleClass(b);
         const nu = isDrinkNowBeer(b);
         const sess = getPlannedSessionKey(b);
         const brouwer = b.brouwer || b.brouwerij || '';
@@ -920,19 +1170,23 @@
           : sess === 'session:nieuwjaar'
           ? '<span class="badge session-badge">🥂 Nieuwjaar</span>'
           : '';
+        const ratingBadge = b.untappd && b.untappd !== 'NA⭐'
+          ? `<span class="badge rating-badge">${esc(b.untappd)}</span>`
+          : '';
 
         return `
-          <article class="card style-${cat}">
+          <article class="beer-card ${styleCls}">
             <div class="badge-row">
               ${nu ? '<span class="badge nu">Nu op dronk</span>' : ''}
               <span class="badge">${loc === 'koelkast' ? '❄️ Koel' : '🏚️ Kelder'}</span>
               ${sessBadge}
               ${b.formaat ? `<span class="badge">${esc(b.formaat)}</span>` : ''}
               ${b.abv ? `<span class="badge">${esc(b.abv)}</span>` : ''}
+              ${ratingBadge}
             </div>
             <div class="beer-title">${esc(b.bier)}</div>
             <div class="brewery">${esc(brouwer)}${b.jaar ? ` · ${esc(b.jaar)}` : ''}</div>
-            <div class="meta">${esc(b.stijl)} — <strong>${Number(b.aantal) || 0}</strong> stuk(s)</div>
+            <div class="meta">${esc(compressBeerStyle(b.stijl))} — <strong>${Number(b.aantal) || 0}</strong> stuk(s)</div>
             <div class="note"><strong>Fase:</strong> ${esc(b.drinkfase || b.fase || '')}${b.optimaal ? ` · ${esc(b.optimaal)}` : ''}</div>
             ${b.omschrijving || b.beschrijving ? `<div class="note">${esc(b.omschrijving || b.beschrijving)}</div>` : ''}
             ${b.reden || b.onderbouwing ? `<div class="note">${esc(b.reden || b.onderbouwing)}</div>` : ''}
@@ -955,22 +1209,62 @@
       buildTasting();
     }
 
+    function syncTastingDropdowns(activeBeers) {
+      const brCounts = {};
+      const fmtCounts = {};
+      activeBeers.forEach(b => {
+        const br = String(b.brouwer || b.brouwerij || '').trim();
+        const fmt = String(b.formaat || '').trim();
+        const qty = Number(b.aantal) || 0;
+        if (br) brCounts[br] = (brCounts[br] || 0) + qty;
+        if (fmt) fmtCounts[fmt] = (fmtCounts[fmt] || 0) + qty;
+      });
+
+      const brOpts = Object.keys(brCounts)
+        .sort((a, b) => a.localeCompare(b, 'nl'))
+        .map(br => ({ val: br, label: br, count: brCounts[br] }));
+      renderCustomMenu('tastingBrouwer', 'tastingBrouwer', 'Alle brouwerijen', [
+        { title: '', options: [{ val: '', label: 'Alle brouwerijen' }, ...brOpts] }
+      ]);
+
+      const fmtOpts = Object.keys(fmtCounts)
+        .sort((a, b) => parseFloat(a.replace(',', '.')) - parseFloat(b.replace(',', '.')))
+        .map(f => ({ val: f, label: f, count: fmtCounts[f] }));
+      renderCustomMenu('tastingFormaat', 'tastingFormaat', 'Alle formaten', [
+        { title: '', options: [{ val: '', label: 'Alle formaten' }, ...fmtOpts] }
+      ]);
+
+      renderCustomMenu('tastingMode', 'tastingOnlyNu', 'Nu op dronk eerst', [
+        {
+          title: '',
+          options: [
+            { val: 'nu_first', label: 'Nu op dronk eerst' },
+            { val: 'only_nu', label: "Alleen 'Nu' drinkbaar" },
+            { val: 'all', label: 'Alle beschikbare voorraad' }
+          ]
+        }
+      ]);
+
+      renderCustomMenu('tastingCount', 'tastingCount', '4 bieren', [
+        {
+          title: '',
+          options: [
+            { val: '3', label: '3 bieren' },
+            { val: '4', label: '4 bieren' },
+            { val: '5', label: '5 bieren' },
+            { val: '6', label: '6 bieren' },
+            { val: '8', label: '8 bieren' }
+          ]
+        }
+      ]);
+    }
+
     function buildTasting() {
       const active = getActiveBeers();
-      const brSel = document.getElementById('tastingBrouwer');
-      const fmtSel = document.getElementById('tastingFormaat');
-      const prevBr = brSel.value;
-      const prevFmt = fmtSel.value;
+      syncTastingDropdowns(active);
 
-      const brouwers = [...new Set(active.map(b => b.brouwer || b.brouwerij).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nl'));
-      const formaten = [...new Set(active.map(b => b.formaat).filter(Boolean))].sort();
-      brSel.innerHTML = '<option value="">Alle brouwerijen</option>' + brouwers.map(br => `<option value="${esc(br)}">${esc(br)}</option>`).join('');
-      brSel.value = brouwers.includes(prevBr) ? prevBr : '';
-      fmtSel.innerHTML = '<option value="">Alle formaten</option>' + formaten.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
-      fmtSel.value = formaten.includes(prevFmt) ? prevFmt : '';
-
-      const br = brSel.value;
-      const fmt = fmtSel.value;
+      const br = document.getElementById('tastingBrouwer').value;
+      const fmt = document.getElementById('tastingFormaat').value;
       const mode = document.getElementById('tastingOnlyNu').value;
       const count = Number(document.getElementById('tastingCount').value) || 4;
 
@@ -1004,7 +1298,7 @@
         return;
       }
       out.innerHTML = selection.map((b, i) => `
-        <article class="card style-${getStyleCategory(b)}">
+        <article class="beer-card ${getCardStyleClass(b)}">
           <div class="badge-row">
             <span class="badge nu">Ronde ${i + 1}</span>
             <span class="badge">${getBeerLocation(b) === 'koelkast' ? '❄️ Koel' : '🏚️ Kelder'}</span>
@@ -1019,19 +1313,30 @@
     }
 
     function renderLogs() {
-      const tbody = document.getElementById('logTableBody');
+      const listEl = document.getElementById('logCardsList');
       document.getElementById('logCountInfo').textContent = `${state.consumedLog.length} vermeldingen`;
-      tbody.innerHTML = state.consumedLog.map(l => `
-        <tr>
-          <td>${esc(l.datum || l.date || '')}</td>
-          <td>${esc(l.brouwer || l.brouwerij || '')}</td>
-          <td>${esc(l.bier || l.biernaam || '')}</td>
-          <td>${esc(l.formaat || '')}</td>
-          <td>${esc(l.abv || '')}</td>
-          <td>${esc(l.sterren ?? l.score ?? '')}</td>
-          <td>${esc(l.notitie || l.proefnotitie || '')}</td>
-        </tr>
-      `).join('');
+      if (!state.consumedLog.length) {
+        listEl.innerHTML = '<p class="note">Nog geen verbruikte bieren gelogd.</p>';
+        return;
+      }
+      listEl.innerHTML = state.consumedLog.map(l => {
+        const note = String(l.notitie || l.proefnotitie || '').trim();
+        const isUntappd = note.toLowerCase().includes('untappd');
+        return `
+          <div class="log-item ${isUntappd ? 'untappd-entry' : ''}">
+            <div>
+              <div class="beer-title" style="font-size:0.88rem;">${esc(l.bier || l.biernaam || '')}</div>
+              <div class="brewery">${esc(l.brouwer || l.brouwerij || '')} · ${esc(l.datum || l.date || '')}</div>
+              ${note ? `<div class="note" style="margin-top:2px;">${esc(note)}</div>` : ''}
+            </div>
+            <div class="badge-row" style="justify-content:flex-end;">
+              ${l.formaat ? `<span class="badge">${esc(l.formaat)}</span>` : ''}
+              ${l.abv ? `<span class="badge">${esc(l.abv)}</span>` : ''}
+              ${l.sterren !== null && l.sterren !== undefined && l.sterren !== '' ? `<span class="badge rating-badge">${esc(l.sterren)}⭐</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function adjustQty(id, delta) {
@@ -1063,7 +1368,7 @@
       const brouwer = prompt('Brouwerij:', 'Onbekend') || 'Onbekend';
       const formaat = prompt('Formaat (bijv. 33 cl, 44 cl, 75 cl):', '44 cl') || '44 cl';
       const abv = prompt('ABV (bijv. 8,0%):', '8,0%') || '8,0%';
-      const isIpa = confirm('OK = IPA / Koelkast (IPA 2: Vers)\nAnnuleren = Kelder (Kelder 2: Korte termijn)');
+      const isIpa = confirm("OK = IPA / Koelkast (IPA 2: Vers)\nAnnuleren = Kelder (Kelder 2: Korte termijn)");
       const aantal = Math.max(1, parseInt(prompt('Aantal:', '1') || '1', 10));
 
       state.beers.push({
@@ -1090,6 +1395,7 @@
     }
 
     function switchTab(tab) {
+      closeAllCustomSelects();
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
       ['voorraad', 'proeverij', 'logboek', 'sync'].forEach(id => {
         document.getElementById('tab-' + id).classList.toggle('hidden', id !== tab);
