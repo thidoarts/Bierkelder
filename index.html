@@ -54,18 +54,37 @@
       background-repeat: no-repeat;
     }
 
-    header {
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 12px;
+    }
+
+    /* Kelder-illustratie met zwevende balk bovenin */
+    .hero-banner {
       position: sticky;
-      top: 0;
+      top: 6px;
       z-index: 40;
+      width: 100%;
+      min-height: 76px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(214, 166, 114, 0.36);
+      margin-bottom: 10px;
+      background-color: #1c1008;
+      background-image:
+        linear-gradient(180deg, rgba(14, 8, 4, 0.58) 0%, rgba(14, 8, 4, 0.24) 55%, rgba(14, 8, 4, 0.42) 100%),
+        url("header-cellar.jpg");
+      background-size: cover;
+      background-position: center;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 12px;
-      background: rgba(24, 14, 8, 0.24);
-      border-bottom: 1px solid rgba(214, 166, 114, 0.14);
-      backdrop-filter: blur(4px);
+      padding: 9px 11px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+    }
+    @media (max-width: 600px) {
+      .hero-banner { min-height: 68px; padding: 8px 10px; }
     }
 
     .brand {
@@ -73,8 +92,10 @@
       align-items: center;
       gap: 7px;
       font-weight: 700;
-      font-size: 0.95rem;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+      font-size: 0.96rem;
+      color: #fff6ea;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      padding: 2px 4px;
     }
 
     .dot {
@@ -83,12 +104,13 @@
       border-radius: 50%;
       background: var(--green);
       display: inline-block;
-      box-shadow: 0 0 8px rgba(56, 183, 100, 0.65);
+      box-shadow: 0 0 8px rgba(56, 183, 100, 0.85);
     }
 
     .header-actions {
       display: flex;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     button, input, textarea {
@@ -120,6 +142,17 @@
       font-size: 0.75rem;
     }
 
+    .hero-banner .header-actions button {
+      background: rgba(24, 14, 8, 0.56);
+      border-color: rgba(255, 232, 200, 0.28);
+      backdrop-filter: blur(4px);
+    }
+    .hero-banner .header-actions button.primary {
+      background: rgba(224, 138, 45, 0.88);
+      color: #180e06;
+      border-color: rgba(255, 224, 180, 0.55);
+    }
+
     .more-btn {
       background: transparent;
       border: 1px solid rgba(214, 166, 114, 0.24);
@@ -134,46 +167,6 @@
     .more-btn:hover {
       background: rgba(224, 138, 45, 0.14);
       border-color: var(--accent);
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 10px 12px;
-    }
-
-    .hero-banner {
-      width: 100%;
-      min-height: 86px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-      background-color: #1c1008;
-      background-image:
-        linear-gradient(90deg, rgba(16, 9, 4, 0.82) 0%, rgba(16, 9, 4, 0.52) 60%, rgba(16, 9, 4, 0.36) 100%),
-        url("header-cellar.jpg");
-      background-size: cover;
-      background-position: center;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-    }
-    @media (max-width: 600px) {
-      .hero-banner { min-height: 70px; padding: 8px 12px; }
-    }
-    .hero-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #fff5e8;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
-    }
-    .hero-sub {
-      font-size: 0.74rem;
-      color: #e6ccb2;
-      margin-top: 2px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
 
     .tabs {
@@ -271,7 +264,6 @@
       .filters-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
-    /* Uniforme compacte custom dropdown voor alle filters */
     .cs-wrap {
       position: relative;
       width: 100%;
@@ -406,7 +398,6 @@
       .cards { grid-template-columns: repeat(2, 1fr); }
     }
 
-    /* Donkere houten biertegels met stijlkleuren */
     .beer-card {
       background-color: #1c1008;
       background-image:
@@ -522,22 +513,15 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span>🍺 Bierkelder</span>
-      <span class="dot" id="syncDot" title="Google Sheets koppeling"></span>
-    </div>
-    <div class="header-actions">
-      <button type="button" class="small primary" onclick="openAddModal()">+ Bier</button>
-      <button type="button" class="small" onclick="syncFromSheet()">↻ Sync</button>
-    </div>
-  </header>
-
   <div class="container">
     <div class="hero-banner">
-      <div>
-        <div class="hero-title">Bierkelder</div>
-        <div class="hero-sub">Koelkast IPA's · Keldervoorraad · Untappd Logboek</div>
+      <div class="brand">
+        <span>🍺 Bierkelder</span>
+        <span class="dot" id="syncDot" title="Google Sheets koppeling"></span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="small primary" onclick="openAddModal()">+ Bier</button>
+        <button type="button" class="small" onclick="syncFromSheet()">↻ Sync</button>
       </div>
     </div>
 
@@ -685,7 +669,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'bierkelder_state_v6';
+    const STORAGE_KEY = 'bierkelder_state_v7';
     const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbztbEAVf5R2wicNGBtoh7Ph0ECmA2o2fkYsjkQIJuVPfoHgs_vJW4CYWpI0EPVXzsHA/exec';
 
     function resolveInitialScriptUrl() {
