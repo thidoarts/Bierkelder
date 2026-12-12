@@ -705,8 +705,12 @@
       }[c]));
     }
 
-    function toggleBeerDetails(id) {
-      const key = String(id || '');
+    function toggleBeerDetails(id, evt) {
+      if (evt) {
+        evt.preventDefault();
+        evt.stopPropagation();
+      }
+      const key = decodeURIComponent(String(id || ''));
       if (!key) return;
       const idx = state.expandedBeerIds.indexOf(key);
       if (idx === -1) state.expandedBeerIds.push(key);
@@ -1173,7 +1177,7 @@
         const nu = isDrinkNowBeer(b);
         const sess = getPlannedSessionKey(b);
         const brouwer = b.brouwer || b.brouwerij || '';
-        const idStr = String(b.id || '');
+        const idStr = String(b.id || (brouwer + '_' + (b.bier || '') + '_' + (b.formaat || '') + '_' + (b.rij || '')));
         const isExpanded = state.expandedBeerIds.includes(idStr);
 
         const sessBadge = sess === 'session:kerst1'
@@ -1197,8 +1201,8 @@
         const detailsHtml = extraDetails.length > 0
           ? (isExpanded
               ? `${extraDetails.map(line => `<div class="note">${line}</div>`).join('')}
-                 <button type="button" class="more-btn" onclick="toggleBeerDetails('${esc(idStr)}')">▲ Minder</button>`
-              : `<button type="button" class="more-btn" onclick="toggleBeerDetails('${esc(idStr)}')">▼ Meer</button>`)
+                 <button type="button" class="more-btn" onclick="toggleBeerDetails('${encodeURIComponent(idStr)}', event)">▲ Minder</button>`
+              : `<button type="button" class="more-btn" onclick="toggleBeerDetails('${encodeURIComponent(idStr)}', event)">▼ Meer</button>`)
           : '';
 
         return `
