@@ -598,14 +598,7 @@
     <section id="tab-proeverij" class="hidden">
       <div class="panel">
         <h3 style="margin-bottom: 8px; font-size: 0.95rem;">Proeverij Samensteller</h3>
-        <div class="chip-strip scroll-mobile" style="margin-bottom: 8px;">
-          <button type="button" class="chip active" onclick="setTastingTheme('custom', this)">🎛️ Eigen keuze</button>
-          <button type="button" class="chip" onclick="setTastingTheme('kerst1', this)">🎄 1e Kerstdag</button>
-          <button type="button" class="chip" onclick="setTastingTheme('kerst2', this)">🎄 2e Kerstdag</button>
-          <button type="button" class="chip" onclick="setTastingTheme('nieuwjaar', this)">🥂 Nieuwjaarsborrel</button>
-          <button type="button" class="chip" onclick="setTastingTheme('ipa_vers', this)">⚡ IPA Versheidsronde</button>
-          <button type="button" class="chip" onclick="setTastingTheme('vat_zwaar', this)">🛢️ Vat &amp; Zwaar</button>
-        </div>
+        <div class="chip-strip scroll-mobile" id="tastingThemeStrip" style="margin-bottom: 8px;"></div>
 
         <div class="filters-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
           <div class="cs-wrap" id="cs-tastingBrouwer">
@@ -689,6 +682,7 @@
       scriptUrl: resolveInitialScriptUrl(),
       beers: [],
       consumedLog: [],
+      borrelPlanning: [],
       locationFilter: 'all',
       selectedAbvRanges: [],
       selectedFormats: [],
@@ -711,6 +705,74 @@
       }[c]));
     }
 
+    function getFloatingToday() {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function addMonthsLocal(dateObj, months) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const targetMonth = d.getMonth() + months;
+      const day = d.getDate();
+      d.setDate(1);
+      d.setMonth(targetMonth);
+      const maxDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(day, maxDay));
+      return d;
+    }
+
+    function parseIsoDateLocal(val) {
+      const s = String(val || '').trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
+
+    function getBeerDeadlineDate(b) {
+      const direct = parseIsoDateLocal(b.uitersteDatum || b.uiterste || b.drinkdatum);
+      if (direct) return direct;
+      const opt = String(b.optimaal || '').trim();
+      const rangeMatch = opt.match(/tot\s+(\d{2})-(\d{2})/i);
+      if (rangeMatch) {
+        const mo = Number(rangeMatch[1]);
+        const yr = 2000 + Number(rangeMatch[2]);
+        if (mo >= 1 && mo <= 12) {
+          return new Date(yr, mo, 0);
+        }
+      }
+      return null;
+    }
+
+    /**
+     * Floating vandaag: berekent telkens op het moment van aanroepen van de app
+     * de fase-indeling op basis van 'vandaag' + 1 / 3 / 5 / 6 mnd (zonder maandnamen).
+     */
+    function getEffectiveBeerPhase(b) {
+      const rawFase = String(b.drinkfase || b.fase || '').trim();
+      if (getBeerLocation(b) !== 'koelkast') {
+        return rawFase;
+      }
+      const deadline = getBeerDeadlineDate(b);
+      if (!deadline) {
+        if (/^ipa\s*\d+:\s*(komende mnd|1-3 mnd|3-5 mnd|5-6 mnd|6\+ mnd)/i.test(rawFase)) {
+          return rawFase;
+        }
+        return 'IPA 1: Komende mnd';
+      }
+      const vandaag = getFloatingToday();
+      const d1 = addMonthsLocal(vandaag, 1);
+      const d3 = addMonthsLocal(vandaag, 3);
+      const d5 = addMonthsLocal(vandaag, 5);
+      const d6 = addMonthsLocal(vandaag, 6);
+
+      if (deadline <= d1) return 'IPA 1: Komende mnd';
+      if (deadline <= d3) return 'IPA 2: 1-3 mnd';
+      if (deadline <= d5) return 'IPA 3: 3-5 mnd';
+      if (deadline <= d6) return 'IPA 4: 5-6 mnd';
+      return 'IPA 5: 6+ mnd';
+    }
+
     function toggleBeerKey(key) {
       const cleanKey = String(key || '').trim();
       if (!cleanKey) return;
@@ -720,7 +782,6 @@
       renderBeers();
     }
 
-    // Event delegation voor .more-btn op #beerCards (betrouwbaar op mobiel & desktop)
     document.getElementById('beerCards').addEventListener('click', function (e) {
       const btn = e.target.closest('.more-btn');
       if (!btn) return;
@@ -783,7 +844,7 @@
 
     function isDrinkNowBeer(b) {
       if (typeof b.priorityNu === 'boolean') return b.priorityNu;
-      const fase = String(b.drinkfase || b.fase || '').toLowerCase();
+      const fase = getEffectiveBeerPhase(b).toLowerCase();
       const opt = String(b.optimaal || '').toLowerCase();
       const rdn = String(b.reden || b.onderbouwing || '').toLowerCase();
       return (
@@ -796,53 +857,32 @@
     }
 
     function getProductionSortKey(b) {
+      const deadline = getBeerDeadlineDate(b);
+      if (deadline) {
+        return deadline.getFullYear() * 10000 + (deadline.getMonth() + 1) * 100 + deadline.getDate();
+      }
+
       const candidates = [
         b.jaar,
         b.botteljaar,
         b.release,
         b.optimaal,
         b.omschrijving,
-        b.beschrijving,
-        b.reden,
-        b.onderbouwing
+        b.beschrijving
       ].filter(Boolean).join(' ');
 
-      // Zoek expliciet YYYY-MM of YYYY/MM (bijv. 2026-05, 2026-08, 2026-09, 2026-10, 2026-11)
       const isoMatch = candidates.match(/\b(20\d{2})[-/](\d{1,2})\b/);
       if (isoMatch) {
         const yr = parseInt(isoMatch[1], 10);
         const mo = Math.min(12, Math.max(1, parseInt(isoMatch[2], 10)));
-        return yr * 100 + mo;
+        return yr * 10000 + mo * 100 + 1;
       }
 
-      // Zoek Nederlandse maandnamen + jaartal (bijv. mei 2026, aug 2026, augustus 2026, sep 2026, okt 2026, nov 2026)
-      const monthMap = {
-        jan: 1, januari: 1,
-        feb: 2, februari: 2,
-        mrt: 3, maart: 3, mar: 3,
-        apr: 4, april: 4,
-        mei: 5, may: 5,
-        jun: 6, juni: 6,
-        jul: 7, juli: 7,
-        aug: 8, augustus: 8,
-        sep: 9, sept: 9, september: 9,
-        okt: 10, oct: 10, oktober: 10,
-        nov: 11, november: 11,
-        dec: 12, december: 12
-      };
-      const nlMatch = candidates.toLowerCase().match(/\b(jan|januari|feb|februari|mrt|maart|mar|apr|april|mei|may|jun|juni|jul|juli|aug|augustus|sep|sept|september|okt|oct|oktober|nov|november|dec|december)\s+(20\d{2})\b/);
-      if (nlMatch) {
-        const mo = monthMap[nlMatch[1]] || 12;
-        const yr = parseInt(nlMatch[2], 10);
-        return yr * 100 + mo;
-      }
-
-      // Alleen een 4-cijferig jaar bekend -> plaats achter bekende maanden van datzelfde jaar
       const yrMatch = String(b.jaar || candidates).match(/\b(20\d{2})\b/);
       if (yrMatch) {
-        return parseInt(yrMatch[1], 10) * 100 + 99;
+        return parseInt(yrMatch[1], 10) * 10000 + 9999;
       }
-      return 999999;
+      return 99999999;
     }
 
     function parseAbvNumber(abvStr) {
@@ -860,13 +900,78 @@
       return '';
     }
 
+    function normalizeSessionLabel(rawLabel) {
+      return String(rawLabel || '')
+        .replace(/^Ingepland\s*:\s*/i, '')
+        .replace(/\s*\(\s*\d+\s*van\s*\d+\s*\)\s*/gi, '')
+        .replace(/\s*\(\s*fles\s*\d+\s*van\s*\d+\s*\)\s*/gi, '')
+        .trim();
+    }
+
+    function getSessionSlug(label) {
+      return normalizeSessionLabel(label)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '');
+    }
+
+    function getSessionIcon(label) {
+      const l = String(label || '').toLowerCase();
+      if (l.includes('kerst')) return '🎄';
+      if (l.includes('nieuwjaarsnacht')) return '🎆';
+      if (l.includes('nieuwjaar')) return '🥂';
+      return '🍻';
+    }
+
+    /**
+     * Bouwt bij het openen en filteren dynamisch de lijst van geplande borrels
+     * op basis van 'Kerst & Nieuwjaar Planning' en de actuele status in de voorraad.
+     */
+    function getDynamicBorrelSessions(scopedBeers) {
+      const map = new Map();
+
+      const ensureSession = (rawName) => {
+        const clean = normalizeSessionLabel(rawName);
+        if (!clean) return null;
+        const slug = getSessionSlug(clean);
+        if (!slug) return null;
+        if (!map.has(slug)) {
+          map.set(slug, {
+            slug: slug,
+            val: 'session:' + slug,
+            name: clean,
+            label: `${getSessionIcon(clean)} ${clean}`,
+            count: 0,
+            planRows: []
+          });
+        }
+        return map.get(slug);
+      };
+
+      if (Array.isArray(state.borrelPlanning)) {
+        state.borrelPlanning.forEach(p => {
+          const entry = ensureSession(p.sessie);
+          if (entry) entry.planRows.push(p);
+        });
+      }
+
+      scopedBeers.forEach(b => {
+        const st = String(b.status || '').trim();
+        if (!/^ingepland\s*:/i.test(st)) return;
+        const entry = ensureSession(st);
+        if (entry) {
+          entry.count += (Number(b.aantal) || 0);
+        }
+      });
+
+      return Array.from(map.values()).filter(s => s.count > 0 || s.planRows.length > 0);
+    }
+
     function getPlannedSessionKey(b) {
-      const st = String(b.status || '').toLowerCase();
-      if (!st.includes('ingepland')) return '';
-      if (st.includes('1e kerstdag')) return 'session:kerst1';
-      if (st.includes('2e kerstdag')) return 'session:kerst2';
-      if (st.includes('nieuwjaar')) return 'session:nieuwjaar';
-      return '';
+      const st = String(b.status || '').trim();
+      if (!/^ingepland\s*:/i.test(st)) return '';
+      const slug = getSessionSlug(st);
+      return slug ? 'session:' + slug : '';
     }
 
     function getPhaseSortOrder(faseLabel) {
@@ -979,24 +1084,11 @@
 
     function syncAllMainDropdowns(scopedBeers) {
       const totalStuks = scopedBeers.reduce((s, b) => s + (Number(b.aantal) || 0), 0);
-
-      const sessionDefs = [
-        { val: 'session:kerst1', label: '🎄 1e Kerstdag 2026' },
-        { val: 'session:kerst2', label: '🎄 2e Kerstdag 2026' },
-        { val: 'session:nieuwjaar', label: '🥂 Nieuwjaarsborrel' }
-      ];
-      const activeSessions = sessionDefs
-        .map(s => ({
-          ...s,
-          count: scopedBeers
-            .filter(b => getPlannedSessionKey(b) === s.val)
-            .reduce((sum, b) => sum + (Number(b.aantal) || 0), 0)
-        }))
-        .filter(s => s.count > 0);
+      const activeSessions = getDynamicBorrelSessions(scopedBeers).filter(s => s.count > 0);
 
       const phaseCounts = {};
       scopedBeers.forEach(b => {
-        const f = String(b.drinkfase || b.fase || '').trim();
+        const f = getEffectiveBeerPhase(b);
         if (!f) return;
         phaseCounts[f] = (phaseCounts[f] || 0) + (Number(b.aantal) || 0);
       });
@@ -1017,11 +1109,14 @@
         { title: '', options: [{ val: '', label: 'Alle drinkfasen', count: totalStuks }] }
       ];
       if (activeSessions.length > 0) {
-        faseGroups.push({ title: 'Geplande borrels', options: activeSessions });
+        faseGroups.push({
+          title: 'Geplande borrels',
+          options: activeSessions.map(s => ({ val: s.val, label: s.label, count: s.count }))
+        });
       }
       if (ipaPhases.length > 0) {
         faseGroups.push({
-          title: 'IPA / Koel (chronologisch)',
+          title: 'IPA / Koel (vanaf vandaag)',
           options: ipaPhases.map(p => ({ val: p, label: p, count: phaseCounts[p] }))
         });
       }
@@ -1179,7 +1274,7 @@
         .map((b, idx) => ({ b, idx }))
         .filter(({ b }) => {
           const brouwer = String(b.brouwer || b.brouwerij || '').trim();
-          const faseStr = String(b.drinkfase || b.fase || '').trim();
+          const faseStr = getEffectiveBeerPhase(b);
           if (faseVal) {
             if (faseVal.startsWith('session:')) {
               if (getPlannedSessionKey(b) !== faseVal) return false;
@@ -1206,7 +1301,7 @@
           if (state.onlyNu && !isDrinkNowBeer(b)) return false;
 
           if (q) {
-            const hay = `${brouwer} ${b.bier} ${b.stijl} ${b.jaar} ${b.omschrijving} ${b.beschrijving} ${b.optimaal} ${b.status}`.toLowerCase();
+            const hay = `${brouwer} ${b.bier} ${b.stijl} ${b.jaar} ${b.uitersteDatum || ''} ${faseStr} ${b.omschrijving} ${b.beschrijving} ${b.optimaal} ${b.status}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1219,8 +1314,8 @@
             const py = getProductionSortKey(y.b);
             if (px !== py) return px - py;
           }
-          const ox = getPhaseSortOrder(x.b.drinkfase || x.b.fase);
-          const oy = getPhaseSortOrder(y.b.drinkfase || y.b.fase);
+          const ox = getPhaseSortOrder(getEffectiveBeerPhase(x.b));
+          const oy = getPhaseSortOrder(getEffectiveBeerPhase(y.b));
           if (ox !== oy) return ox - oy;
           return x.idx - y.idx;
         })
@@ -1246,22 +1341,21 @@
         const styleCls = getCardStyleClass(b);
         const nu = isDrinkNowBeer(b);
         const sess = getPlannedSessionKey(b);
+        const effectivePhase = getEffectiveBeerPhase(b);
         const brouwer = b.brouwer || b.brouwerij || '';
         const idStr = String(b.id || (brouwer + '_' + (b.bier || '') + '_' + (b.formaat || '') + '_' + (b.rij || cardIdx)));
         const isExpanded = state.expandedBeerIds.includes(idStr);
 
-        const sessBadge = sess === 'session:kerst1'
-          ? '<span class="badge session-badge">🎄 1e Kerstdag</span>'
-          : sess === 'session:kerst2'
-          ? '<span class="badge session-badge">🎄 2e Kerstdag</span>'
-          : sess === 'session:nieuwjaar'
-          ? '<span class="badge session-badge">🥂 Nieuwjaar</span>'
+        const sessName = sess ? normalizeSessionLabel(b.status) : '';
+        const sessBadge = sess
+          ? `<span class="badge session-badge">${getSessionIcon(sessName)} ${esc(sessName)}</span>`
           : '';
         const ratingBadge = b.untappd && b.untappd !== 'NA⭐'
           ? `<span class="badge rating-badge">${esc(b.untappd)}</span>`
           : '';
 
         const extraDetails = [
+          b.uitersteDatum ? `<strong>Uiterste drinkdatum:</strong> ${esc(b.uitersteDatum)}` : '',
           b.optimaal ? `<strong>Drinkmoment:</strong> ${esc(b.optimaal)}` : '',
           (b.omschrijving || b.beschrijving) ? esc(b.omschrijving || b.beschrijving) : '',
           (b.reden || b.onderbouwing) ? esc(b.reden || b.onderbouwing) : '',
@@ -1288,7 +1382,7 @@
             <div class="beer-title">${esc(b.bier)}</div>
             <div class="brewery">${esc(brouwer)}${b.jaar ? ` · ${esc(b.jaar)}` : ''}</div>
             <div class="meta">${esc(compressBeerStyle(b.stijl))} — <strong>${Number(b.aantal) || 0}</strong> stuk(s)</div>
-            <div class="note">${esc(b.drinkfase || b.fase || '')}</div>
+            <div class="note">${esc(effectivePhase)}${b.uitersteDatum ? ` · uiterlijk ${esc(b.uitersteDatum)}` : ''}</div>
             ${detailsHtml}
             <div class="card-footer">
               <span class="note">${esc(b.status || '')}</span>
@@ -1302,10 +1396,26 @@
       }).join('');
     }
 
-    function setTastingTheme(theme, btn) {
+    function renderTastingThemeStrip() {
+      const strip = document.getElementById('tastingThemeStrip');
+      if (!strip) return;
+      const sessions = getDynamicBorrelSessions(getActiveBeers());
+      const themes = [
+        { id: 'custom', label: '🎛️ Eigen keuze' },
+        ...sessions.map(s => ({ id: s.val, label: s.label })),
+        { id: 'ipa_vers', label: '⚡ IPA Versheidsronde' },
+        { id: 'vat_zwaar', label: '🛢️ Vat & Zwaar' }
+      ];
+      if (!themes.some(t => t.id === state.tastingTheme)) {
+        state.tastingTheme = 'custom';
+      }
+      strip.innerHTML = themes.map(t => `
+        <button type="button" class="chip ${state.tastingTheme === t.id ? 'active' : ''}" onclick="setTastingTheme('${esc(t.id)}')">${esc(t.label)}</button>
+      `).join('');
+    }
+
+    function setTastingTheme(theme) {
       state.tastingTheme = theme;
-      document.querySelectorAll('#tab-proeverij .chip').forEach(c => c.classList.remove('active'));
-      if (btn) btn.classList.add('active');
       buildTasting();
     }
 
@@ -1353,7 +1463,8 @@
             { val: '4', label: '4 bieren' },
             { val: '5', label: '5 bieren' },
             { val: '6', label: '6 bieren' },
-            { val: '8', label: '8 bieren' }
+            { val: '8', label: '8 bieren' },
+            { val: '10', label: '10 bieren' }
           ]
         }
       ]);
@@ -1361,20 +1472,18 @@
 
     function buildTasting() {
       const active = getActiveBeers();
+      renderTastingThemeStrip();
       syncTastingDropdowns(active);
 
       const br = document.getElementById('tastingBrouwer').value;
       const fmt = document.getElementById('tastingFormaat').value;
       const mode = document.getElementById('tastingOnlyNu').value;
       const count = Number(document.getElementById('tastingCount').value) || 4;
+      const isSessionTheme = state.tastingTheme.startsWith('session:');
 
       let pool = [...active];
-      if (state.tastingTheme === 'kerst1') {
-        pool = pool.filter(b => getPlannedSessionKey(b) === 'session:kerst1');
-      } else if (state.tastingTheme === 'kerst2') {
-        pool = pool.filter(b => getPlannedSessionKey(b) === 'session:kerst2');
-      } else if (state.tastingTheme === 'nieuwjaar') {
-        pool = pool.filter(b => getPlannedSessionKey(b) === 'session:nieuwjaar');
+      if (isSessionTheme) {
+        pool = pool.filter(b => getPlannedSessionKey(b) === state.tastingTheme);
       } else if (state.tastingTheme === 'ipa_vers') {
         pool = pool.filter(b => getBeerLocation(b) === 'koelkast');
       } else if (state.tastingTheme === 'vat_zwaar') {
@@ -1383,11 +1492,23 @@
 
       if (br) pool = pool.filter(b => (b.brouwer || b.brouwerij) === br);
       if (fmt) pool = pool.filter(b => b.formaat === fmt);
-      if (mode === 'only_nu' && !state.tastingTheme.startsWith('kerst') && state.tastingTheme !== 'nieuwjaar') {
+      if (mode === 'only_nu' && !isSessionTheme) {
         pool = pool.filter(b => isDrinkNowBeer(b));
       }
 
-      if (state.tastingTheme === 'ipa_vers') {
+      if (isSessionTheme) {
+        const sessionObj = getDynamicBorrelSessions(active).find(s => s.val === state.tastingTheme);
+        const planRows = sessionObj ? sessionObj.planRows : [];
+        pool.sort((a, b) => {
+          const ia = planRows.findIndex(p => String(a.bier || '').toLowerCase().includes(String(p.bier || '').toLowerCase().slice(0, 12)));
+          const ib = planRows.findIndex(p => String(b.bier || '').toLowerCase().includes(String(p.bier || '').toLowerCase().slice(0, 12)));
+          if (ia !== -1 && ib !== -1 && ia !== ib) return ia - ib;
+          const la = getBeerLocation(a) === 'koelkast' ? 0 : 1;
+          const lb = getBeerLocation(b) === 'koelkast' ? 0 : 1;
+          if (la !== lb) return la - lb;
+          return parseAbvNumber(a.abv) - parseAbvNumber(b.abv);
+        });
+      } else if (state.tastingTheme === 'ipa_vers') {
         pool.sort((a, b) => {
           const pa = getProductionSortKey(a);
           const pb = getProductionSortKey(b);
@@ -1397,9 +1518,8 @@
       } else {
         pool.sort((a, b) => parseAbvNumber(a.abv) - parseAbvNumber(b.abv));
       }
-      const selection = state.tastingTheme.startsWith('kerst') || state.tastingTheme === 'nieuwjaar'
-        ? pool
-        : pool.slice(0, count);
+
+      const selection = isSessionTheme ? pool : pool.slice(0, count);
 
       const out = document.getElementById('tastingResult');
       if (!selection.length) {
@@ -1416,7 +1536,7 @@
           </div>
           <div class="beer-title">${esc(b.bier)}</div>
           <div class="brewery">${esc(b.brouwer || b.brouwerij)}</div>
-          <div class="note">${esc(b.drinkfase || b.fase || '')} · ${esc(b.bewaring || '')}</div>
+          <div class="note">${esc(getEffectiveBeerPhase(b))} · ${esc(b.bewaring || '')}</div>
         </article>
       `).join('');
     }
@@ -1477,19 +1597,24 @@
       const brouwer = prompt('Brouwerij:', 'Onbekend') || 'Onbekend';
       const formaat = prompt('Formaat (bijv. 33 cl, 44 cl, 75 cl):', '44 cl') || '44 cl';
       const abv = prompt('ABV (bijv. 8,0%):', '8,0%') || '8,0%';
-      const isIpa = confirm("OK = IPA / Koelkast (IPA 2: Vers)\nAnnuleren = Kelder (Kelder 2: Korte termijn)");
+      const isIpa = confirm("OK = IPA / Koelkast\nAnnuleren = Kelder (Kelder 2: Korte termijn)");
       const aantal = Math.max(1, parseInt(prompt('Aantal:', '1') || '1', 10));
+
+      const vandaag = getFloatingToday();
+      const endD = addMonthsLocal(vandaag, isIpa ? 5 : 12);
+      const uitersteStr = endD.toISOString().slice(0, 10);
 
       state.beers.push({
         id: 'custom_' + Date.now(),
         bronTab: isIpa ? "Koelkast IPA's" : 'Bierkelder Overzicht',
-        drinkfase: isIpa ? "IPA 2: Vers (dec '26 – jan '27)" : 'Kelder 2: Korte termijn (2027)',
-        optimaal: isIpa ? 'Dec 2026 – jan 2027' : '2027',
+        drinkfase: isIpa ? 'IPA 3: 3-5 mnd' : 'Kelder 2: Korte termijn (2027)',
+        uitersteDatum: isIpa ? uitersteStr : '',
+        optimaal: isIpa ? `tot ${uitersteStr}` : '2027',
         status: isIpa ? 'Koelkastvoorraad' : 'Keldervoorraad',
         brouwer,
         brouwerij: brouwer,
         bier,
-        jaar: String(new Date().getFullYear()),
+        jaar: vandaag.toISOString().slice(0, 10),
         stijl: isIpa ? 'NEIPA' : 'Speciaalbier',
         aantal,
         formaat,
@@ -1516,7 +1641,8 @@
     function saveLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         beers: state.beers,
-        consumedLog: state.consumedLog
+        consumedLog: state.consumedLog,
+        borrelPlanning: state.borrelPlanning
       }));
     }
 
@@ -1525,6 +1651,7 @@
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         if (Array.isArray(raw.beers)) state.beers = raw.beers;
         if (Array.isArray(raw.consumedLog)) state.consumedLog = raw.consumedLog;
+        if (Array.isArray(raw.borrelPlanning)) state.borrelPlanning = raw.borrelPlanning;
       } catch (_) {}
     }
 
@@ -1544,17 +1671,27 @@
       try {
         const res = await fetch(state.scriptUrl);
         const data = await res.json();
-        if (data.ok && Array.isArray(data.beers)) {
-          state.beers = data.beers;
-          if (Array.isArray(data.consumedLog)) {
-            state.consumedLog = data.consumedLog;
-          }
+        const beersList = Array.isArray(data.beers)
+          ? data.beers
+          : (data.data && Array.isArray(data.data.beers) ? data.data.beers : null);
+        if (data.ok && beersList) {
+          state.beers = beersList;
+          const logsList = Array.isArray(data.consumedLog)
+            ? data.consumedLog
+            : (data.data && Array.isArray(data.data.consumedLog) ? data.data.consumedLog : null);
+          if (logsList) state.consumedLog = logsList;
+
+          const planList = Array.isArray(data.borrelPlanning)
+            ? data.borrelPlanning
+            : (data.data && Array.isArray(data.data.borrelPlanning) ? data.data.borrelPlanning : null);
+          if (planList) state.borrelPlanning = planList;
+
           saveLocal();
           renderBeers();
           buildTasting();
           renderLogs();
           document.getElementById('syncStatusText').textContent =
-            `Gesynchroniseerd (${data.beers.length} edities, ${state.consumedLog.length} logs) om ${new Date().toLocaleTimeString('nl-NL')}.`;
+            `Gesynchroniseerd (${state.beers.length} edities, ${state.consumedLog.length} logs) om ${new Date().toLocaleTimeString('nl-NL')}.`;
         } else {
           document.getElementById('syncStatusText').textContent =
             'Ongeldig antwoord van sheet: ' + (data.error || 'onbekende fout');
