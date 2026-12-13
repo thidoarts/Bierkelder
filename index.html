@@ -795,6 +795,22 @@
       toggleBeerKey(key);
     });
 
+    // Event delegation voor alle custom dropdown opties (voorkomt quote-fouten bij o.a. Kelder 1)
+    document.addEventListener('click', function (e) {
+      const optBtn = e.target.closest('.cs-opt');
+      if (optBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const key = optBtn.getAttribute('data-cs-key') || '';
+        const val = optBtn.getAttribute('data-cs-val') || '';
+        chooseCustomOption(key, val);
+        return;
+      }
+      if (!e.target.closest('.cs-wrap')) {
+        closeAllCustomSelects();
+      }
+    });
+
     function compressBeerStyle(rawStyle) {
       let s = String(rawStyle || '').trim();
       if (!s) return 'Speciaalbier';
@@ -912,10 +928,17 @@
     }
 
     function getSessionSlug(label) {
-      return normalizeSessionLabel(label)
+      const clean = normalizeSessionLabel(label)
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '_')
-        .replace(/^_|_$/g, '');
+        .replace(/[()]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!clean) return '';
+      if (clean.includes('1e kerstdag')) return '1e_kerstdag_2026';
+      if (clean.includes('2e kerstdag')) return '2e_kerstdag_2026';
+      if (clean.includes('nieuwjaarsnacht')) return 'nieuwjaarsnachtborrel_31_dec_2026';
+      if (clean.includes('nieuwjaarsborrel')) return 'nieuwjaarsborrel_27_jan_2027';
+      return clean.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
     }
 
     function getSessionIcon(label) {
@@ -933,7 +956,7 @@
     function getDynamicBorrelSessions(scopedBeers) {
       const map = new Map();
 
-      const ensureSession = (rawName) => {
+      const ensureSession = (rawName, preferFullName = false) => {
         const clean = normalizeSessionLabel(rawName);
         if (!clean) return null;
         const slug = getSessionSlug(clean);
@@ -947,13 +970,17 @@
             count: 0,
             planRows: []
           });
+        } else if (preferFullName && clean.length > map.get(slug).name.length) {
+          const entry = map.get(slug);
+          entry.name = clean;
+          entry.label = `${getSessionIcon(clean)} ${clean}`;
         }
         return map.get(slug);
       };
 
       if (Array.isArray(state.borrelPlanning)) {
         state.borrelPlanning.forEach(p => {
-          const entry = ensureSession(p.sessie);
+          const entry = ensureSession(p.sessie, true);
           if (entry) entry.planRows.push(p);
         });
       }
@@ -961,7 +988,7 @@
       scopedBeers.forEach(b => {
         const st = String(b.status || '').trim();
         if (!/^ingepland\s*:/i.test(st)) return;
-        const entry = ensureSession(st);
+        const entry = ensureSession(st, false);
         if (entry) {
           entry.count += (Number(b.aantal) || 0);
         }
@@ -1011,8 +1038,7 @@
       wrap.classList.toggle('open', willOpen);
     }
 
-    function chooseCustomOption(key, encodedVal) {
-      const val = decodeURIComponent(encodedVal);
+    function chooseCustomOption(key, val) {
       closeAllCustomSelects();
       if (key === 'fase') {
         document.getElementById('faseFilter').value = val;
@@ -1037,12 +1063,6 @@
         buildTasting();
       }
     }
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.cs-wrap')) {
-        closeAllCustomSelects();
-      }
-    });
 
     function renderCustomMenu(key, hiddenInputId, defaultLabel, groups) {
       const hiddenEl = document.getElementById(hiddenInputId);
@@ -1079,7 +1099,7 @@
             ? `<span class="cs-opt-count">${esc(opt.count)}</span>`
             : '';
           html += `
-            <button type="button" class="cs-opt ${isSel ? 'selected' : ''}" onclick="chooseCustomOption('${esc(key)}', '${encodeURIComponent(opt.val)}')">
+            <button type="button" class="cs-opt ${isSel ? 'selected' : ''}" data-cs-key="${esc(key)}" data-cs-val="${esc(opt.val)}">
               <span class="cs-opt-text">${esc(opt.label)}</span>
               ${countHtml}
             </button>
@@ -1363,7 +1383,8 @@
         const idStr = String(b.id || (brouwer + '_' + (b.bier || '') + '_' + (b.formaat || '') + '_' + (b.rij || cardIdx)));
         const isExpanded = state.expandedBeerIds.includes(idStr);
 
-        const sessName = sess ? normalizeSessionLabel(b.status) : '';
+        const sessObj = sess ? getDynamicBorrelSessions(scoped).find(s => s.val === sess) : null;
+        const sessName = sessObj ? sessObj.name : (sess ? normalizeSessionLabel(b.status) : '');
         const sessBadge = sess
           ? `<span class="badge session-badge">${getSessionIcon(sessName)} ${esc(sessName)}</span>`
           : '';
