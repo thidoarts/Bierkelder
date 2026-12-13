@@ -705,6 +705,14 @@
       }[c]));
     }
 
+    function normalizePhaseKey(label) {
+      return String(label || '')
+        .replace(/[’‘`´]/g, "'")
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
     function getFloatingToday() {
       const d = new Date();
       d.setHours(0, 0, 0, 0);
@@ -746,7 +754,7 @@
 
     /**
      * Floating vandaag: berekent telkens op het moment van aanroepen van de app
-     * de fase-indeling op basis van 'vandaag' + 1 / 3 / 5 / 6 mnd (zonder maandnamen).
+     * de fase-indeling op basis van 'vandaag' + 1 / 3 / 5 mnd (alles > +5 mnd is IPA 4: 6+mnd).
      */
     function getEffectiveBeerPhase(b) {
       const rawFase = String(b.drinkfase || b.fase || '').trim();
@@ -755,22 +763,17 @@
       }
       const deadline = getBeerDeadlineDate(b);
       if (!deadline) {
-        if (/^ipa\s*\d+:\s*(komende mnd|1-3 mnd|3-5 mnd|5-6 mnd|6\+ mnd)/i.test(rawFase)) {
-          return rawFase;
-        }
         return 'IPA 1: Komende mnd';
       }
       const vandaag = getFloatingToday();
       const d1 = addMonthsLocal(vandaag, 1);
       const d3 = addMonthsLocal(vandaag, 3);
       const d5 = addMonthsLocal(vandaag, 5);
-      const d6 = addMonthsLocal(vandaag, 6);
 
       if (deadline <= d1) return 'IPA 1: Komende mnd';
       if (deadline <= d3) return 'IPA 2: 1-3 mnd';
       if (deadline <= d5) return 'IPA 3: 3-5 mnd';
-      if (deadline <= d6) return 'IPA 4: 5-6 mnd';
-      return 'IPA 5: 6+ mnd';
+      return 'IPA 4: 6+mnd';
     }
 
     function toggleBeerKey(key) {
@@ -844,7 +847,7 @@
 
     function isDrinkNowBeer(b) {
       if (typeof b.priorityNu === 'boolean') return b.priorityNu;
-      const fase = getEffectiveBeerPhase(b).toLowerCase();
+      const fase = normalizePhaseKey(getEffectiveBeerPhase(b));
       const opt = String(b.optimaal || '').toLowerCase();
       const rdn = String(b.reden || b.onderbouwing || '').toLowerCase();
       return (
@@ -975,7 +978,7 @@
     }
 
     function getPhaseSortOrder(faseLabel) {
-      const f = String(faseLabel || '').toLowerCase();
+      const f = normalizePhaseKey(faseLabel);
       const ipaMatch = f.match(/^ipa\s*(\d+)/);
       if (ipaMatch) return 10 + parseInt(ipaMatch[1], 10);
       const koelMatch = f.match(/^koel.*?(\d+)/);
@@ -1050,8 +1053,12 @@
 
       const allOptions = groups.flatMap(g => g.options);
       let currentVal = hiddenEl.value;
-      if (!allOptions.some(o => o.val === currentVal)) {
+      const matchedOpt = allOptions.find(o => o.val === currentVal || (key === 'fase' && currentVal && normalizePhaseKey(o.val) === normalizePhaseKey(currentVal)));
+      if (!matchedOpt) {
         currentVal = allOptions.length > 0 ? allOptions[0].val : '';
+        hiddenEl.value = currentVal;
+      } else {
+        currentVal = matchedOpt.val;
         hiddenEl.value = currentVal;
       }
 
@@ -1086,24 +1093,28 @@
       const totalStuks = scopedBeers.reduce((s, b) => s + (Number(b.aantal) || 0), 0);
       const activeSessions = getDynamicBorrelSessions(scopedBeers).filter(s => s.count > 0);
 
-      const phaseCounts = {};
+      const phaseMap = new Map();
       scopedBeers.forEach(b => {
         const f = getEffectiveBeerPhase(b);
         if (!f) return;
-        phaseCounts[f] = (phaseCounts[f] || 0) + (Number(b.aantal) || 0);
+        const normKey = normalizePhaseKey(f);
+        if (!phaseMap.has(normKey)) {
+          phaseMap.set(normKey, { label: f.replace(/[’‘`´]/g, "'"), count: 0 });
+        }
+        phaseMap.get(normKey).count += (Number(b.aantal) || 0);
       });
 
-      const sortedPhases = Object.keys(phaseCounts)
-        .filter(f => phaseCounts[f] > 0)
+      const sortedPhases = Array.from(phaseMap.values())
+        .filter(p => p.count > 0)
         .sort((a, b) => {
-          const oa = getPhaseSortOrder(a);
-          const ob = getPhaseSortOrder(b);
+          const oa = getPhaseSortOrder(a.label);
+          const ob = getPhaseSortOrder(b.label);
           if (oa !== ob) return oa - ob;
-          return a.localeCompare(b, 'nl');
+          return a.label.localeCompare(b.label, 'nl');
         });
 
-      const ipaPhases = sortedPhases.filter(p => /^ipa |^koel /i.test(p));
-      const cellarPhases = sortedPhases.filter(p => !/^ipa |^koel /i.test(p));
+      const ipaPhases = sortedPhases.filter(p => /^ipa |^koel /i.test(p.label));
+      const cellarPhases = sortedPhases.filter(p => !/^ipa |^koel /i.test(p.label));
 
       const faseGroups = [
         { title: '', options: [{ val: '', label: 'Alle drinkfasen', count: totalStuks }] }
@@ -1117,13 +1128,13 @@
       if (ipaPhases.length > 0) {
         faseGroups.push({
           title: 'IPA / Koel (vanaf vandaag)',
-          options: ipaPhases.map(p => ({ val: p, label: p, count: phaseCounts[p] }))
+          options: ipaPhases.map(p => ({ val: p.label, label: p.label, count: p.count }))
         });
       }
       if (cellarPhases.length > 0) {
         faseGroups.push({
           title: 'Kelder (chronologisch)',
-          options: cellarPhases.map(p => ({ val: p, label: p, count: phaseCounts[p] }))
+          options: cellarPhases.map(p => ({ val: p.label, label: p.label, count: p.count }))
         });
       }
       renderCustomMenu('fase', 'faseFilter', 'Alle drinkfasen', faseGroups);
@@ -1278,8 +1289,14 @@
           if (faseVal) {
             if (faseVal.startsWith('session:')) {
               if (getPlannedSessionKey(b) !== faseVal) return false;
-            } else if (faseStr !== faseVal) {
-              return false;
+            } else {
+              const normTarget = normalizePhaseKey(faseVal);
+              const normActual = normalizePhaseKey(faseStr);
+              if (normTarget.startsWith('kelder 1')) {
+                if (!normActual.startsWith('kelder 1')) return false;
+              } else if (normActual !== normTarget) {
+                return false;
+              }
             }
           }
           if (stijlVal && compressBeerStyle(b.stijl) !== stijlVal) return false;
