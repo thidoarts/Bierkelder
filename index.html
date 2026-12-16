@@ -890,11 +890,22 @@
 
     <section id="tab-logboek" class="hidden">
       <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
           <h3 style="font-size: 0.95rem;">Verbruikt &amp; Proeflogboek</h3>
           <span class="note" id="logCountInfo"></span>
         </div>
+        <div class="search-row" style="margin-bottom:8px;">
+          <input type="search" id="logSearchInput" placeholder="Zoek bier, brouwerij, stijl of datum..." oninput="resetAndRenderLogs()" />
+          <button type="button" class="small hidden" id="logResetBtn" onclick="resetLogFilters()">✕ Wis</button>
+        </div>
+        <div class="chip-strip scroll-mobile" id="logScoreStrip" style="margin-bottom:10px;">
+          <button type="button" class="chip active" data-minscore="0" onclick="setLogMinScore(0)">Alles</button>
+          <button type="button" class="chip" data-minscore="3.5" onclick="setLogMinScore(3.5)">3,5⭐+</button>
+          <button type="button" class="chip" data-minscore="4" onclick="setLogMinScore(4)">4,0⭐+</button>
+          <button type="button" class="chip" data-minscore="4.5" onclick="setLogMinScore(4.5)">4,5⭐+</button>
+        </div>
         <div id="logCardsList"></div>
+        <div id="logLoadMoreWrap" style="text-align:center; margin-top:10px;"></div>
       </div>
     </section>
 
@@ -936,7 +947,9 @@
       excludePlanned: false,
       tastingTheme: 'custom',
       mobileFiltersOpen: false,
-      expandedBeerIds: []
+      expandedBeerIds: [],
+      logMinScore: 0,
+      logVisibleLimit: 50
     };
 
     const ABV_RANGES = [
@@ -1880,14 +1893,75 @@
       `).join('');
     }
 
+    function resetAndRenderLogs() {
+      state.logVisibleLimit = 50;
+      renderLogs();
+    }
+
+    function setLogMinScore(score) {
+      state.logMinScore = score;
+      state.logVisibleLimit = 50;
+      document.querySelectorAll('#logScoreStrip .chip').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.minscore) === Number(score));
+      });
+      renderLogs();
+    }
+
+    function resetLogFilters() {
+      const inp = document.getElementById('logSearchInput');
+      if (inp) inp.value = '';
+      setLogMinScore(0);
+    }
+
+    function loadMoreLogs() {
+      state.logVisibleLimit = (state.logVisibleLimit || 50) + 50;
+      renderLogs();
+    }
+
     function renderLogs() {
       const listEl = document.getElementById('logCardsList');
-      document.getElementById('logCountInfo').textContent = `${state.consumedLog.length} vermeldingen`;
-      if (!state.consumedLog.length) {
-        listEl.innerHTML = '<p class="note">Nog geen verbruikte bieren gelogd.</p>';
+      const countEl = document.getElementById('logCountInfo');
+      const moreWrap = document.getElementById('logLoadMoreWrap');
+      const resetBtn = document.getElementById('logResetBtn');
+      const searchEl = document.getElementById('logSearchInput');
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const minScore = Number(state.logMinScore) || 0;
+
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', !q && minScore === 0);
+      }
+
+      const filtered = state.consumedLog.filter(l => {
+        const rawScore = l.sterren ?? l.score;
+        const scoreNum = rawScore !== null && rawScore !== undefined && String(rawScore).trim() !== ''
+          ? parseFloat(String(rawScore).replace(',', '.'))
+          : NaN;
+        if (minScore > 0 && (isNaN(scoreNum) || scoreNum < minScore)) return false;
+
+        if (q) {
+          const hay = `${l.bier || l.biernaam || ''} ${l.brouwer || l.brouwerij || ''} ${l.datum || l.date || ''} ${l.notitie || l.proefnotitie || ''} ${l.abv || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const total = state.consumedLog.length;
+      if (q || minScore > 0) {
+        countEl.textContent = `${filtered.length} van ${total} vermeldingen`;
+      } else {
+        countEl.textContent = `${total} vermeldingen`;
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<p class="note">Geen check-ins gevonden voor deze zoekopdracht.</p>';
+        if (moreWrap) moreWrap.innerHTML = '';
         return;
       }
-      listEl.innerHTML = state.consumedLog.map(l => {
+
+      const limit = state.logVisibleLimit || 50;
+      const visible = filtered.slice(0, limit);
+
+      listEl.innerHTML = visible.map(l => {
         const note = String(l.notitie || l.proefnotitie || '').trim();
         const isUntappd = note.toLowerCase().includes('untappd');
         return `
@@ -1905,6 +1979,15 @@
           </div>
         `;
       }).join('');
+
+      if (moreWrap) {
+        const remaining = filtered.length - visible.length;
+        if (remaining > 0) {
+          moreWrap.innerHTML = `<button type="button" class="small" onclick="loadMoreLogs()">Laad meer (${Math.min(50, remaining)} van ${remaining} over)</button>`;
+        } else {
+          moreWrap.innerHTML = '';
+        }
+      }
     }
 
     function unplanBeer(id) {
