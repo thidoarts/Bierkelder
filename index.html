@@ -1722,8 +1722,7 @@
             <div class="meta">${esc(compressBeerStyle(b.stijl))} — <strong>${Number(b.aantal) || 0}</strong> stuk(s)</div>
             <div class="note">${esc(effectivePhase)}${b.uitersteDatum ? ` · uiterlijk ${esc(b.uitersteDatum)}` : ''}</div>
             ${detailsHtml}
-            <div class="card-footer">
-              <span class="note">${esc(b.status || '')}</span>
+            <div class="card-footer" style="justify-content:flex-end;">
               <div style="display:flex; gap:5px; flex-shrink:0; flex-wrap:wrap;">
                 ${sess ? `<button type="button" class="small" title="Haal uit geplande lijst" onclick="unplanBeer('${esc(idStr)}')">↩ Uit lijst</button>` : ''}
                 <button type="button" class="small" onclick="adjustQty('${esc(idStr)}', -1)">-1</button>
