@@ -685,29 +685,44 @@
         </p>
 
         <div class="photo-slots">
-          <label class="photo-slot" id="slotBox0">
-            <input type="file" id="photoInput0" accept="image/*" class="hidden" onchange="handleBeerPhotoSelect(0, this)" />
-            <div id="slotPreview0">
-              <div class="photo-slot-title">📷 Foto 1 · Voorkant</div>
-              <div class="photo-slot-sub">Camera of camerarol · Brouwerij &amp; naam</div>
+          <div class="photo-slot" id="slotBox0" style="cursor:default;">
+            <input type="file" id="photoCam0" accept="image/*" capture="environment" class="hidden" onchange="handleBeerPhotoSelect(0, this)" />
+            <input type="file" id="photoRoll0" accept="image/*" class="hidden" onchange="handleBeerPhotoSelect(0, this)" />
+            <div id="slotPreview0" style="width:100%;">
+              <div class="photo-slot-title">Foto 1 · Voorkant</div>
+              <div class="photo-slot-sub" style="margin-bottom:7px;">Brouwerij &amp; biernaam</div>
+              <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="small primary" onclick="document.getElementById('photoCam0').click()">📷 Camera</button>
+                <button type="button" class="small" onclick="document.getElementById('photoRoll0').click()">🖼️ Fotorol</button>
+              </div>
             </div>
-          </label>
+          </div>
 
-          <label class="photo-slot" id="slotBox1">
-            <input type="file" id="photoInput1" accept="image/*" class="hidden" onchange="handleBeerPhotoSelect(1, this)" />
-            <div id="slotPreview1">
-              <div class="photo-slot-title">📷 Foto 2 · Achterkant</div>
-              <div class="photo-slot-sub">Camera of camerarol · ABV % &amp; stijl</div>
+          <div class="photo-slot" id="slotBox1" style="cursor:default;">
+            <input type="file" id="photoCam1" accept="image/*" capture="environment" class="hidden" onchange="handleBeerPhotoSelect(1, this)" />
+            <input type="file" id="photoRoll1" accept="image/*" class="hidden" onchange="handleBeerPhotoSelect(1, this)" />
+            <div id="slotPreview1" style="width:100%;">
+              <div class="photo-slot-title">Foto 2 · Achterkant</div>
+              <div class="photo-slot-sub" style="margin-bottom:7px;">ABV %, hoppen &amp; stijl</div>
+              <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="small primary" onclick="document.getElementById('photoCam1').click()">📷 Camera</button>
+                <button type="button" class="small" onclick="document.getElementById('photoRoll1').click()">🖼️ Fotorol</button>
+              </div>
             </div>
-          </label>
+          </div>
 
-          <label class="photo-slot" id="slotBox2">
-            <input type="file" id="photoInput2" accept="image/*" class="hidden" onchange="handleBeerPhotoSelect(2, this)" />
-            <div id="slotPreview2">
-              <div class="photo-slot-title">📷 Foto 3 · Bodem / THT</div>
-              <div class="photo-slot-sub">Camera of camerarol · Canned / THT</div>
+          <div class="photo-slot" id="slotBox2" style="cursor:default;">
+            <input type="file" id="photoCam2" accept="image/*" capture="environment" class="hidden" onchange="handleBeerPhotoSelect(2, this)" />
+            <input type="file" id="photoRoll2" accept="image/*" class="hidden" onchange="handleBeerPhotoSelect(2, this)" />
+            <div id="slotPreview2" style="width:100%;">
+              <div class="photo-slot-title">Foto 3 · Bodem / THT</div>
+              <div class="photo-slot-sub" style="margin-bottom:7px;">Canned date / Best Before</div>
+              <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="small primary" onclick="document.getElementById('photoCam2').click()">📷 Camera</button>
+                <button type="button" class="small" onclick="document.getElementById('photoRoll2').click()">🖼️ Fotorol</button>
+              </div>
             </div>
-          </label>
+          </div>
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -2017,7 +2032,10 @@
         const labels = ['Voorkant', 'Achterkant', 'Bodem / THT'];
         previewEl.innerHTML = `
           <img src="${compressed.previewUrl}" alt="Foto ${slotIdx + 1}" />
-          <div class="photo-slot-sub" style="margin-top:4px; color:#a6f7c2;">✓ Foto ${slotIdx + 1} (${labels[slotIdx]})</div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; margin-top:5px;">
+            <span class="photo-slot-sub" style="color:#a6f7c2;">✓ Foto ${slotIdx + 1} (${labels[slotIdx]})</span>
+            <button type="button" class="small" style="padding:2px 6px; font-size:0.68rem;" onclick="clearBeerPhotoSlot(${slotIdx})">✕ Verwijder</button>
+          </div>
         `;
         const count = newBeerPhotos.filter(Boolean).length;
         document.getElementById('newBeerAiStatus').textContent =
@@ -2047,22 +2065,39 @@
       }
     }
 
-    function resetNewBeerForm() {
+    function clearBeerPhotoSlot(i) {
       const titles = [
-        ['📷 Foto 1 · Voorkant', 'Camera of camerarol · Brouwerij &amp; naam'],
-        ['📷 Foto 2 · Achterkant', 'Camera of camerarol · ABV % &amp; stijl'],
-        ['📷 Foto 3 · Bodem / THT', 'Camera of camerarol · Canned / THT']
+        ['Foto 1 · Voorkant', 'Brouwerij &amp; biernaam'],
+        ['Foto 2 · Achterkant', 'ABV %, hoppen &amp; stijl'],
+        ['Foto 3 · Bodem / THT', 'Canned date / Best Before']
       ];
+      newBeerPhotos[i] = null;
+      const camInp = document.getElementById('photoCam' + i);
+      const rollInp = document.getElementById('photoRoll' + i);
+      if (camInp) camInp.value = '';
+      if (rollInp) rollInp.value = '';
+      const box = document.getElementById('slotBox' + i);
+      if (box) box.classList.remove('has-img');
+      const prev = document.getElementById('slotPreview' + i);
+      if (prev) {
+        prev.innerHTML = `
+          <div class="photo-slot-title">${titles[i][0]}</div>
+          <div class="photo-slot-sub" style="margin-bottom:7px;">${titles[i][1]}</div>
+          <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="small primary" onclick="document.getElementById('photoCam${i}').click()">📷 Camera</button>
+            <button type="button" class="small" onclick="document.getElementById('photoRoll${i}').click()">🖼️ Fotorol</button>
+          </div>
+        `;
+      }
+      const count = newBeerPhotos.filter(Boolean).length;
+      document.getElementById('newBeerAiStatus').textContent = count > 0
+        ? `${count} foto('s) klaar. Klik op "Foto's uitlezen met AI".`
+        : 'Maak of kies minimaal 1 foto om te starten.';
+    }
+
+    function resetNewBeerForm() {
       for (let i = 0; i < 3; i++) {
-        newBeerPhotos[i] = null;
-        const inp = document.getElementById('photoInput' + i);
-        if (inp) inp.value = '';
-        const box = document.getElementById('slotBox' + i);
-        if (box) box.classList.remove('has-img');
-        const prev = document.getElementById('slotPreview' + i);
-        if (prev) {
-          prev.innerHTML = `<div class="photo-slot-title">${titles[i][0]}</div><div class="photo-slot-sub">${titles[i][1]}</div>`;
-        }
+        clearBeerPhotoSlot(i);
       }
       document.getElementById('nbBrouwer').value = '';
       document.getElementById('nbBier').value = '';
