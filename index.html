@@ -665,6 +665,7 @@
 
         <div class="chip-strip scroll-mobile">
           <button type="button" class="chip" id="onlyNuChip" onclick="toggleOnlyNu()">⚡ Nu op dronk <span id="nuChipCount">(0)</span></button>
+          <button type="button" class="chip" id="excludePlannedChip" onclick="toggleExcludePlanned()">🚫 Zonder ingepland <span id="plannedChipCount">(0)</span></button>
           <div id="abvChips" style="display:contents;"></div>
           <div id="formatChips" style="display:contents;"></div>
           <button type="button" class="chip hidden" id="resetFiltersChip" onclick="resetAllFilters()">✕ Wis</button>
@@ -932,6 +933,7 @@
       selectedAbvRanges: [],
       selectedFormats: [],
       onlyNu: false,
+      excludePlanned: false,
       tastingTheme: 'custom',
       mobileFiltersOpen: false,
       expandedBeerIds: []
@@ -1501,6 +1503,11 @@
       renderBeers();
     }
 
+    function toggleExcludePlanned() {
+      state.excludePlanned = !state.excludePlanned;
+      renderBeers();
+    }
+
     function toggleAbvRange(id) {
       const idx = state.selectedAbvRanges.indexOf(id);
       if (idx === -1) state.selectedAbvRanges.push(id);
@@ -1523,6 +1530,7 @@
       state.selectedAbvRanges = [];
       state.selectedFormats = [];
       state.onlyNu = false;
+      state.excludePlanned = false;
       renderBeers();
     }
 
@@ -1554,6 +1562,10 @@
       const nuCount = scopedBeers.filter(b => isDrinkNowBeer(b)).reduce((s, b) => s + (Number(b.aantal) || 0), 0);
       document.getElementById('nuChipCount').textContent = `(${nuCount})`;
       document.getElementById('onlyNuChip').classList.toggle('active-nu', state.onlyNu);
+
+      const plannedCount = scopedBeers.filter(b => Boolean(getPlannedSessionKey(b))).reduce((s, b) => s + (Number(b.aantal) || 0), 0);
+      document.getElementById('plannedChipCount').textContent = `(${plannedCount})`;
+      document.getElementById('excludePlannedChip').classList.toggle('active', state.excludePlanned);
     }
 
     function renderBeers() {
@@ -1574,7 +1586,8 @@
         (brouwerVal ? 1 : 0) +
         state.selectedAbvRanges.length +
         state.selectedFormats.length +
-        (state.onlyNu ? 1 : 0);
+        (state.onlyNu ? 1 : 0) +
+        (state.excludePlanned ? 1 : 0);
 
       const badgeEl = document.getElementById('activeFilterBadge');
       if (badgeEl) {
@@ -1619,6 +1632,7 @@
           }
 
           if (state.onlyNu && !isDrinkNowBeer(b)) return false;
+          if (state.excludePlanned && getPlannedSessionKey(b)) return false;
 
           if (q) {
             const hay = `${brouwer} ${b.bier} ${b.stijl} ${b.jaar} ${b.uitersteDatum || ''} ${faseStr} ${b.omschrijving} ${b.beschrijving} ${b.optimaal} ${b.status}`.toLowerCase();
@@ -1710,7 +1724,8 @@
             ${detailsHtml}
             <div class="card-footer">
               <span class="note">${esc(b.status || '')}</span>
-              <div style="display:flex; gap:5px; flex-shrink:0;">
+              <div style="display:flex; gap:5px; flex-shrink:0; flex-wrap:wrap;">
+                ${sess ? `<button type="button" class="small" title="Haal uit geplande lijst" onclick="unplanBeer('${esc(idStr)}')">↩ Uit lijst</button>` : ''}
                 <button type="button" class="small" onclick="adjustQty('${esc(idStr)}', -1)">-1</button>
                 <button type="button" class="small" onclick="adjustQty('${esc(idStr)}', 1)">+1</button>
               </div>
@@ -1891,6 +1906,17 @@
           </div>
         `;
       }).join('');
+    }
+
+    function unplanBeer(id) {
+      const item = state.beers.find(b => String(b.id) === String(id));
+      if (!item) return;
+      const defaultStatus = getBeerLocation(item) === 'koelkast' ? 'Koelkastvoorraad' : 'Keldervoorraad';
+      item.status = defaultStatus;
+      saveLocal();
+      renderBeers();
+      buildTasting();
+      pushToSheet(true);
     }
 
     function adjustQty(id, delta) {
