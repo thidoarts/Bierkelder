@@ -810,6 +810,11 @@
             <label for="nbOptimaal">Optimaal Drinkmoment</label>
             <input type="text" id="nbOptimaal" placeholder="nu / z.s.m. of 11-26 tot 05-27" />
           </div>
+
+          <div class="field-group">
+            <label for="nbUntappd">Untappd Score (gemiddeld)</label>
+            <input type="text" id="nbUntappd" placeholder="Bijv. 3,92⭐ of NA⭐" />
+          </div>
         </div>
 
         <div class="field-group" style="margin-top:8px;">
@@ -2108,6 +2113,7 @@
       document.getElementById('nbJaar').value = '';
       document.getElementById('nbTht').value = '';
       document.getElementById('nbOptimaal').value = '';
+      document.getElementById('nbUntappd').value = '';
       document.getElementById('nbOmschrijving').value = '';
       document.getElementById('nbReden').value = '';
       document.getElementById('newBeerAiStatus').textContent = 'Maak of kies minimaal 1 foto om te starten.';
@@ -2159,6 +2165,7 @@
         if (b.tht) document.getElementById('nbTht').value = b.tht;
         if (b.fase) document.getElementById('nbFase').value = b.fase;
         if (b.optimaal) document.getElementById('nbOptimaal').value = b.optimaal;
+        if (b.untappd) document.getElementById('nbUntappd').value = b.untappd;
         if (b.omschrijving) document.getElementById('nbOmschrijving').value = b.omschrijving;
         if (b.reden) document.getElementById('nbReden').value = b.reden;
         if (b.bewaring) document.getElementById('nbBewaring').value = b.bewaring;
@@ -2202,6 +2209,7 @@
         tht: document.getElementById('nbTht').value.trim(),
         fase: document.getElementById('nbFase').value.trim(),
         optimaal: document.getElementById('nbOptimaal').value.trim(),
+        untappd: document.getElementById('nbUntappd').value.trim(),
         omschrijving: document.getElementById('nbOmschrijving').value.trim(),
         reden: document.getElementById('nbReden').value.trim(),
         bewaring: document.getElementById('nbBewaring').value.trim()
