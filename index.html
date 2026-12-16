@@ -1931,7 +1931,25 @@
         resetBtn.classList.toggle('hidden', !q && minScore === 0);
       }
 
-      const filtered = state.consumedLog.filter(l => {
+      const getLogSortTs = (l) => {
+        const raw = String(l.datum || l.date || '').trim();
+        if (!raw) return 0;
+        const normalized = raw.includes('T') ? raw : raw.replace(' ', 'T');
+        const parsed = Date.parse(normalized);
+        if (!isNaN(parsed)) return parsed;
+        const m = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[ T](\d{1,2}):(\d{2}))?/);
+        if (m) {
+          return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0)).getTime();
+        }
+        return 0;
+      };
+
+      const sortedLogs = state.consumedLog
+        .map((l, idx) => ({ l, idx, ts: getLogSortTs(l) }))
+        .sort((a, b) => (b.ts - a.ts) || (a.idx - b.idx))
+        .map(x => x.l);
+
+      const filtered = sortedLogs.filter(l => {
         const rawScore = l.sterren ?? l.score;
         const scoreNum = rawScore !== null && rawScore !== undefined && String(rawScore).trim() !== ''
           ? parseFloat(String(rawScore).replace(',', '.'))
