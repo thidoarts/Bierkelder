@@ -716,6 +716,10 @@
         </div>
       </div>
 
+      <div class="panel hidden" id="alreadyCheckedInBanner" style="border-color: #e08a2d; background-image: linear-gradient(180deg, rgba(64, 34, 10, 0.88), rgba(34, 18, 6, 0.94));">
+        <div id="alreadyCheckedInText" style="font-size: 0.83rem; color: #ffd8ab; font-weight: 600;"></div>
+      </div>
+
       <div class="panel" id="newBeerFormPanel">
         <h3 style="font-size: 0.92rem; margin-bottom: 6px;">Controle &amp; Opslaan in Google Sheet</h3>
         <div class="form-grid-2">
@@ -744,12 +748,12 @@
 
           <div class="field-group">
             <label for="nbBrouwer">Brouwerij *</label>
-            <input type="text" id="nbBrouwer" placeholder="Bijv. Third Moon Brewing Co." />
+            <input type="text" id="nbBrouwer" placeholder="Bijv. Third Moon Brewing Co." oninput="checkAlreadyCheckedInWarning()" />
           </div>
 
           <div class="field-group">
             <label for="nbBier">Biernaam *</label>
-            <input type="text" id="nbBier" placeholder="Bijv. Blind Faith" />
+            <input type="text" id="nbBier" placeholder="Bijv. Blind Faith" oninput="checkAlreadyCheckedInWarning()" />
           </div>
 
           <div class="field-group">
@@ -1893,6 +1897,73 @@
     }
 
 
+
+    function normalizeBeerMatchStr(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/\b(brouwerij|brewing|brewery|beer|company|co|bv|nv|llc|inc|the)\b/g, ' ')
+        .replace(/\((?:19|20)\d{2}[^)]*\)/g, ' ')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+        .replace(/\s+/g, ' ');
+    }
+
+    function findPreviousCheckins(brouwer, bier) {
+      const targetBeer = normalizeBeerMatchStr(bier);
+      const targetBrew = normalizeBeerMatchStr(brouwer);
+      if (!targetBeer || targetBeer.length < 2) return [];
+      if (!Array.isArray(state.consumedLog)) return [];
+
+      return state.consumedLog.filter(l => {
+        const logBeer = normalizeBeerMatchStr(l.bier || l.biernaam || '');
+        const logBrew = normalizeBeerMatchStr(l.brouwer || l.brouwerij || '');
+        if (!logBeer) return false;
+
+        const beerExact = logBeer === targetBeer;
+        const beerContains = (targetBeer.length >= 4 && logBeer.includes(targetBeer)) ||
+                             (logBeer.length >= 4 && targetBeer.includes(logBeer));
+        if (!beerExact && !beerContains) return false;
+
+        if (!targetBrew || !logBrew) return beerExact;
+        const brewMatches = logBrew === targetBrew ||
+                            (targetBrew.length >= 4 && logBrew.includes(targetBrew)) ||
+                            (logBrew.length >= 4 && targetBrew.includes(logBrew));
+        return brewMatches;
+      });
+    }
+
+    function checkAlreadyCheckedInWarning() {
+      const banner = document.getElementById('alreadyCheckedInBanner');
+      const textEl = document.getElementById('alreadyCheckedInText');
+      if (!banner || !textEl) return;
+
+      const brouwer = document.getElementById('nbBrouwer').value.trim();
+      const bier = document.getElementById('nbBier').value.trim();
+      const matches = findPreviousCheckins(brouwer, bier);
+
+      if (matches.length === 0) {
+        banner.classList.add('hidden');
+        textEl.innerHTML = '';
+        return;
+      }
+
+      const itemsHtml = matches.slice(0, 5).map(m => {
+        const d = esc(m.datum || m.date || 'onbekende datum');
+        const br = esc(m.brouwer || m.brouwerij || '');
+        const bi = esc(m.bier || m.biernaam || '');
+        const sc = (m.sterren ?? m.score) !== null && (m.sterren ?? m.score) !== undefined && String(m.sterren ?? m.score).trim() !== ''
+          ? ` · jouw score: ${esc(m.sterren ?? m.score)}⭐`
+          : '';
+        return `<li><strong>${d}</strong> — ${br} – ${bi}${sc}</li>`;
+      }).join('');
+
+      textEl.innerHTML = `
+        ⚠️ Let op: dit bier heb je al <strong>${matches.length}x</strong> eerder ingecheckt op Untappd:
+        <ul style="margin: 5px 0 0 18px; font-weight: 400; color: #f6ede4;">${itemsHtml}</ul>
+      `;
+      banner.classList.remove('hidden');
+    }
+
     const newBeerPhotos = [null, null, null];
 
     function compressImageFile(file, maxDim = 1280, quality = 0.82) {
@@ -2006,6 +2077,7 @@
       document.getElementById('nbReden').value = '';
       document.getElementById('newBeerAiStatus').textContent = 'Maak of kies minimaal 1 foto om te starten.';
       document.getElementById('saveNewBeerStatus').textContent = '';
+      checkAlreadyCheckedInWarning();
     }
 
     async function analyzeNewBeerPhotos() {
@@ -2057,6 +2129,7 @@
         if (b.bewaring) document.getElementById('nbBewaring').value = b.bewaring;
 
         statusEl.textContent = '✅ Uitgelezen! Controleer de gegevens hieronder en klik op Opslaan.';
+        checkAlreadyCheckedInWarning();
       } catch (err) {
         statusEl.textContent = '❌ Fout bij uitlezen: ' + err.message;
       } finally {
@@ -2112,7 +2185,10 @@
         if (!data.ok) {
           throw new Error(data.error || 'Opslaan in sheet mislukt.');
         }
-        statusEl.textContent = `✅ Opgeslagen in ${data.addedSheet || newBeerPayload.doelTab} (rij ${data.addedRow || '?'})!`;
+        const prevTxt = Array.isArray(data.previousCheckins) && data.previousCheckins.length > 0
+          ? ` (⚠️ stond al op Untappd op ${data.previousCheckins.map(x => x.datum).join(', ')})`
+          : '';
+        statusEl.textContent = `✅ Opgeslagen in ${data.addedSheet || newBeerPayload.doelTab} (rij ${data.addedRow || '?'})${prevTxt}!`;
         await syncFromSheet();
         resetNewBeerForm();
         switchTab('voorraad');
