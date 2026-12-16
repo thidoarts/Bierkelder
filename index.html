@@ -905,8 +905,46 @@
     }
 
     function parseAbvNumber(abvStr) {
-      const m = String(abvStr || '').replace(',', '.').match(/(\d+(\.\d+)?)/);
-      return m ? parseFloat(m[1]) : 0;
+      const s = String(abvStr || '').trim().replace(',', '.');
+      if (!s || s.toLowerCase() === 'onbekend') return 0;
+      const m = s.match(/(\d+(\.\d+)?)/);
+      if (!m) return 0;
+      let val = parseFloat(m[1]);
+      if (val > 0 && val < 1 && !s.includes('%')) {
+        val = val * 100;
+      }
+      return val;
+    }
+
+    function formatAbvBadge(abvStr) {
+      const raw = String(abvStr || '').trim();
+      if (!raw) return '';
+      if (raw.toLowerCase() === 'onbekend') return 'onbekend';
+      const cleaned = raw.replace(',', '.');
+      const m = cleaned.match(/^(\d+(?:\.\d+)?)\s*%?$/);
+      if (m) {
+        let num = parseFloat(m[1]);
+        if (num > 0 && num < 1 && !raw.includes('%')) {
+          num = num * 100;
+        }
+        return num.toFixed(1).replace('.', ',') + '%';
+      }
+      return raw;
+    }
+
+    function formatCleanYear(jaarStr) {
+      const raw = String(jaarStr || '').trim();
+      if (!raw) return '';
+      if (raw.includes('GMT')) {
+        const d = new Date(raw);
+        if (!isNaN(d.getTime())) {
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          return `${y}-${m}-${day}`;
+        }
+      }
+      return raw;
     }
 
     function getCardStyleClass(b) {
@@ -1388,9 +1426,12 @@
         const sessBadge = sess
           ? `<span class="badge session-badge">${getSessionIcon(sessName)} ${esc(sessName)}</span>`
           : '';
-        const ratingBadge = b.untappd && b.untappd !== 'NA⭐'
-          ? `<span class="badge rating-badge">${esc(b.untappd)}</span>`
+        const untappdClean = String(b.untappd || '').trim();
+        const ratingBadge = untappdClean && untappdClean.toUpperCase() !== 'NA' && untappdClean.toUpperCase() !== 'NA⭐'
+          ? `<span class="badge rating-badge">${esc(untappdClean)}</span>`
           : '';
+        const abvDisplay = formatAbvBadge(b.abv);
+        const jaarDisplay = formatCleanYear(b.jaar);
 
         const extraDetails = [
           b.uitersteDatum ? `<strong>Uiterste drinkdatum:</strong> ${esc(b.uitersteDatum)}` : '',
@@ -1414,11 +1455,11 @@
               <span class="badge">${loc === 'koelkast' ? '❄️ Koel' : '🏚️ Kelder'}</span>
               ${sessBadge}
               ${b.formaat ? `<span class="badge">${esc(b.formaat)}</span>` : ''}
-              ${b.abv ? `<span class="badge">${esc(b.abv)}</span>` : ''}
+              ${abvDisplay ? `<span class="badge">${esc(abvDisplay)}</span>` : ''}
               ${ratingBadge}
             </div>
             <div class="beer-title">${esc(b.bier)}</div>
-            <div class="brewery">${esc(brouwer)}${b.jaar ? ` · ${esc(b.jaar)}` : ''}</div>
+            <div class="brewery">${esc(brouwer)}${jaarDisplay ? ` · ${esc(jaarDisplay)}` : ''}</div>
             <div class="meta">${esc(compressBeerStyle(b.stijl))} — <strong>${Number(b.aantal) || 0}</strong> stuk(s)</div>
             <div class="note">${esc(effectivePhase)}${b.uitersteDatum ? ` · uiterlijk ${esc(b.uitersteDatum)}` : ''}</div>
             ${detailsHtml}
@@ -1570,7 +1611,8 @@
             <span class="badge nu">Ronde ${i + 1}</span>
             <span class="badge">${getBeerLocation(b) === 'koelkast' ? '❄️ Koel' : '🏚️ Kelder'}</span>
             ${b.formaat ? `<span class="badge">${esc(b.formaat)}</span>` : ''}
-            ${b.abv ? `<span class="badge">${esc(b.abv)}</span>` : ''}
+            ${formatAbvBadge(b.abv) ? `<span class="badge">${esc(formatAbvBadge(b.abv))}</span>` : ''}
+            ${b.untappd && String(b.untappd).trim().toUpperCase() !== 'NA⭐' && String(b.untappd).trim().toUpperCase() !== 'NA' ? `<span class="badge rating-badge">${esc(b.untappd)}</span>` : ''}
           </div>
           <div class="beer-title">${esc(b.bier)}</div>
           <div class="brewery">${esc(b.brouwer || b.brouwerij)}</div>
@@ -1598,8 +1640,8 @@
             </div>
             <div class="badge-row" style="justify-content:flex-end;">
               ${l.formaat ? `<span class="badge">${esc(l.formaat)}</span>` : ''}
-              ${l.abv ? `<span class="badge">${esc(l.abv)}</span>` : ''}
-              ${l.sterren !== null && l.sterren !== undefined && l.sterren !== '' ? `<span class="badge rating-badge">${esc(l.sterren)}⭐</span>` : ''}
+              ${formatAbvBadge(l.abv) ? `<span class="badge">${esc(formatAbvBadge(l.abv))}</span>` : ''}
+              ${(l.sterren ?? l.score) !== null && (l.sterren ?? l.score) !== undefined && String(l.sterren ?? l.score).trim() !== '' ? `<span class="badge rating-badge">${esc(l.sterren ?? l.score)}⭐</span>` : ''}
             </div>
           </div>
         `;
@@ -1716,7 +1758,11 @@
           state.beers = beersList;
           const logsList = Array.isArray(data.consumedLog)
             ? data.consumedLog
-            : (data.data && Array.isArray(data.data.consumedLog) ? data.data.consumedLog : null);
+            : (Array.isArray(data.logs)
+              ? data.logs
+              : (data.data && Array.isArray(data.data.consumedLog)
+                ? data.data.consumedLog
+                : (data.data && Array.isArray(data.data.logs) ? data.data.logs : null)));
           if (logsList) state.consumedLog = logsList;
 
           const planList = Array.isArray(data.borrelPlanning)
