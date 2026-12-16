@@ -513,6 +513,85 @@
       border-left: 3px solid var(--accent);
     }
 
+
+    .photo-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 520px) {
+      .photo-slots { grid-template-columns: 1fr; }
+    }
+    .photo-slot {
+      position: relative;
+      background: rgba(24, 14, 8, 0.78);
+      border: 1.5px dashed rgba(224, 138, 45, 0.48);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 112px;
+      gap: 5px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .photo-slot:hover {
+      border-color: var(--accent);
+      background: rgba(46, 29, 17, 0.88);
+    }
+    .photo-slot.has-img {
+      border-style: solid;
+      border-color: var(--green);
+      padding: 6px;
+    }
+    .photo-slot img {
+      width: 100%;
+      max-height: 130px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .photo-slot-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffd8ab;
+    }
+    .photo-slot-sub {
+      font-size: 0.70rem;
+      color: var(--muted);
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (min-width: 640px) {
+      .form-grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .field-group label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .field-group input, .field-group select, .field-group textarea {
+      width: 100%;
+      background: rgba(24, 14, 8, 0.86);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 0.81rem;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -524,13 +603,14 @@
         <span class="dot" id="syncDot" title="Google Sheets koppeling"></span>
       </div>
       <div class="header-actions">
-        <button type="button" class="small primary" onclick="openAddModal()">+ Bier</button>
+        <button type="button" class="small primary" onclick="switchTab('nieuw')">+ Nieuw</button>
         <button type="button" class="small" onclick="syncFromSheet()">↻ Sync</button>
       </div>
     </div>
 
     <nav class="tabs">
       <button type="button" class="tab active" data-tab="voorraad" onclick="switchTab('voorraad')">Voorraad</button>
+      <button type="button" class="tab" data-tab="nieuw" onclick="switchTab('nieuw')">➕ Nieuw Bier</button>
       <button type="button" class="tab" data-tab="proeverij" onclick="switchTab('proeverij')">Proeverij</button>
       <button type="button" class="tab" data-tab="logboek" onclick="switchTab('logboek')">Log</button>
       <button type="button" class="tab" data-tab="sync" onclick="switchTab('sync')">Sync</button>
@@ -593,6 +673,148 @@
       </div>
 
       <div class="cards" id="beerCards"></div>
+    </section>
+
+    <section id="tab-nieuw" class="hidden">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <h3 style="font-size: 0.96rem;">📸 Nieuw Bier scannen &amp; toevoegen</h3>
+          <button type="button" class="small" onclick="resetNewBeerForm()">↺ Leegmaken</button>
+        </div>
+        <p class="note" style="margin-bottom:10px;">
+          Maak 1 tot 3 foto's (etiket voorkant, achterkant/hop &amp; bodemcode met canned/THT-datum). Gemini leest alles automatisch uit en zet het klaar om direct in je sheet op te slaan.
+        </p>
+
+        <div class="photo-slots">
+          <label class="photo-slot" id="slotBox0">
+            <input type="file" id="photoInput0" accept="image/*" capture="environment" class="hidden" onchange="handleBeerPhotoSelect(0, this)" />
+            <div id="slotPreview0">
+              <div class="photo-slot-title">📷 Foto 1 · Voorkant</div>
+              <div class="photo-slot-sub">Brouwerij &amp; biernaam</div>
+            </div>
+          </label>
+
+          <label class="photo-slot" id="slotBox1">
+            <input type="file" id="photoInput1" accept="image/*" capture="environment" class="hidden" onchange="handleBeerPhotoSelect(1, this)" />
+            <div id="slotPreview1">
+              <div class="photo-slot-title">📷 Foto 2 · Achterkant</div>
+              <div class="photo-slot-sub">ABV %, hoppen &amp; stijl</div>
+            </div>
+          </label>
+
+          <label class="photo-slot" id="slotBox2">
+            <input type="file" id="photoInput2" accept="image/*" capture="environment" class="hidden" onchange="handleBeerPhotoSelect(2, this)" />
+            <div id="slotPreview2">
+              <div class="photo-slot-title">📷 Foto 3 · Bodem / THT</div>
+              <div class="photo-slot-sub">Canned date / Best Before</div>
+            </div>
+          </label>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="primary" id="analyzeBeerBtn" onclick="analyzeNewBeerPhotos()">✨ Foto's uitlezen met AI</button>
+          <span class="note" id="newBeerAiStatus">Maak of kies minimaal 1 foto om te starten.</span>
+        </div>
+      </div>
+
+      <div class="panel" id="newBeerFormPanel">
+        <h3 style="font-size: 0.92rem; margin-bottom: 6px;">Controle &amp; Opslaan in Google Sheet</h3>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label for="nbDoelTab">Bestemming (Tabblad)</label>
+            <select id="nbDoelTab" onchange="onNewBeerTabChange()">
+              <option value="Koelkast IPA's">❄️ Koelkast IPA's (IPA / Pale Ale / Sour)</option>
+              <option value="Bierkelder Overzicht">🏚️ Bierkelder Overzicht (Stout / Barleywine / BA / Quad)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="nbStatus">Status / Planning</label>
+            <input type="text" id="nbStatus" list="nbStatusSuggestions" value="Koelkastvoorraad" placeholder="Bijv. Koelkastvoorraad of Ingepland: Ardennen" />
+            <datalist id="nbStatusSuggestions">
+              <option value="Koelkastvoorraad"></option>
+              <option value="Keldervoorraad"></option>
+              <option value="Ingepland: Proeverij verjaardag Mark"></option>
+              <option value="Ingepland: Ardennen"></option>
+              <option value="Ingepland: 1e Kerstdag 2026"></option>
+              <option value="Ingepland: 2e Kerstdag 2026"></option>
+              <option value="Ingepland: Nieuwjaarsnachtborrel 31 dec 2026"></option>
+              <option value="Ingepland: Nieuwjaarsborrel 27 jan 2027"></option>
+            </datalist>
+          </div>
+
+          <div class="field-group">
+            <label for="nbBrouwer">Brouwerij *</label>
+            <input type="text" id="nbBrouwer" placeholder="Bijv. Third Moon Brewing Co." />
+          </div>
+
+          <div class="field-group">
+            <label for="nbBier">Biernaam *</label>
+            <input type="text" id="nbBier" placeholder="Bijv. Blind Faith" />
+          </div>
+
+          <div class="field-group">
+            <label for="nbStijl">Type / Stijl</label>
+            <input type="text" id="nbStijl" placeholder="Bijv. Hazy Double IPA" />
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px;">
+            <div class="field-group">
+              <label for="nbAbv">ABV (%)</label>
+              <input type="text" id="nbAbv" placeholder="8,0%" />
+            </div>
+            <div class="field-group">
+              <label for="nbFormaat">Formaat</label>
+              <input type="text" id="nbFormaat" placeholder="47,3 cl" />
+            </div>
+            <div class="field-group">
+              <label for="nbAantal">Aantal</label>
+              <input type="number" id="nbAantal" min="1" value="1" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="nbJaar">Bottel- / Canned-datum (of jaar)</label>
+            <input type="text" id="nbJaar" placeholder="2026-11-15 of 2026" />
+          </div>
+
+          <div class="field-group">
+            <label for="nbTht">THT / Best Before datum (optioneel)</label>
+            <input type="text" id="nbTht" placeholder="2027-05-15" />
+          </div>
+
+          <div class="field-group">
+            <label for="nbFase">Drinkfase</label>
+            <input type="text" id="nbFase" value="IPA 1: Komende mnd" placeholder="IPA 1: Komende mnd of Kelder 2: Korte termijn (2027)" />
+          </div>
+
+          <div class="field-group">
+            <label for="nbOptimaal">Optimaal Drinkmoment</label>
+            <input type="text" id="nbOptimaal" placeholder="nu / z.s.m. of 11-26 tot 05-27" />
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-top:8px;">
+          <label for="nbOmschrijving">Omschrijving, Hoppen &amp; Vatrijping</label>
+          <textarea id="nbOmschrijving" rows="2" placeholder="Hopsoorten, adjuncts, vatrijping of code op bodem..."></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label for="nbReden">Reden van Optimaal Drinkmoment</label>
+            <input type="text" id="nbReden" placeholder="Verse hoparoma's op hun piek..." />
+          </div>
+          <div class="field-group">
+            <label for="nbBewaring">Bewaarpositie &amp; Schenktip</label>
+            <input type="text" id="nbBewaring" value="Koud bewaren in koelkast (blik); rustig schenken bij 7–9 °C." />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px;">
+          <button type="button" class="primary" id="saveNewBeerBtn" onclick="saveNewBeerToSheet()">💾 Opslaan in Sheet &amp; Voorraad</button>
+          <span class="note" id="saveNewBeerStatus"></span>
+        </div>
+      </div>
     </section>
 
     <section id="tab-proeverij" class="hidden">
@@ -1671,6 +1893,237 @@
       pushToSheet(true);
     }
 
+
+    const newBeerPhotos = [null, null, null];
+
+    function compressImageFile(file, maxDim = 1280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Kon foto niet lezen'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Ongeldige afbeelding'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const base64 = dataUrl.split(',')[1];
+            resolve({
+              mimeType: 'image/jpeg',
+              base64: base64,
+              previewUrl: dataUrl
+            });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleBeerPhotoSelect(slotIdx, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const previewEl = document.getElementById('slotPreview' + slotIdx);
+      const boxEl = document.getElementById('slotBox' + slotIdx);
+      previewEl.innerHTML = '<div class="photo-slot-sub">Foto verwerken...</div>';
+      try {
+        const compressed = await compressImageFile(file, 1280, 0.82);
+        newBeerPhotos[slotIdx] = compressed;
+        boxEl.classList.add('has-img');
+        const labels = ['Voorkant', 'Achterkant', 'Bodem / THT'];
+        previewEl.innerHTML = `
+          <img src="${compressed.previewUrl}" alt="Foto ${slotIdx + 1}" />
+          <div class="photo-slot-sub" style="margin-top:4px; color:#a6f7c2;">✓ Foto ${slotIdx + 1} (${labels[slotIdx]})</div>
+        `;
+        const count = newBeerPhotos.filter(Boolean).length;
+        document.getElementById('newBeerAiStatus').textContent =
+          `${count} foto('s) klaar. Klik op "Foto's uitlezen met AI".`;
+      } catch (err) {
+        previewEl.innerHTML = `<div class="photo-slot-sub" style="color:#ff9e9e;">Fout: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function onNewBeerTabChange() {
+      const tab = document.getElementById('nbDoelTab').value;
+      const stEl = document.getElementById('nbStatus');
+      const faseEl = document.getElementById('nbFase');
+      const bewEl = document.getElementById('nbBewaring');
+      if (tab === "Koelkast IPA's") {
+        if (!stEl.value || stEl.value === 'Keldervoorraad') stEl.value = 'Koelkastvoorraad';
+        if (!faseEl.value || faseEl.value.startsWith('Kelder')) faseEl.value = 'IPA 1: Komende mnd';
+        if (!bewEl.value || bewEl.value.includes('kelder')) {
+          bewEl.value = 'Koud bewaren in koelkast (blik); rustig schenken bij 7–9 °C.';
+        }
+      } else {
+        if (!stEl.value || stEl.value === 'Koelkastvoorraad') stEl.value = 'Keldervoorraad';
+        if (!faseEl.value || faseEl.value.startsWith('IPA')) faseEl.value = "Kelder 2: Korte termijn (2027)";
+        if (!bewEl.value || bewEl.value.includes('koelkast')) {
+          bewEl.value = 'Koel en donker bewaren in kelder (10–14 °C).';
+        }
+      }
+    }
+
+    function resetNewBeerForm() {
+      const titles = [
+        ['📷 Foto 1 · Voorkant', 'Brouwerij &amp; biernaam'],
+        ['📷 Foto 2 · Achterkant', 'ABV %, hoppen &amp; stijl'],
+        ['📷 Foto 3 · Bodem / THT', 'Canned date / Best Before']
+      ];
+      for (let i = 0; i < 3; i++) {
+        newBeerPhotos[i] = null;
+        const inp = document.getElementById('photoInput' + i);
+        if (inp) inp.value = '';
+        const box = document.getElementById('slotBox' + i);
+        if (box) box.classList.remove('has-img');
+        const prev = document.getElementById('slotPreview' + i);
+        if (prev) {
+          prev.innerHTML = `<div class="photo-slot-title">${titles[i][0]}</div><div class="photo-slot-sub">${titles[i][1]}</div>`;
+        }
+      }
+      document.getElementById('nbBrouwer').value = '';
+      document.getElementById('nbBier').value = '';
+      document.getElementById('nbStijl').value = '';
+      document.getElementById('nbAbv').value = '';
+      document.getElementById('nbFormaat').value = '';
+      document.getElementById('nbAantal').value = '1';
+      document.getElementById('nbJaar').value = '';
+      document.getElementById('nbTht').value = '';
+      document.getElementById('nbOptimaal').value = '';
+      document.getElementById('nbOmschrijving').value = '';
+      document.getElementById('nbReden').value = '';
+      document.getElementById('newBeerAiStatus').textContent = 'Maak of kies minimaal 1 foto om te starten.';
+      document.getElementById('saveNewBeerStatus').textContent = '';
+    }
+
+    async function analyzeNewBeerPhotos() {
+      const images = newBeerPhotos.filter(Boolean).map(p => ({
+        mimeType: p.mimeType,
+        data: p.base64
+      }));
+      if (images.length === 0) {
+        document.getElementById('newBeerAiStatus').textContent = '⚠️ Maak of kies eerst minimaal 1 foto.';
+        return;
+      }
+      if (!state.scriptUrl) {
+        document.getElementById('newBeerAiStatus').textContent = '⚠️ Vul eerst je Apps Script URL in op tabblad Sync.';
+        return;
+      }
+
+      const btn = document.getElementById('analyzeBeerBtn');
+      const statusEl = document.getElementById('newBeerAiStatus');
+      btn.disabled = true;
+      statusEl.textContent = '⏳ Foto's worden uitgelezen door Gemini AI...';
+
+      try {
+        const res = await fetch(state.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'analyze_new_beer',
+            images: images
+          })
+        });
+        const data = await res.json();
+        if (!data.ok || !data.beer) {
+          throw new Error(data.error || 'Geen resultaat ontvangen van Gemini.');
+        }
+        const b = data.beer;
+        if (b.doelTab) document.getElementById('nbDoelTab').value = b.doelTab;
+        if (b.status) document.getElementById('nbStatus').value = b.status;
+        if (b.brouwer) document.getElementById('nbBrouwer').value = b.brouwer;
+        if (b.bier) document.getElementById('nbBier').value = b.bier;
+        if (b.stijl) document.getElementById('nbStijl').value = b.stijl;
+        if (b.abv) document.getElementById('nbAbv').value = formatAbvBadge(b.abv) || b.abv;
+        if (b.formaat) document.getElementById('nbFormaat').value = b.formaat;
+        if (b.jaar) document.getElementById('nbJaar').value = b.jaar;
+        if (b.tht) document.getElementById('nbTht').value = b.tht;
+        if (b.fase) document.getElementById('nbFase').value = b.fase;
+        if (b.optimaal) document.getElementById('nbOptimaal').value = b.optimaal;
+        if (b.omschrijving) document.getElementById('nbOmschrijving').value = b.omschrijving;
+        if (b.reden) document.getElementById('nbReden').value = b.reden;
+        if (b.bewaring) document.getElementById('nbBewaring').value = b.bewaring;
+
+        statusEl.textContent = '✅ Uitgelezen! Controleer de gegevens hieronder en klik op Opslaan.';
+      } catch (err) {
+        statusEl.textContent = '❌ Fout bij uitlezen: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveNewBeerToSheet() {
+      const brouwer = document.getElementById('nbBrouwer').value.trim();
+      const bier = document.getElementById('nbBier').value.trim();
+      if (!brouwer || !bier) {
+        document.getElementById('saveNewBeerStatus').textContent = '⚠️ Vul minimaal Brouwerij en Biernaam in.';
+        return;
+      }
+      if (!state.scriptUrl) {
+        document.getElementById('saveNewBeerStatus').textContent = '⚠️ Geen Apps Script URL ingesteld.';
+        return;
+      }
+
+      const btn = document.getElementById('saveNewBeerBtn');
+      const statusEl = document.getElementById('saveNewBeerStatus');
+      btn.disabled = true;
+      statusEl.textContent = '⏳ Opslaan in Google Sheet...';
+
+      const newBeerPayload = {
+        doelTab: document.getElementById('nbDoelTab').value,
+        status: document.getElementById('nbStatus').value.trim(),
+        brouwer: brouwer,
+        bier: bier,
+        stijl: document.getElementById('nbStijl').value.trim() || 'Speciaalbier',
+        abv: document.getElementById('nbAbv').value.trim(),
+        formaat: document.getElementById('nbFormaat').value.trim() || '44 cl',
+        aantal: Math.max(1, parseInt(document.getElementById('nbAantal').value || '1', 10)),
+        jaar: document.getElementById('nbJaar').value.trim(),
+        tht: document.getElementById('nbTht').value.trim(),
+        fase: document.getElementById('nbFase').value.trim(),
+        optimaal: document.getElementById('nbOptimaal').value.trim(),
+        omschrijving: document.getElementById('nbOmschrijving').value.trim(),
+        reden: document.getElementById('nbReden').value.trim(),
+        bewaring: document.getElementById('nbBewaring').value.trim()
+      };
+
+      try {
+        const res = await fetch(state.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'add_new_beer',
+            beer: newBeerPayload
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          throw new Error(data.error || 'Opslaan in sheet mislukt.');
+        }
+        statusEl.textContent = `✅ Opgeslagen in ${data.addedSheet || newBeerPayload.doelTab} (rij ${data.addedRow || '?'})!`;
+        await syncFromSheet();
+        resetNewBeerForm();
+        switchTab('voorraad');
+      } catch (err) {
+        statusEl.textContent = '❌ Fout bij opslaan: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function openAddModal() {
       const bier = prompt('Biernaam:');
       if (!bier) return;
@@ -1711,7 +2164,7 @@
     function switchTab(tab) {
       closeAllCustomSelects();
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-      ['voorraad', 'proeverij', 'logboek', 'sync'].forEach(id => {
+      ['voorraad', 'nieuw', 'proeverij', 'logboek', 'sync'].forEach(id => {
         document.getElementById('tab-' + id).classList.toggle('hidden', id !== tab);
       });
       if (tab === 'proeverij') buildTasting();
