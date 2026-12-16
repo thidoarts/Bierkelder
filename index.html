@@ -686,26 +686,26 @@
 
         <div class="photo-slots">
           <label class="photo-slot" id="slotBox0">
-            <input type="file" id="photoInput0" accept="image/*" capture="environment" class="hidden" onchange="handleBeerPhotoSelect(0, this)" />
+            <input type="file" id="photoInput0" accept="image/*" class="hidden" onchange="handleBeerPhotoSelect(0, this)" />
             <div id="slotPreview0">
               <div class="photo-slot-title">📷 Foto 1 · Voorkant</div>
-              <div class="photo-slot-sub">Brouwerij &amp; biernaam</div>
+              <div class="photo-slot-sub">Camera of camerarol · Brouwerij &amp; naam</div>
             </div>
           </label>
 
           <label class="photo-slot" id="slotBox1">
-            <input type="file" id="photoInput1" accept="image/*" capture="environment" class="hidden" onchange="handleBeerPhotoSelect(1, this)" />
+            <input type="file" id="photoInput1" accept="image/*" class="hidden" onchange="handleBeerPhotoSelect(1, this)" />
             <div id="slotPreview1">
               <div class="photo-slot-title">📷 Foto 2 · Achterkant</div>
-              <div class="photo-slot-sub">ABV %, hoppen &amp; stijl</div>
+              <div class="photo-slot-sub">Camera of camerarol · ABV % &amp; stijl</div>
             </div>
           </label>
 
           <label class="photo-slot" id="slotBox2">
-            <input type="file" id="photoInput2" accept="image/*" capture="environment" class="hidden" onchange="handleBeerPhotoSelect(2, this)" />
+            <input type="file" id="photoInput2" accept="image/*" class="hidden" onchange="handleBeerPhotoSelect(2, this)" />
             <div id="slotPreview2">
               <div class="photo-slot-title">📷 Foto 3 · Bodem / THT</div>
-              <div class="photo-slot-sub">Canned date / Best Before</div>
+              <div class="photo-slot-sub">Camera of camerarol · Canned / THT</div>
             </div>
           </label>
         </div>
@@ -2049,9 +2049,9 @@
 
     function resetNewBeerForm() {
       const titles = [
-        ['📷 Foto 1 · Voorkant', 'Brouwerij &amp; biernaam'],
-        ['📷 Foto 2 · Achterkant', 'ABV %, hoppen &amp; stijl'],
-        ['📷 Foto 3 · Bodem / THT', 'Canned date / Best Before']
+        ['📷 Foto 1 · Voorkant', 'Camera of camerarol · Brouwerij &amp; naam'],
+        ['📷 Foto 2 · Achterkant', 'Camera of camerarol · ABV % &amp; stijl'],
+        ['📷 Foto 3 · Bodem / THT', 'Camera of camerarol · Canned / THT']
       ];
       for (let i = 0; i < 3; i++) {
         newBeerPhotos[i] = null;
