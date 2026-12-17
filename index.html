@@ -2063,16 +2063,10 @@
 
     function openUntappdCheckin(brouwer, bier, directUrl) {
       const cleanDirect = String(directUrl || '').trim();
-      const isAndroid = /android/i.test(navigator.userAgent || '');
       const beerIdMatch = cleanDirect.match(/untappd\.com\/b\/[^/]+\/(\d+)/i);
 
       if (beerIdMatch) {
         const beerId = beerIdMatch[1];
-        if (isAndroid) {
-          const fallbackEnc = encodeURIComponent(cleanDirect);
-          window.location.href = `intent://beer/${beerId}#Intent;scheme=untappd;package=com.untappdllc.app;S.browser_fallback_url=${fallbackEnc};end`;
-          return;
-        }
         const start = Date.now();
         window.location.href = `untappd://beer/${beerId}`;
         setTimeout(() => {
@@ -2093,11 +2087,7 @@
       });
 
       setTimeout(() => {
-        if (isAndroid) {
-          window.location.href = 'intent://#Intent;package=com.untappdllc.app;end';
-        } else {
-          window.location.href = 'untappd://';
-        }
+        window.location.href = 'untappd://';
       }, 150);
     }
 
