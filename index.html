@@ -1735,7 +1735,8 @@
             <div class="meta">${esc(compressBeerStyle(b.stijl))} — <strong>${Number(b.aantal) || 0}</strong> stuk(s)</div>
             <div class="note">${esc(effectivePhase)}${b.uitersteDatum ? ` · uiterlijk ${esc(b.uitersteDatum)}` : ''}</div>
             ${detailsHtml}
-            <div class="card-footer" style="justify-content:flex-end;">
+            <div class="card-footer" style="justify-content:space-between; align-items:center;">
+              <button type="button" class="small" title="Open in Untappd" onclick="openUntappdCheckin('${esc(brouwer)}', '${esc(b.bier)}')">Untappd</button>
               <div style="display:flex; gap:5px; flex-shrink:0; flex-wrap:wrap;">
                 ${sess ? `<button type="button" class="small" title="Haal uit geplande lijst" onclick="unplanBeer('${esc(idStr)}')">↩ Uit lijst</button>` : ''}
                 <button type="button" class="small" onclick="adjustQty('${esc(idStr)}', -1)">-1</button>
@@ -2006,6 +2007,31 @@
           moreWrap.innerHTML = '';
         }
       }
+    }
+
+    function cleanUntappdSearchTerm(str) {
+      return String(str || '')
+        .split(/\s+[×xX]\s+/)[0]
+        .replace(/\s*\([^)]*\)/g, ' ')
+        .replace(/\b(?:10th\s+Anniversary\s+Collab\s*:\s*)/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function openUntappdCheckin(brouwer, bier) {
+      const cleanBrew = cleanUntappdSearchTerm(brouwer);
+      const cleanBeer = cleanUntappdSearchTerm(bier);
+      const q = encodeURIComponent(`${cleanBrew} ${cleanBeer}`.trim());
+      const appUrl = `untappd://search?q=${q}`;
+      const webUrl = `https://untappd.com/search?q=${q}`;
+      // Probeer eerst de Untappd-app te openen, anders fallback naar de mobiele website
+      const start = Date.now();
+      window.location.href = appUrl;
+      setTimeout(() => {
+        if (Date.now() - start < 1500) {
+          window.open(webUrl, '_blank', 'noopener');
+        }
+      }, 600);
     }
 
     function unplanBeer(id) {
