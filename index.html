@@ -2023,6 +2023,44 @@
         .trim();
     }
 
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+      }
+      return fallbackCopyText(text);
+    }
+
+    function fallbackCopyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Promise.resolve();
+      } catch (_) {
+        return Promise.resolve();
+      }
+    }
+
+    function showToast(msg) {
+      let el = document.getElementById('appToast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'appToast';
+        el.style.cssText = 'position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#1a1008; color:#ffd8ab; border:1px solid #e08a2d; padding:8px 14px; border-radius:999px; font-size:0.78rem; font-weight:600; z-index:9999; box-shadow:0 8px 24px rgba(0,0,0,0.65); max-width:92vw; text-align:center; pointer-events:none; transition:opacity 0.2s;';
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
     function openUntappdCheckin(brouwer, bier, directUrl) {
       const cleanDirect = String(directUrl || '').trim();
       const isAndroid = /android/i.test(navigator.userAgent || '');
@@ -2045,21 +2083,22 @@
         return;
       }
 
+      // Geen directe /b/.../<ID> link: kopieer schone naam & open direct Untappd-app (zonder reclame-website)
       const cleanBrew = cleanUntappdSearchTerm(brouwer);
       const cleanBeer = cleanUntappdSearchTerm(bier);
-      const q = encodeURIComponent(`${cleanBrew} ${cleanBeer}`.trim());
-      const webUrl = (cleanDirect && /^https?:\/\//i.test(cleanDirect))
-        ? cleanDirect
-        : `https://untappd.com/search?q=${q}`;
+      const searchText = `${cleanBrew} ${cleanBeer}`.trim();
 
-      if (isAndroid) {
-        const fallbackEnc = encodeURIComponent(webUrl);
-        const intentPath = webUrl.replace(/^https?:\/\//i, '');
-        window.location.href = `intent://${intentPath}#Intent;scheme=https;package=com.untappdllc.app;S.browser_fallback_url=${fallbackEnc};end`;
-        return;
-      }
+      copyTextToClipboard(searchText).then(() => {
+        showToast(`Gekopieerd: "${searchText}" — plak in Untappd`);
+      });
 
-      window.open(webUrl, '_blank', 'noopener');
+      setTimeout(() => {
+        if (isAndroid) {
+          window.location.href = 'intent://#Intent;package=com.untappdllc.app;end';
+        } else {
+          window.location.href = 'untappd://';
+        }
+      }, 150);
     }
 
     function unplanBeer(id) {
