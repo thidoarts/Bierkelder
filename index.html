@@ -816,6 +816,11 @@
             <label for="nbUntappd">Untappd Score (gemiddeld)</label>
             <input type="text" id="nbUntappd" placeholder="Bijv. 3,92⭐ of NA⭐" />
           </div>
+
+          <div class="field-group">
+            <label for="nbUntappdUrl">Untappd Link (URL)</label>
+            <input type="url" id="nbUntappdUrl" placeholder="https://untappd.com/b/..." />
+          </div>
         </div>
 
         <div class="field-group" style="margin-top:8px;">
@@ -1736,7 +1741,7 @@
             <div class="note">${esc(effectivePhase)}${b.uitersteDatum ? ` · uiterlijk ${esc(b.uitersteDatum)}` : ''}</div>
             ${detailsHtml}
             <div class="card-footer" style="justify-content:space-between; align-items:center;">
-              <button type="button" class="small" title="Open in Untappd" onclick="openUntappdCheckin('${esc(brouwer)}', '${esc(b.bier)}')">Untappd</button>
+              <button type="button" class="small" title="Open in Untappd" onclick="openUntappdCheckin('${esc(brouwer)}', '${esc(b.bier)}', '${esc(b.untappdUrl || '')}')">Untappd</button>
               <div style="display:flex; gap:5px; flex-shrink:0; flex-wrap:wrap;">
                 ${sess ? `<button type="button" class="small" title="Haal uit geplande lijst" onclick="unplanBeer('${esc(idStr)}')">↩ Uit lijst</button>` : ''}
                 <button type="button" class="small" onclick="adjustQty('${esc(idStr)}', -1)">-1</button>
@@ -2018,12 +2023,17 @@
         .trim();
     }
 
-    function openUntappdCheckin(brouwer, bier) {
+    function openUntappdCheckin(brouwer, bier, directUrl) {
+      const cleanDirect = String(directUrl || '').trim();
+      if (cleanDirect && /^https?:\/\/untappd\.com\/b\//i.test(cleanDirect)) {
+        window.open(cleanDirect, '_blank', 'noopener');
+        return;
+      }
       const cleanBrew = cleanUntappdSearchTerm(brouwer);
       const cleanBeer = cleanUntappdSearchTerm(bier);
       const q = encodeURIComponent(`${cleanBrew} ${cleanBeer}`.trim());
       const appUrl = `untappd://search?q=${q}`;
-      const webUrl = `https://untappd.com/search?q=${q}`;
+      const webUrl = (cleanDirect && /^https?:\/\//i.test(cleanDirect)) ? cleanDirect : `https://untappd.com/search?q=${q}`;
       // Probeer eerst de Untappd-app te openen, anders fallback naar de mobiele website
       const start = Date.now();
       window.location.href = appUrl;
@@ -2266,6 +2276,7 @@
       document.getElementById('nbTht').value = '';
       document.getElementById('nbOptimaal').value = '';
       document.getElementById('nbUntappd').value = '';
+      document.getElementById('nbUntappdUrl').value = '';
       document.getElementById('nbOmschrijving').value = '';
       document.getElementById('nbReden').value = '';
       document.getElementById('newBeerAiStatus').textContent = 'Maak of kies minimaal 1 foto om te starten.';
@@ -2318,6 +2329,7 @@
         if (b.fase) document.getElementById('nbFase').value = b.fase;
         if (b.optimaal) document.getElementById('nbOptimaal').value = b.optimaal;
         if (b.untappd) document.getElementById('nbUntappd').value = b.untappd;
+        if (b.untappdUrl) document.getElementById('nbUntappdUrl').value = b.untappdUrl;
         if (b.omschrijving) document.getElementById('nbOmschrijving').value = b.omschrijving;
         if (b.reden) document.getElementById('nbReden').value = b.reden;
         if (b.bewaring) document.getElementById('nbBewaring').value = b.bewaring;
@@ -2362,6 +2374,7 @@
         fase: document.getElementById('nbFase').value.trim(),
         optimaal: document.getElementById('nbOptimaal').value.trim(),
         untappd: document.getElementById('nbUntappd').value.trim(),
+        untappdUrl: document.getElementById('nbUntappdUrl').value.trim(),
         omschrijving: document.getElementById('nbOmschrijving').value.trim(),
         reden: document.getElementById('nbReden').value.trim(),
         bewaring: document.getElementById('nbBewaring').value.trim()
