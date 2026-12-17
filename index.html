@@ -2025,23 +2025,25 @@
 
     function openUntappdCheckin(brouwer, bier, directUrl) {
       const cleanDirect = String(directUrl || '').trim();
-      if (cleanDirect && /^https?:\/\/untappd\.com\/b\//i.test(cleanDirect)) {
-        window.open(cleanDirect, '_blank', 'noopener');
+      const beerIdMatch = cleanDirect.match(/untappd\.com\/b\/[^/]+\/(\d+)/i);
+      if (beerIdMatch) {
+        const beerId = beerIdMatch[1];
+        const start = Date.now();
+        window.location.href = `untappd://beer/${beerId}`;
+        setTimeout(() => {
+          if (Date.now() - start < 1500) {
+            window.open(cleanDirect, '_blank', 'noopener');
+          }
+        }, 600);
         return;
       }
       const cleanBrew = cleanUntappdSearchTerm(brouwer);
       const cleanBeer = cleanUntappdSearchTerm(bier);
       const q = encodeURIComponent(`${cleanBrew} ${cleanBeer}`.trim());
-      const appUrl = `untappd://search?q=${q}`;
-      const webUrl = (cleanDirect && /^https?:\/\//i.test(cleanDirect)) ? cleanDirect : `https://untappd.com/search?q=${q}`;
-      // Probeer eerst de Untappd-app te openen, anders fallback naar de mobiele website
-      const start = Date.now();
-      window.location.href = appUrl;
-      setTimeout(() => {
-        if (Date.now() - start < 1500) {
-          window.open(webUrl, '_blank', 'noopener');
-        }
-      }, 600);
+      const webUrl = (cleanDirect && /^https?:\/\//i.test(cleanDirect))
+        ? cleanDirect
+        : `https://untappd.com/search?q=${q}`;
+      window.open(webUrl, '_blank', 'noopener');
     }
 
     function unplanBeer(id) {
