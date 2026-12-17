@@ -2025,9 +2025,16 @@
 
     function openUntappdCheckin(brouwer, bier, directUrl) {
       const cleanDirect = String(directUrl || '').trim();
+      const isAndroid = /android/i.test(navigator.userAgent || '');
       const beerIdMatch = cleanDirect.match(/untappd\.com\/b\/[^/]+\/(\d+)/i);
+
       if (beerIdMatch) {
         const beerId = beerIdMatch[1];
+        if (isAndroid) {
+          const fallbackEnc = encodeURIComponent(cleanDirect);
+          window.location.href = `intent://beer/${beerId}#Intent;scheme=untappd;package=com.untappdllc.app;S.browser_fallback_url=${fallbackEnc};end`;
+          return;
+        }
         const start = Date.now();
         window.location.href = `untappd://beer/${beerId}`;
         setTimeout(() => {
@@ -2037,12 +2044,21 @@
         }, 600);
         return;
       }
+
       const cleanBrew = cleanUntappdSearchTerm(brouwer);
       const cleanBeer = cleanUntappdSearchTerm(bier);
       const q = encodeURIComponent(`${cleanBrew} ${cleanBeer}`.trim());
       const webUrl = (cleanDirect && /^https?:\/\//i.test(cleanDirect))
         ? cleanDirect
         : `https://untappd.com/search?q=${q}`;
+
+      if (isAndroid) {
+        const fallbackEnc = encodeURIComponent(webUrl);
+        const intentPath = webUrl.replace(/^https?:\/\//i, '');
+        window.location.href = `intent://${intentPath}#Intent;scheme=https;package=com.untappdllc.app;S.browser_fallback_url=${fallbackEnc};end`;
+        return;
+      }
+
       window.open(webUrl, '_blank', 'noopener');
     }
 
